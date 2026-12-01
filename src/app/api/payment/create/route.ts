@@ -146,6 +146,9 @@ export async function POST(req: Request) {
     const cleanName = (typeof customerName === "string" && customerName.trim()) || user.name || "Customer";
 
     if (epsEnabled) {
+      if (!body.billing || typeof body.billing !== "object") {
+        return NextResponse.json({ success: false, message: "Billing details are required." }, { status: 400 });
+      }
       const billing = parseBilling(body.billing, { name: cleanName, phone: cleanPhone });
       const prefix = process.env.EPS_MODE === "live" ? "EPS_LIVE" : "EPS_SANDBOX";
       const storeId = process.env[`${prefix}_STORE_ID`];
