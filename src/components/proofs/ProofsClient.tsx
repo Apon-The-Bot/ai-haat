@@ -11,6 +11,7 @@ import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
 import { SafeImage } from "@/components/SafeImage";
 import { CartoonAvatar } from "@/components/ui/CartoonAvatar";
+import { UserVerificationBadge } from "@/components/UserVerificationBadge";
 import { ProofItem, Review } from "@/types";
 
 const CATEGORIES = [
@@ -935,8 +936,9 @@ export function ProofsClient() {
                         />
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <h4 className="text-xs sm:text-sm font-black text-[#1A1D26]">
-                              {rev.author}
+                            <h4 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#1A1D26]">
+                              <span>{rev.author}</span>
+                              <UserVerificationBadge isVerified={Boolean(rev.isProfileVerified)} isCurrentUser={false} size="sm" />
                             </h4>
                             {rev.isVerifiedPurchase && (
                               <span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 text-[9px] font-black rounded-md flex items-center gap-0.5">

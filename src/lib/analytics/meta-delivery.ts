@@ -5,6 +5,8 @@ import { metaClickCookie, metaUserAgent } from "./meta-consent";
 import { getMetaSettings, metaActive } from "./meta-settings";
 import { sendCapiEvent } from "./meta-capi";
 import { buildCapiPurchaseData, META_EVENT_AGE_MS, META_PROVIDER, purchaseEligible } from "./meta-purchase";
+import { buildMetaUserData } from "@/lib/metaUserData";
+import { getCustomerVerificationExtension } from "@/lib/profile-verification";
 import type { MetaCapiUserData } from "./types";
 
 const MAX_ATTEMPTS = 4;
@@ -46,24 +48,59 @@ async function processEvent(row: AnalyticsEvent) {
     await finish("SUPPRESSED", "consent_expired_or_withdrawn");
     return "suppressed";
   }
-  const attribution = order.metaAttribution as { fbp?: string; fbc?: string; userAgent?: string } | null;
-  const userData: MetaCapiUserData = {};
+  const attribution = order.metaAttribution as {
+    fbp?: string;
+    fbc?: string;
+    userAgent?: string;
+    clientIpAddress?: string;
+    ipCountry?: string;
+    ipCity?: string;
+    ipState?: string;
+    ipZipCode?: string;
+  } | null;
+
+  let userData: MetaCapiUserData = {};
   const fbp = metaClickCookie(attribution?.fbp);
   const fbc = metaClickCookie(attribution?.fbc);
-  if (fbp) userData.fbp = fbp;
-  if (fbc) userData.fbc = fbc;
+  const userAgent = metaUserAgent(attribution?.userAgent);
+
   if (settings.advanced && snapshot.advanced === true) {
-    if (order.customerEmail) userData.em = [hashForCapi(order.customerEmail)];
-    const phone = normalizePhone(order.customerPhone);
-    if (/^\d{8,15}$/.test(phone)) userData.ph = [hashForCapi(phone)];
-    if (order.userId) userData.external_id = [hashForCapi(order.userId)];
+    const ext = order.userId ? await getCustomerVerificationExtension(order.userId) : {};
+    const { capiUserData } = buildMetaUserData(
+      {
+        userId: order.userId,
+        fullName: order.customerName,
+        email: order.customerEmail,
+        phone: order.customerPhone,
+        country: ext.country,
+        city: ext.city,
+        state: ext.state,
+        zipCode: ext.zipCode,
+        gender: ext.gender,
+        dateOfBirth: ext.dateOfBirth,
+      },
+      {
+        country: attribution?.ipCountry,
+        city: attribution?.ipCity,
+        state: attribution?.ipState,
+        zipCode: attribution?.ipZipCode,
+        clientIpAddress: attribution?.clientIpAddress,
+        clientUserAgent: userAgent,
+        fbp,
+        fbc,
+      }
+    );
+    userData = capiUserData;
+  } else {
+    if (fbp) userData.fbp = fbp;
+    if (fbc) userData.fbc = fbc;
+    if (userAgent) userData.client_user_agent = userAgent;
   }
+
   if (!Object.keys(userData).length) {
     await finish("SUPPRESSED", "no_permitted_matching_data");
     return "suppressed";
   }
-  const userAgent = metaUserAgent(attribution?.userAgent);
-  if (userAgent) userData.client_user_agent = userAgent;
   const result = await sendCapiEvent(settings, {
     event_name: "Purchase", event_time: Math.floor(row.createdAt.getTime() / 1000), event_id: row.eventId,
     action_source: "website", event_source_url: "https://aihaat.shop/checkout/success",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, ShoppingBag, Menu, X, ChevronRight, Gift, ShieldCheck } from "@/components/animated-icons/lucide";
 import { UserAvatar } from "@/components/admin/UserAvatar";
+import { UserVerificationBadge } from "@/components/UserVerificationBadge";
 import { Logo } from "@/components/Logo";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -268,14 +269,13 @@ export function Header() {
                 >
                   <span>{formatPrice(user.walletBalanceBDT)}</span>
                 </Link>
-                <Link
-                  href="/dashboard"
-                  className="flex items-center gap-1.5 h-8 px-3.5 bg-[#1A1D26] hover:bg-black text-white text-xs font-bold rounded-full transition-all"
-                  title="Dashboard"
-                >
-                  <UserAvatar name={user.name} email={user.email} image={user.avatar} size="xs" />
-                  <span>{isBn ? "ড্যাশবোর্ড" : "Dashboard"}</span>
-                </Link>
+                <div className="flex items-center gap-1.5 h-8 px-3.5 bg-[#1A1D26] hover:bg-black text-white text-xs font-bold rounded-full transition-all">
+                  <Link href="/dashboard" className="flex items-center gap-1.5" title="Dashboard">
+                    <UserAvatar name={user.name} email={user.email} image={user.avatar} size="xs" />
+                    <span>{isBn ? "ড্যাশবোর্ড" : "Dashboard"}</span>
+                  </Link>
+                  <UserVerificationBadge isVerified={Boolean(user.isProfileVerified)} isCurrentUser={true} size="sm" />
+                </div>
                 {user.role === "ADMIN" && (
                   <Link
                     href="/admin"

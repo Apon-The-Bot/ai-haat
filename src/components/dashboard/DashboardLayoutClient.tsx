@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { UserAvatar } from "@/components/admin/UserAvatar";
+import { UserVerificationBadge } from "@/components/UserVerificationBadge";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 /**
@@ -211,8 +212,9 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
               <div className="flex items-center gap-3">
                 <UserAvatar name={user?.name} email={user?.email} image={user?.avatar} size="md" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-[#1A1D26] truncate">
-                    {user?.name || "Member"}
+                  <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1A1D26] max-w-full">
+                    <span className="truncate">{user?.name || "Member"}</span>
+                    <UserVerificationBadge isVerified={Boolean(user?.isProfileVerified)} isCurrentUser={true} size="sm" />
                   </h3>
                   <span className="text-[11px] text-[#7A8190] truncate block font-mono">
                     {user?.email || ""}

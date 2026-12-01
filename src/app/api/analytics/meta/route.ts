@@ -1,8 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { ANALYTICS_CONSENT_COOKIE, META_CONSENT_AGE, META_CONSENT_COOKIE, consentId } from "@/lib/analytics/meta-consent";
-import { getPublicMetaSettings } from "@/lib/analytics/meta-settings";
+import { getMetaSettings, getPublicMetaSettings } from "@/lib/analytics/meta-settings";
+import { buildMetaUserData, extractSilentIpGeo } from "@/lib/metaUserData";
+import { getCustomerVerificationExtension } from "@/lib/profile-verification";
 import { prisma } from "@/lib/prisma";
 import { isSameOriginMutation } from "@/lib/security/csrf";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -14,16 +18,52 @@ export async function GET(req: NextRequest) {
   const ads = req.cookies.get(META_CONSENT_COOKIE)?.value;
   const analytics = req.cookies.get(ANALYTICS_CONSENT_COOKIE)?.value;
   const id = consentId(ads);
-  const [settings, consent] = await Promise.all([
+  const [settings, fullSettings, consent, session] = await Promise.all([
     getPublicMetaSettings(),
+    getMetaSettings(),
     id ? prisma.advertisingConsent.findUnique({ where: { id } }).catch(() => null) : null,
+    getServerSession(authOptions).catch(() => null),
   ]);
   const granted = !!consent && consent.expiresAt > new Date();
+
+  let userData: Record<string, string> | undefined;
+  if (granted && fullSettings.advanced) {
+    let explicit: Parameters<typeof buildMetaUserData>[0] = {};
+    const email = session?.user?.email?.trim().toLowerCase();
+    if (email) {
+      const dbUser = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true, name: true, email: true, phone: true },
+      }).catch(() => null);
+      if (dbUser) {
+        const ext = await getCustomerVerificationExtension(dbUser.id);
+        explicit = {
+          userId: dbUser.id,
+          fullName: dbUser.name,
+          email: dbUser.email,
+          phone: dbUser.phone,
+          country: ext.country,
+          city: ext.city,
+          state: ext.state,
+          zipCode: ext.zipCode,
+          gender: ext.gender,
+          dateOfBirth: ext.dateOfBirth,
+        };
+      }
+    }
+    const silentIp = extractSilentIpGeo(req.headers, {
+      fbp: req.cookies.get("_fbp")?.value,
+      fbc: req.cookies.get("_fbc")?.value,
+    });
+    userData = buildMetaUserData(explicit, silentIp).pixelAdvancedMatching;
+  }
+
   return NextResponse.json({
     ...settings,
     ads: granted,
     analytics: analytics === "yes",
     decided: ads === "no" || granted,
+    ...(userData ? { userData } : {}),
   }, { headers: noStore });
 }
 

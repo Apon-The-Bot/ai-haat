@@ -89,6 +89,25 @@ export async function GET() {
       walletBalanceBDT: walletBalance,
     });
 
+    let isProfileVerified = false;
+    if (dbUser?.id) {
+      try {
+        const extRow = await prisma.siteSetting.findUnique({ where: { key: `user_profile_ext:${dbUser.id}` } });
+        const ext = extRow?.value ? JSON.parse(extRow.value) : {};
+        isProfileVerified = Boolean(
+          dbUser.name?.trim() &&
+            cleanEmail &&
+            dbUser.phone?.trim() &&
+            ext.city?.trim() &&
+            ext.country?.trim() &&
+            ext.state?.trim() &&
+            ext.zipCode?.trim() &&
+            ext.gender?.trim() &&
+            ext.dateOfBirth?.trim()
+        );
+      } catch {}
+    }
+
     return NextResponse.json({
       success: true,
       user: {
@@ -98,6 +117,7 @@ export async function GET() {
         avatar: dbUser?.image,
         profileImageSource: dbUser?.profileImageSource || null,
         phone: dbUser?.phone || "",
+        isProfileVerified,
         role: effectiveRole,
         walletBalanceBDT: walletBalance,
       },

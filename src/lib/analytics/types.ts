@@ -77,6 +77,14 @@ export interface AttributionData {
 export interface MetaCapiUserData {
   em?: string[];  // SHA-256 hashed emails
   ph?: string[];  // SHA-256 hashed phone numbers
+  fn?: string[];  // SHA-256 hashed first name
+  ln?: string[];  // SHA-256 hashed last name
+  country?: string[]; // SHA-256 hashed 2-letter ISO code
+  ct?: string[];  // SHA-256 hashed city
+  st?: string[];  // SHA-256 hashed state/division
+  zp?: string[];  // SHA-256 hashed postal/zip
+  ge?: string[];  // SHA-256 hashed gender (m/f)
+  db?: string[];  // SHA-256 hashed date of birth (YYYYMMDD)
   external_id?: string[]; // SHA-256 hashed user IDs
   client_ip_address?: string;
   client_user_agent?: string;

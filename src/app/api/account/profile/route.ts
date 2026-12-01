@@ -2,14 +2,42 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-guard";
 import { sanitizeProfileImageUrl } from "@/lib/profile-image";
+import {
+  computeVerificationSteps,
+  getCustomerVerificationExtension,
+  saveCustomerVerificationExtension,
+} from "@/lib/profile-verification";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
-  const user = await prisma.user.findUnique({ where: { id: auth.user.id }, select: { id: true, name: true, email: true, phone: true, image: true, profileImageSource: true, googleImage: true } });
-  return NextResponse.json({ user });
+  const [user, ext] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: auth.user.id },
+      select: { id: true, name: true, email: true, phone: true, image: true, profileImageSource: true, googleImage: true },
+    }),
+    getCustomerVerificationExtension(auth.user.id),
+  ]);
+  const steps = computeVerificationSteps({
+    fullName: user?.name,
+    email: user?.email,
+    phone: user?.phone,
+    ...ext,
+  });
+  return NextResponse.json({
+    user,
+    verification: {
+      city: ext.city || "",
+      country: ext.country || "",
+      state: ext.state || "",
+      zipCode: ext.zipCode || "",
+      gender: ext.gender || "",
+      dateOfBirth: ext.dateOfBirth || "",
+      ...steps,
+    },
+  });
 }
 
 export async function PATCH(request: Request) {
@@ -38,6 +66,45 @@ export async function PATCH(request: Request) {
       data.profileImageSource = "CUSTOM";
     }
   }
-  const user = await prisma.user.update({ where: { id: auth.user.id }, data, select: { id: true, name: true, email: true, phone: true, image: true, profileImageSource: true } });
-  return NextResponse.json({ success: true, user });
+  const user =
+    Object.keys(data).length > 0
+      ? await prisma.user.update({
+          where: { id: auth.user.id },
+          data,
+          select: { id: true, name: true, email: true, phone: true, image: true, profileImageSource: true },
+        })
+      : await prisma.user.findUnique({
+          where: { id: auth.user.id },
+          select: { id: true, name: true, email: true, phone: true, image: true, profileImageSource: true },
+        });
+
+  const ext = await saveCustomerVerificationExtension(auth.user.id, {
+    ...(body.city !== undefined ? { city: body.city } : {}),
+    ...(body.country !== undefined ? { country: body.country } : {}),
+    ...(body.state !== undefined ? { state: body.state } : {}),
+    ...(body.zipCode !== undefined ? { zipCode: body.zipCode } : {}),
+    ...(body.gender !== undefined ? { gender: body.gender } : {}),
+    ...(body.dateOfBirth !== undefined ? { dateOfBirth: body.dateOfBirth } : {}),
+  });
+
+  const steps = computeVerificationSteps({
+    fullName: user?.name,
+    email: user?.email,
+    phone: user?.phone,
+    ...ext,
+  });
+
+  return NextResponse.json({
+    success: true,
+    user,
+    verification: {
+      city: ext.city || "",
+      country: ext.country || "",
+      state: ext.state || "",
+      zipCode: ext.zipCode || "",
+      gender: ext.gender || "",
+      dateOfBirth: ext.dateOfBirth || "",
+      ...steps,
+    },
+  });
 }

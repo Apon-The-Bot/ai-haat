@@ -9,6 +9,7 @@ export type BrowserMetaConfig = {
   analytics: boolean;
   available: boolean;
   decided: boolean;
+  userData?: Record<string, string>;
 };
 type PixelQueue = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;
@@ -135,11 +136,42 @@ export function trackMeta(name: MetaEventName, data?: object, eventId?: string, 
     const fbq = pixel();
     if (!initialized.has(config.pixelId)) {
       fbq("set", "autoConfig", false, config.pixelId);
-      fbq("init", config.pixelId);
+      fbq("init", config.pixelId, config.userData || {});
       initialized.add(config.pixelId);
     }
     fbq("consent", "grant");
-    fbq(name === "RemoveFromCart" ? "trackSingleCustom" : "trackSingle", config.pixelId, name, data || {}, eventId ? { eventID: eventId } : {});
+    const resolvedEventId =
+      eventId ||
+      (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? `${name.toLowerCase()}_${crypto.randomUUID()}`
+        : `${name.toLowerCase()}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+
+    fbq(
+      name === "RemoveFromCart" ? "trackSingleCustom" : "trackSingle",
+      config.pixelId,
+      name,
+      data || {},
+      { eventID: resolvedEventId }
+    );
+
+    if (
+      name === "PageView" ||
+      name === "ViewContent" ||
+      name === "AddToCart" ||
+      name === "InitiateCheckout"
+    ) {
+      void fetch("/api/analytics/capi-event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          eventName: name,
+          eventId: resolvedEventId,
+          sourceUrl: url.href,
+          customData: data,
+        }),
+      }).catch(() => {});
+    }
     if (name === "PageView") lastPageView = url.href;
     return true;
   } catch {

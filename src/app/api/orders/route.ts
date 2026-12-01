@@ -660,6 +660,15 @@ export async function POST(req: NextRequest) {
       updatedAt: now.toISOString(),
     };
 
+      const forwardedIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+      const silentIpGeo = {
+        clientIpAddress: req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-real-ip")?.trim() || forwardedIp,
+        country: req.headers.get("cf-ipcountry")?.trim() || req.headers.get("x-vercel-ip-country")?.trim() || null,
+        city: req.headers.get("cf-ipcity")?.trim() || req.headers.get("x-vercel-ip-city")?.trim() || null,
+        state: req.headers.get("cf-region")?.trim() || req.headers.get("x-vercel-ip-country-region")?.trim() || null,
+        zipCode: req.headers.get("cf-postal-code")?.trim() || req.headers.get("x-vercel-ip-postal-code")?.trim() || null,
+      };
+
     // 2. Save Order to Prisma MySQL with atomic coupon consumption
     await prisma.$transaction(async (tx) => {
         await tx.order.create({
@@ -675,6 +684,11 @@ export async function POST(req: NextRequest) {
                 fbp: metaClickCookie(req.cookies.get("_fbp")?.value) ?? null,
                 fbc: metaClickCookie(req.cookies.get("_fbc")?.value) ?? null,
                 userAgent: metaUserAgent(req.headers.get("user-agent")) ?? null,
+                clientIpAddress: silentIpGeo.clientIpAddress ?? null,
+                ipCountry: silentIpGeo.country ?? null,
+                ipCity: silentIpGeo.city ?? null,
+                ipState: silentIpGeo.state ?? null,
+                ipZipCode: silentIpGeo.zipCode ?? null,
               },
             } : {}),
             customerPhone,
@@ -750,6 +764,40 @@ export async function POST(req: NextRequest) {
       saveOrder(newOrder);
     } catch (backupError) {
       console.warn("[Order backup warning]:", backupError);
+    }
+
+    // 3.0b Auto-sync checkout phone/location into customer profile (non-blocking)
+    try {
+      const cleanPhone = typeof customerPhone === "string" ? customerPhone.trim() : "";
+      if (cleanPhone && cleanPhone.length <= 30 && prisma.user?.updateMany) {
+        await prisma.user.updateMany({
+          where: { id: user.id, OR: [{ phone: null }, { phone: "" }] },
+          data: { phone: cleanPhone },
+        });
+      }
+      const bCity = (body.billing?.city || body.city || "").trim();
+      const bCountry = (body.billing?.country || body.country || "").trim();
+      const bState = (body.billing?.state || body.state || "").trim();
+      const bZip = (body.billing?.postcode || body.zipCode || "").trim();
+      if ((bCity || bCountry || bState || bZip) && prisma.siteSetting?.findUnique) {
+        const key = `user_profile_ext:${user.id}`;
+        const row = await prisma.siteSetting.findUnique({ where: { key } });
+        const cur = row?.value ? JSON.parse(row.value) : {};
+        const next = {
+          ...cur,
+          ...(!cur.city && bCity ? { city: bCity } : {}),
+          ...(!cur.country && bCountry ? { country: bCountry } : {}),
+          ...(!cur.state && bState ? { state: bState } : {}),
+          ...(!cur.zipCode && bZip ? { zipCode: bZip } : {}),
+        };
+        await prisma.siteSetting.upsert({
+          where: { key },
+          create: { key, value: JSON.stringify(next) },
+          update: { value: JSON.stringify(next) },
+        });
+      }
+    } catch (syncErr) {
+      console.warn("[Checkout Profile Sync Warning]:", syncErr);
     }
 
     // 3.0 Mark Abandoned Cart Converted (suppress recovery emails)

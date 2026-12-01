@@ -17,6 +17,7 @@ import { useQuickCheckout } from "@/context/QuickCheckoutContext";
 import { HowToOrder } from "@/components/home/HowToOrder";
 import { SafeImage } from "@/components/SafeImage";
 import { PaymentLogo } from "@/components/PaymentLogo";
+import { UserVerificationBadge } from "@/components/UserVerificationBadge";
 import { FrequentlyBoughtTogether } from "@/components/cro/FrequentlyBoughtTogether";
 import { TieredPricingTable } from "@/components/cro/TieredPricingTable";
 import { FlashSaleBanner } from "@/components/cro/FlashSaleBanner";
@@ -841,7 +842,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <div key={rev.id} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100 space-y-1.5">
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs sm:text-sm font-bold text-[#1A1D26]">{rev.author}</span>
+                      <span className="text-xs sm:text-sm font-bold text-[#1A1D26] inline-flex items-center gap-1.5">
+                        {rev.author}
+                        <UserVerificationBadge isVerified={Boolean(rev.isProfileVerified)} isCurrentUser={false} size="sm" />
+                      </span>
                       {rev.isVerifiedPurchase && (
                         <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-md flex items-center gap-1">
                           <CheckCircle className="w-3 h-3 text-emerald-600" /> ভেরিফাইড ক্রেতা

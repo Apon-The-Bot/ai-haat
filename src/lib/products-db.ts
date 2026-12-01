@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { Product } from "@/types";
 import { PRODUCTS } from "@/data/products";
+import { getVerifiedAuthorNamesMap } from "@/lib/profile-verification";
 import fs from "fs";
 import path from "path";
 
@@ -244,6 +245,10 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
         ? totalAvailableStock > 0 && isAnyVarInStock
         : dbProduct.inStock && isAnyVarInStock;
 
+      const verifiedAuthors = await getVerifiedAuthorNamesMap(
+        (dbProduct.reviews || []).map((r) => r.author)
+      );
+
       return {
         id: dbProduct.id,
         slug: dbProduct.slug,
@@ -287,6 +292,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
           date: r.createdAt.toISOString().split("T")[0],
           comment: r.comment,
           isVerifiedPurchase: r.isVerifiedPurchase,
+          isProfileVerified: Boolean(verifiedAuthors[r.author.trim().toLowerCase()]),
         })),
       };
     }

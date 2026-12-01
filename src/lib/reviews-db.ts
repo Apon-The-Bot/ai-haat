@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { Review } from "@/types";
 import { REVIEWS as seedReviews } from "@/data/reviews";
+import { getVerifiedAuthorNamesMap } from "@/lib/profile-verification";
 import fs from "fs";
 import path from "path";
 
@@ -78,6 +79,7 @@ export async function getAllReviews(filters?: ReviewFilters): Promise<Review[]> 
     });
 
     if (dbReviews && dbReviews.length > 0) {
+      const verifiedAuthors = await getVerifiedAuthorNamesMap(dbReviews.map((r) => r.author));
       let mapped = dbReviews.map((r) => ({
         id: r.id,
         author: r.author,
@@ -90,6 +92,7 @@ export async function getAllReviews(filters?: ReviewFilters): Promise<Review[]> 
         }),
         comment: r.comment,
         isVerifiedPurchase: r.isVerifiedPurchase,
+        isProfileVerified: Boolean(verifiedAuthors[r.author.trim().toLowerCase()]),
         status: (r.status.toUpperCase() as "APPROVED" | "PENDING" | "REJECTED"),
         productId: r.productId,
         productName: r.product?.name || "AI Haat Product",

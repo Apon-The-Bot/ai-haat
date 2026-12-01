@@ -25,6 +25,7 @@ export interface Review {
   date: string;
   comment: string;
   isVerifiedPurchase: boolean;
+  isProfileVerified?: boolean;
   status?: "approved" | "pending" | "rejected" | "APPROVED" | "PENDING" | "REJECTED";
   productId?: string;
   productName?: string;
@@ -91,6 +92,7 @@ export interface User {
   walletBalanceBDT: number;
   role?: "USER" | "ADMIN";
   avatar?: string;
+  isProfileVerified?: boolean;
 }
 
 export interface Coupon {
