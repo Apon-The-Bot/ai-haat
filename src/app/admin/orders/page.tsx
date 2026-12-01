@@ -48,6 +48,53 @@ interface AdminOrder {
   hasDeliveredKeys?: boolean;
 }
 
+const PAYMENT_STATUS_STYLES = {
+  success: {
+    badge: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    trxId: "text-emerald-600",
+  },
+  pending: {
+    badge: "bg-amber-100 text-amber-700 border-amber-200",
+    trxId: "text-amber-600",
+  },
+  failed: {
+    badge: "bg-red-100 text-red-700 border-red-200",
+    trxId: "text-red-600",
+  },
+  processing: {
+    badge: "bg-blue-100 text-blue-700 border-blue-200",
+    trxId: "text-blue-600",
+  },
+  refunded: {
+    badge: "bg-purple-100 text-purple-700 border-purple-200",
+    trxId: "text-slate-500",
+  },
+  default: {
+    badge: "bg-slate-100 text-slate-700 border-slate-200",
+    trxId: "text-slate-500",
+  },
+} as const;
+
+function getPaymentStatusStyle(status?: string | null) {
+  const normalized = (status || "").trim().toLowerCase();
+  if (normalized === "paid" || normalized === "success" || normalized === "completed" || normalized === "verified") {
+    return PAYMENT_STATUS_STYLES.success;
+  }
+  if (normalized === "pending" || normalized === "unpaid") {
+    return PAYMENT_STATUS_STYLES.pending;
+  }
+  if (normalized === "failed" || normalized === "declined" || normalized === "cancelled" || normalized === "canceled") {
+    return PAYMENT_STATUS_STYLES.failed;
+  }
+  if (normalized === "processing" || normalized === "verifying") {
+    return PAYMENT_STATUS_STYLES.processing;
+  }
+  if (normalized === "refunded") {
+    return PAYMENT_STATUS_STYLES.refunded;
+  }
+  return PAYMENT_STATUS_STYLES.default;
+}
+
 interface OrderDetailFull {
   id: string;
   orderNumber: string;
@@ -1009,25 +1056,26 @@ export default function AdminOrdersPage() {
 
                       {/* Payment */}
                       <td className="py-4 px-5" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-xs text-slate-800 uppercase">
-                            {order.paymentMethod}
-                          </span>
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[9.5px] font-black uppercase ${
-                              order.paymentStatus === "Completed" || order.paymentStatus === "VERIFIED"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : order.paymentStatus === "Failed" || order.paymentStatus === "FAILED"
-                                ? "bg-red-100 text-red-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {order.paymentStatus}
-                          </span>
-                        </div>
-                        <span className="font-mono text-[11px] font-bold text-[#FC5C03] block mt-0.5">
-                          TrxID: {order.trxId || "N/A"}
-                        </span>
+                        {(() => {
+                          const paymentStyle = getPaymentStatusStyle(order.paymentStatus);
+                          return (
+                            <>
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-xs text-slate-800 uppercase">
+                                  {order.paymentMethod}
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full border text-[9.5px] font-black uppercase ${paymentStyle.badge}`}
+                                >
+                                  {order.paymentStatus}
+                                </span>
+                              </div>
+                              <span className={`font-mono text-[11px] font-bold block mt-0.5 ${paymentStyle.trxId}`}>
+                                TrxID: {order.trxId || "N/A"}
+                              </span>
+                            </>
+                          );
+                        })()}
                       </td>
 
                       {/* Total Amount */}

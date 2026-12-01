@@ -32,10 +32,21 @@ export function SyncAll({ ids, sync }: {
     }
   }
 
-  return <div className="flex flex-wrap items-center gap-2">
-    <button type="button" disabled={running} onClick={run} className="rounded border bg-white px-4 py-2 disabled:opacity-50">
-      Sync all providers
-    </button>
-    <p role="status" className="text-sm">{message}</p>
-  </div>;
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        disabled={running}
+        onClick={run}
+        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:opacity-50"
+      >
+        {running ? "Syncing..." : "Sync all providers"}
+      </button>
+      {message && (
+        <p role="status" className="text-xs font-semibold text-slate-600">
+          {message}
+        </p>
+      )}
+    </div>
+  );
 }

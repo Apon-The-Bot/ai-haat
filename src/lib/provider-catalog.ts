@@ -40,15 +40,7 @@ export const providers = {
   WARZONE_SHOP: "WarzoneShopbot",
 } as const;
 
-export const pendingProviders = {
-  instm00nbot: "Catalog returned HTTP 403.",
-  Silent_Store_bot: "Catalog returned HTTP 401.",
-  ShopeeLabs_bot: "Catalog connection timed out.",
-  aitoolify_bot: "Catalog connection timed out.",
-  Cupponbot: "Catalog connection timed out.",
-  bunnytoolss_bot: "Catalog connection timed out.",
-  WarzoneShopbot: "Catalog connection timed out.",
-} as const;
+export const pendingProviders: Record<string, string> = {};
 
 export type Provider = keyof typeof providers;
 const usdToBdt = 130;
@@ -116,7 +108,9 @@ async function fetchPage(url: URL, headers: Record<string, string>) {
 
 export async function fetchProviderCatalog(provider: Provider) {
   const additional = additionalEndpoints[provider];
-  const token = provider === "AIDIGITALTOOLS" ? process.env.AIDIGITALTOOLS_API_KEY : process.env[provider + "_API_TOKEN"];
+  const token =
+    (provider === "AIDIGITALTOOLS" ? process.env.AIDIGITALTOOLS_API_KEY : process.env[provider + "_API_TOKEN"]) ||
+    process.env[provider + "_API_KEY"];
   if (!token && !additional?.public) throw new Error("Server credential is missing.");
   const qamify = provider === "QAMIFY";
   const subexpress = provider === "SUBEXPRESS";
@@ -126,7 +120,14 @@ export async function fetchProviderCatalog(provider: Provider) {
       : "https://canboso.com/api/v2/telegram-buyer/products"));
   const header = additional?.header ?? (additional || qamify || subexpress ? "Authorization" : "x-buyer-key");
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (!additional?.public && token) headers[header] = header === "Authorization" ? "Bearer " + token : token;
+  if (!additional?.public && token) {
+    headers[header] = header === "Authorization" ? "Bearer " + token : token;
+    if (header === "X-API-Key") {
+      headers["Authorization"] = "Bearer " + token;
+    } else if (header === "Authorization") {
+      headers["X-API-Key"] = token;
+    }
+  }
   if (provider === "AIDIGITALTOOLS") {
     const secret = process.env.AIDIGITALTOOLS_API_SECRET;
     if (!secret) throw new Error("Server credential is missing.");
