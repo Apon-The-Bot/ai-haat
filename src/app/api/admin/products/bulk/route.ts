@@ -10,6 +10,7 @@ import {
   bulkUpdateProductPrice,
   exportProductsToCSV,
 } from "@/lib/commerce/products";
+import { bulkAssignProductCategory } from "@/lib/admin-bulk-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,14 @@ export async function POST(req: NextRequest) {
       const result = await bulkUpdateProductStatus(productIds, targetStatus as any, authResult.user);
       await auditBulk("STATUS", { status: targetStatus, affectedCount: result.count });
       return NextResponse.json({ success: true, count: result.count, status: targetStatus });
+    } else if (action === "CATEGORY") {
+      const targetCategory = typeof body.category === "string" ? body.category.trim() : "";
+      if (!targetCategory) {
+        return NextResponse.json({ success: false, error: "Valid category is required" }, { status: 400 });
+      }
+      const result = await bulkAssignProductCategory(productIds, targetCategory);
+      await auditBulk("CATEGORY", { category: result.category, affectedCount: result.count });
+      return NextResponse.json({ success: true, count: result.count, category: result.category });
     } else if (action === "VISIBILITY") {
       if (!visibility || !["PUBLIC", "HIDDEN", "DIRECT_LINK_ONLY"].includes(visibility)) {
         return NextResponse.json(

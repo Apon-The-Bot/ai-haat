@@ -1,6 +1,14 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { fetchProviderCatalog, type Provider } from "@/lib/provider-catalog";
+import {
+  calculateSellingPrice,
+  getEffectivePricingRule,
+  getProviderPricingSettings,
+  getProviderProductLinks,
+  makeProviderLinkKey,
+  saveProviderProductLinks,
+} from "@/lib/provider-pricing";
 
 type Products = Awaited<ReturnType<typeof fetchProviderCatalog>>;
 const leaseMs = 5 * 60 * 1000;
@@ -48,7 +56,7 @@ export async function syncCatalog(providerId: Provider, actorId: string) {
 
   const fetchedAt = new Date();
   try {
-    return await prisma.$transaction(async tx => {
+    const saved = await prisma.$transaction(async tx => {
       const result = await tx.providerCatalogSync.updateMany({
         where: { id: run.id, activeKey: providerId },
         data: { activeKey: null, status: "SUCCESS", completedAt: fetchedAt, productCount: products.length },
@@ -61,6 +69,12 @@ export async function syncCatalog(providerId: Provider, actorId: string) {
       });
       return true;
     });
+    if (saved) {
+      await syncLinkedInventoryFromCatalog(providerId, products).catch((e) =>
+        console.error("[AutoSync] Linked inventory update failed:", e)
+      );
+    }
+    return saved;
   } catch {
     await failSync(run.id, providerId, "Could not save the catalog snapshot.");
     return false;
@@ -72,4 +86,60 @@ function failSync(id: string, activeKey: Provider, error: string) {
     where: { id, activeKey },
     data: { activeKey: null, status: "FAILED", completedAt: new Date(), error },
   });
+}
+
+async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Products) {
+  const links = await getProviderProductLinks();
+  const settings = await getProviderPricingSettings();
+  const rule = getEffectivePricingRule(settings, providerId);
+  const byId = new Map(products.map((p) => [p.id, p]));
+  let changed = false;
+
+  for (const row of products) {
+    const key = makeProviderLinkKey(providerId, row.id);
+    const link = links[key];
+    if (!link) continue;
+
+    const item = byId.get(row.id);
+    if (!item) continue;
+
+    const costUsd = item.currency === "USD" && item.original ? Number(item.original) : null;
+    const costBdtFallback = item.bdt ? Number(item.bdt) : null;
+    const calc = calculateSellingPrice({
+      costUsd,
+      costBdtFallback,
+      rule,
+      pricingMode: link.pricingMode,
+      manualPriceBdt: link.manualPriceBdt,
+    });
+
+    const inStock = item.availability !== "out_of_stock";
+    const updateData: Record<string, unknown> = {
+      inStock,
+      costPriceBDT: calc.baseCostBdt,
+    };
+
+    if (link.pricingMode === "auto" && calc.sellingPriceBdt !== null) {
+      updateData.minPriceBDT = calc.sellingPriceBdt;
+      updateData.maxPriceBDT = calc.sellingPriceBdt;
+      updateData.regularPriceBDT = calc.sellingPriceBdt;
+    }
+
+    await prisma.product.updateMany({
+      where: { id: link.productId },
+      data: updateData,
+    });
+
+    links[key] = {
+      ...link,
+      costPriceUsd: costUsd,
+      lastSyncedAt: new Date().toISOString(),
+      marginWarning: calc.marginWarning,
+    };
+    changed = true;
+  }
+
+  if (changed) {
+    await saveProviderProductLinks(links);
+  }
 }

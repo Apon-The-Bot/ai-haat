@@ -7,6 +7,9 @@ import { Tag, Plus, Trash2, Check, X, Copy, Search, Power, Edit2, RefreshCw, Sho
 import { Coupon, Product } from "@/types";
 import { useToast } from "@/context/ToastContext";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { BulkHeaderCheckbox } from "@/components/admin/BulkSelectCheckbox";
+import { useBulkSelection } from "@/hooks/useBulkSelection";
+import { CouponBulkSection } from "./CouponBulkSection";
 
 export default function AdminCouponsPage() {
   const { showToast } = useToast();
@@ -238,6 +241,14 @@ export default function AdminCouponsPage() {
         c.id.toLowerCase().includes(search.toLowerCase()))
   );
 
+  const bulk = useBulkSelection(
+    filteredCoupons.map((c) => c.id),
+    filteredCoupons.length
+  );
+  const activeSelectedCount = filteredCoupons.filter(
+    (c) => bulk.selectedIds.includes(c.id) && c.isActive
+  ).length;
+
   return (
     <div className="space-y-6 w-full pb-16">
       
@@ -313,6 +324,14 @@ export default function AdminCouponsPage() {
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[11px] font-bold">
               <tr>
+                <th className="w-10 py-4 px-4">
+                  <BulkHeaderCheckbox
+                    checked={bulk.isAllOnPageSelected}
+                    indeterminate={bulk.isIndeterminate}
+                    onChange={bulk.togglePage}
+                    ariaLabel="Select all coupons"
+                  />
+                </th>
                 <th className="py-4 px-5">Coupon Code</th>
                 <th className="py-4 px-5">Discount Value</th>
                 <th className="py-4 px-5">Scope</th>
@@ -328,6 +347,15 @@ export default function AdminCouponsPage() {
               {filteredCoupons.length > 0 ? (
                 filteredCoupons.map((c) => (
                   <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-4 px-4">
+                      <input
+                        type="checkbox"
+                        checked={bulk.selectAllMatching || bulk.selectedIds.includes(c.id)}
+                        onChange={() => {}}
+                        onClick={(e) => bulk.toggleRow(c.id, e.shiftKey)}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#FC5C03] cursor-pointer"
+                      />
+                    </td>
                     {/* Code */}
                     <td className="py-4 px-5 font-mono font-bold text-slate-900">
                       <div className="flex items-center gap-2">
@@ -436,7 +464,7 @@ export default function AdminCouponsPage() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-slate-400">
+                  <td colSpan={9} className="py-16 text-center text-slate-400">
                     <div className="max-w-xs mx-auto space-y-2">
                       <Tag className="w-10 h-10 text-slate-300 mx-auto" />
                       <p className="font-bold text-slate-700 text-sm">No coupons found</p>
@@ -727,6 +755,19 @@ export default function AdminCouponsPage() {
         variant="danger"
       />
 
+      <CouponBulkSection
+        selectedIds={bulk.selectedIds}
+        selectedCount={bulk.selectedCount}
+        totalCount={filteredCoupons.length}
+        isAllOnPageSelected={bulk.isAllOnPageSelected}
+        selectAllMatching={bulk.selectAllMatching}
+        activeSelectedCount={activeSelectedCount}
+        search={search}
+        metricFilter={metricFilter}
+        onSelectAllMatching={() => bulk.setSelectAllMatching(true)}
+        onClearSelection={bulk.clearSelection}
+        onComplete={fetchCouponsAndProducts}
+      />
     </div>
   );
 }

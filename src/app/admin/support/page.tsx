@@ -4,6 +4,9 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { MetricCard } from "@/components/admin/MetricCard";
 import { LifeBuoy, RefreshCw, Search, Clock, AlertTriangle, CheckCircle2, ArrowRight, User, Hash, AlertCircle } from "@/components/animated-icons/lucide";
+import { BulkHeaderCheckbox } from "@/components/admin/BulkSelectCheckbox";
+import { useBulkSelection } from "@/hooks/useBulkSelection";
+import { SupportBulkBar } from "./SupportBulkBar";
 
 export default function AdminSupportQueuePage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -59,6 +62,7 @@ export default function AdminSupportQueuePage() {
   ];
   const metric = kpiCards.find(({ title }) => title === activeMetric);
   const visibleTickets = metric ? tickets.filter(metric.matches) : tickets;
+  const bulk = useBulkSelection(visibleTickets.map((t) => t.id), visibleTickets.length);
 
   return (
     <div className="space-y-6">
@@ -174,6 +178,9 @@ export default function AdminSupportQueuePage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
+                  <th className="w-10 px-4 py-3">
+                    <BulkHeaderCheckbox checked={bulk.isAllOnPageSelected} indeterminate={bulk.isIndeterminate} onChange={bulk.togglePage} />
+                  </th>
                   <th className="px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Ticket #</th>
                   <th className="px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Customer</th>
                   <th className="px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Subject & Category</th>
@@ -186,6 +193,9 @@ export default function AdminSupportQueuePage() {
               <tbody className="divide-y divide-slate-100">
                 {visibleTickets.map((ticket) => (
                   <tr key={ticket.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="px-4 py-4">
+                      <input type="checkbox" checked={bulk.selectedIds.includes(ticket.id)} onChange={() => {}} onClick={(e) => bulk.toggleRow(ticket.id, e.shiftKey)} className="h-4 w-4 rounded border-slate-300 accent-[#FC5C03] cursor-pointer" />
+                    </td>
                     <td className="px-5 py-4 whitespace-nowrap">
                       <span className="text-sm font-bold text-slate-900">{ticket.ticketNumber || ticket.id}</span>
                     </td>
@@ -266,6 +276,7 @@ export default function AdminSupportQueuePage() {
           </div>
         )}
       </div>
+      <SupportBulkBar selectedIds={bulk.selectedIds} totalCount={visibleTickets.length} onClearSelection={bulk.clearSelection} onComplete={fetchTickets} />
     </div>
   );
 }

@@ -11,10 +11,12 @@ import { useToast } from "@/context/ToastContext";
 import { generateDeliveryHtml } from "@/utils/emailTemplate";
 import { BulkActionBar, BulkActionItem } from "@/components/admin/BulkActionBar";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { buildGmailOrderComposeUrl, buildWhatsAppOrderUrl } from "@/lib/orderCommunication";
 
 interface OrderItemDetail {
   id?: string;
   productId?: string;
+  productSlug?: string | null;
   productName: string;
   variationName: string;
   quantity: number;
@@ -327,6 +329,7 @@ export default function AdminOrdersPage() {
   const handleCopy = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
+    showToast("Copied!", "success");
     setTimeout(() => setCopiedId(null), 2000);
   };
 
@@ -661,6 +664,33 @@ export default function AdminOrdersPage() {
       icon: CreditCard,
       variant: "warning",
       onClick: triggerBulkMarkPaid,
+      disabled: isBulkActionLoading,
+    },
+    {
+      id: "bulk-auto-fulfill",
+      label: "Auto-Fulfill",
+      icon: KeyRound,
+      variant: "default",
+      onClick: async () => {
+        setIsBulkActionLoading(true);
+        try {
+          const res = await fetch("/api/admin/orders/bulk", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "AUTO_FULFILL", orderIds: selectedOrderIds }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            showToast(data.message, "success");
+            setSelectedOrderIds([]);
+            fetchOrders(true);
+          } else {
+            showToast(data.error || "Auto-fulfill failed", "error");
+          }
+        } finally {
+          setIsBulkActionLoading(false);
+        }
+      },
       disabled: isBulkActionLoading,
     },
     {
@@ -1017,38 +1047,139 @@ export default function AdminOrdersPage() {
 
                       {/* Customer Info */}
                       <td className="py-4 px-5" onClick={(e) => e.stopPropagation()}>
-                        <span className="font-bold text-sm text-slate-900 block truncate max-w-[180px]">
-                          {order.customerName}
-                        </span>
-                        <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
-                          <span className="font-mono">{order.customerPhone}</span>
-                          {order.customerPhone && (
-                            <a
-                              href={`https://wa.me/88${order.customerPhone.replace(/[^0-9]/g, "")}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-emerald-600 hover:text-emerald-700 font-bold inline-flex items-center gap-1 text-[11px]"
-                              title="Chat on WhatsApp"
-                            >
-                              <MessageSquare className="w-3 h-3" />
-                              <span>WA</span>
-                            </a>
-                          )}
-                        </div>
-                        <span className="text-[10.5px] text-slate-400 block truncate max-w-[180px]">
-                          {order.customerEmail}
-                        </span>
+                        {(() => {
+                          const waUrl = buildWhatsAppOrderUrl(order);
+                          const gmailUrl = buildGmailOrderComposeUrl(order);
+                          return (
+                            <>
+                              <span className="font-bold text-sm text-slate-900 block truncate max-w-[190px]">
+                                {order.customerName}
+                              </span>
+                              <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
+                                <span className="font-mono">{order.customerPhone || "—"}</span>
+                                {order.customerPhone && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(`${order.id}-phone`, order.customerPhone)}
+                                    className="text-slate-400 hover:text-slate-800 cursor-pointer"
+                                    title="Copy Phone"
+                                  >
+                                    {copiedId === `${order.id}-phone` ? (
+                                      <Check className="w-3 h-3 text-emerald-600" />
+                                    ) : (
+                                      <Copy className="w-3 h-3" />
+                                    )}
+                                  </button>
+                                )}
+                                {waUrl ? (
+                                  <a
+                                    href={waUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-emerald-600 hover:text-emerald-700 font-bold inline-flex items-center gap-0.5 text-[11px]"
+                                    title="Send Order Update on WhatsApp"
+                                  >
+                                    <MessageSquare className="w-3 h-3" />
+                                    <span>WA</span>
+                                  </a>
+                                ) : (
+                                  <span
+                                    className="text-slate-300 font-bold inline-flex items-center gap-0.5 text-[11px] cursor-not-allowed"
+                                    title="Invalid or missing WhatsApp phone number"
+                                  >
+                                    <MessageSquare className="w-3 h-3" />
+                                    <span>WA</span>
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1.5 text-[10.5px] text-slate-400 mt-0.5">
+                                <span className="truncate max-w-[140px]" title={order.customerEmail}>
+                                  {order.customerEmail || "—"}
+                                </span>
+                                {order.customerEmail && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(`${order.id}-email`, order.customerEmail)}
+                                    className="text-slate-400 hover:text-slate-800 cursor-pointer shrink-0"
+                                    title={copiedId === `${order.id}-email` ? "Copied!" : "Copy Email"}
+                                  >
+                                    {copiedId === `${order.id}-email` ? (
+                                      <Check className="w-3 h-3 text-emerald-600" />
+                                    ) : (
+                                      <Copy className="w-3 h-3" />
+                                    )}
+                                  </button>
+                                )}
+                                {gmailUrl ? (
+                                  <a
+                                    href={gmailUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[#FC5C03] hover:text-[#d94d00] font-bold inline-flex items-center gap-0.5 text-[11px] shrink-0"
+                                    title="Compose Order Update in Gmail"
+                                  >
+                                    <Mail className="w-3 h-3" />
+                                    <span>Gmail</span>
+                                  </a>
+                                ) : (
+                                  <span
+                                    className="text-slate-300 font-bold inline-flex items-center gap-0.5 text-[11px] shrink-0 cursor-not-allowed"
+                                    title="No email address available"
+                                  >
+                                    <Mail className="w-3 h-3" />
+                                    <span>Gmail</span>
+                                  </span>
+                                )}
+                              </div>
+                            </>
+                          );
+                        })()}
                       </td>
 
                       {/* Products Summary */}
-                      <td className="py-4 px-5">
-                        <div className="space-y-0.5">
-                          <span className="font-bold text-xs text-slate-900 block truncate max-w-[240px]">
-                            {firstItem ? `${firstItem.productName} (${firstItem.variationName})` : "Digital Product"}
-                          </span>
+                      <td className="py-4 px-5" onClick={(e) => e.stopPropagation()}>
+                        <div className="space-y-1 max-w-[260px]">
+                          {order.items.length > 0 ? (
+                            order.items.map((item, idx) => {
+                              const qty = item.quantity || 1;
+                              const label = item.variationName
+                                ? `${item.productName} (${item.variationName})`
+                                : item.productName;
+                              return (
+                                <div key={item.id || `${order.id}-item-${idx}`} className="flex items-center gap-1.5 text-xs">
+                                  {item.productSlug ? (
+                                    <a
+                                      href={`/product/${encodeURIComponent(item.productSlug)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="group/link inline-flex items-center gap-1 font-bold text-slate-900 hover:text-[#FC5C03] hover:underline truncate"
+                                      title={`${label} — Open storefront page`}
+                                    >
+                                      <span className="truncate">{label}</span>
+                                      <ExternalLink className="w-3 h-3 shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                                    </a>
+                                  ) : (
+                                    <span
+                                      className="font-semibold text-slate-400 truncate cursor-default"
+                                      title="Product unavailable on storefront"
+                                    >
+                                      {label}
+                                    </span>
+                                  )}
+                                  <span className="shrink-0 rounded-full bg-slate-100 border border-slate-200 px-1.5 py-0.2 text-[10px] font-bold text-slate-600">
+                                    × {qty}
+                                  </span>
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <span className="font-semibold text-xs text-slate-400" title="Product unavailable on storefront">
+                              Digital Product
+                            </span>
+                          )}
                           {additionalCount > 0 && (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-200">
-                              + {additionalCount} more items ({itemsCount} total)
+                              {order.items.length} items ({itemsCount} total qty)
                             </span>
                           )}
                         </div>

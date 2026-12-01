@@ -5,6 +5,7 @@ import { getProductBySlug, getAllProducts } from "@/lib/products-db";
 import { PRODUCTS } from "@/data/products";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
 import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import { buildProductFaqJsonLd, getProductAeoMeta } from "@/lib/aeo-faq";
 
 const getProductForRender = cache(getProductBySlug);
 
@@ -210,45 +211,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     ],
   };
 
-  // 3. FACTUAL FAQPAGE JSON-LD SCHEMA
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `${product.name} কেনার পর ডেলিভারি পেতে কতক্ষণ সময় লাগে?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `পেমেন্ট সম্পন্ন করার মাত্র ৫ থেকে ১৫ মিনিটের মধ্যে আপনার ইমেইল ও ড্যাশবোর্ড ভল্টে ${product.name} এর অফিসিয়াল লগইন বা অ্যাক্টিভেশন তথ্য পৌঁছে দেওয়া হয়।`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `${product.name} এর সাথে কী কী ওয়ারেন্টি দেওয়া হয়?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `সম্পূর্ণ মেয়াদ জুড়ে ১০০% রিপ্লেসমেন্ট ওয়ারেন্টি দেওয়া হয় (${product.info?.warranty || "ফুল মেয়াদ রিপ্লেসমেন্ট গ্যারান্টি"})।`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: "বিকাশ ও নগদ দিয়ে কীভাবে পেমেন্ট করবো?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "AI Haat চেকআউট পেজে গিয়ে বিকাশ, নগদ, বা রকেট সিলেক্ট করে সরাসরি বাংলাদেশি টাকায় তাৎক্ষণিক পেমেন্ট সম্পন্ন করতে পারবেন।",
-        },
-      },
-      {
-        "@type": "Question",
-        name: `${product.name} কোন কোন ডিভাইসে ব্যবহার করা যাবে?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `${product.info?.deviceSupport || "Windows, Mac, Android, iOS ও Web ব্রাউজার"}-এ সরাসরি ব্যবহার করা যাবে।`,
-        },
-      },
-    ],
-  };
+  const aeoMeta = await getProductAeoMeta(product.slug);
+  const faqJsonLd = buildProductFaqJsonLd({
+    name: product.name,
+    warranty: product.info?.warranty,
+    deviceSupport: product.info?.deviceSupport,
+    customFaqs: aeoMeta.faqs,
+  });
 
   return (
     <>

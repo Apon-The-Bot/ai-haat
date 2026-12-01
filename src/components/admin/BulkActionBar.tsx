@@ -15,6 +15,10 @@ export interface BulkActionItem {
 interface BulkActionBarProps {
   selectedCount: number;
   totalCount?: number;
+  pageSelectedCount?: number;
+  isAllOnPageSelected?: boolean;
+  selectAllMatching?: boolean;
+  onSelectAllMatching?: () => void;
   onClearSelection: () => void;
   onSelectAll?: () => void;
   isAllSelected?: boolean;
@@ -25,6 +29,10 @@ interface BulkActionBarProps {
 export function BulkActionBar({
   selectedCount,
   totalCount,
+  pageSelectedCount,
+  isAllOnPageSelected = false,
+  selectAllMatching = false,
+  onSelectAllMatching,
   onClearSelection,
   onSelectAll,
   isAllSelected = false,
@@ -33,8 +41,28 @@ export function BulkActionBar({
 }: BulkActionBarProps) {
   if (selectedCount === 0) return null;
 
+  const showSelectMatchingBanner =
+    isAllOnPageSelected &&
+    !selectAllMatching &&
+    onSelectAllMatching &&
+    totalCount !== undefined &&
+    pageSelectedCount !== undefined &&
+    totalCount > pageSelectedCount;
+
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-5 duration-200 w-[95%] max-w-4xl pointer-events-none">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-5 duration-200 w-[95%] max-w-4xl pointer-events-none space-y-2">
+      {showSelectMatchingBanner && (
+        <div className="pointer-events-auto mx-auto w-fit rounded-xl border border-[#FC5C03]/30 bg-slate-800/95 px-4 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur-md">
+          All <strong className="text-white">{pageSelectedCount}</strong> {itemName}s on this page are selected.{" "}
+          <button
+            type="button"
+            onClick={onSelectAllMatching}
+            className="font-bold text-[#FE7113] underline hover:text-white cursor-pointer"
+          >
+            Select all {totalCount} matching {itemName}s?
+          </button>
+        </div>
+      )}
       <div className="pointer-events-auto bg-slate-900 text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 backdrop-blur-md">
         
         {/* Left: Selection Counter & Controls */}

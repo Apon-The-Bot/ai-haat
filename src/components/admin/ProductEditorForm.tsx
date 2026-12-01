@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { Save, Trash2, Plus, Image as ImageIcon, AlertTriangle, Lock, Unlock, Info, CheckCircle2, XCircle, Eye, EyeOff, Search } from "@/components/animated-icons/lucide";
 import ImageUploadDropzone from "@/components/admin/ImageUploadDropzone";
 import GalleryImageUploader from "@/components/admin/GalleryImageUploader";
+import { AiGhostField } from "@/components/admin/AiGhostField";
+import { AiPolishControl } from "@/components/admin/AiPolishControl";
+import { AiFaqPanel, type ProductFaqItem } from "@/components/admin/AiFaqPanel";
+import { AiQuickButton, AiLangSyncBar } from "@/components/admin/ProductAiToolbar";
 
 export default function ProductEditorForm({
   initialData = null,
@@ -21,6 +25,10 @@ export default function ProductEditorForm({
   const [isSlugLocked, setIsSlugLocked] = useState(true);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [autoSyncOnPolish, setAutoSyncOnPolish] = useState(false);
+  const [faqs, setFaqs] = useState<ProductFaqItem[]>([]);
+  const [imageAlt, setImageAlt] = useState("");
+  const [warrantyNotes, setWarrantyNotes] = useState("");
 
   const [formData, setFormData] = useState({
     title: initialData?.name || "",
@@ -66,7 +74,18 @@ export default function ProductEditorForm({
       .then((res) => res.json())
       .then((data) => setCategories(data.categories || data))
       .catch((err) => console.error("Failed to load categories", err));
-  }, []);
+    if (isEdit && initialData?.slug) {
+      fetch(`/api/admin/products/aeo-meta?slug=${encodeURIComponent(initialData.slug)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.ok && d.meta) {
+            if (Array.isArray(d.meta.faqs)) setFaqs(d.meta.faqs);
+            if (typeof d.meta.imageAlt === "string") setImageAlt(d.meta.imageAlt);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isEdit, initialData?.slug]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -242,6 +261,17 @@ export default function ProductEditorForm({
         throw new Error(d.error || "Failed to save product");
       }
 
+      if (formData.slug) {
+        await fetch("/api/admin/products/aeo-meta", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slug: formData.slug,
+            meta: { faqs, imageAlt },
+          }),
+        }).catch(() => {});
+      }
+
       setHasUnsavedChanges(false);
       router.push("/admin/products");
     } catch (err: any) {
@@ -301,17 +331,35 @@ export default function ProductEditorForm({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Product Title *</label>
-                  <input
-                    type="text"
+                  <AiGhostField
+                    field="Product Title"
                     className="w-full px-3 py-2 border rounded-md"
                     value={formData.title}
-                    onChange={(e) => handleChange("title", e.target.value)}
+                    onChange={(val) => handleChange("title", val)}
                     placeholder="e.g. Canva Pro 1 Month"
+                    context={{
+                      title: formData.title,
+                      category: formData.categoryId,
+                      productType: formData.productType,
+                    }}
                   />
                   {validationErrors.title && <p className="text-red-500 text-xs mt-1">{validationErrors.title}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Product Slug *</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-sm font-medium text-gray-700">Product Slug *</label>
+                    <AiQuickButton
+                      label="✨ Suggest Slug"
+                      action="slug"
+                      context={{ title: formData.title, category: formData.categoryId }}
+                      onSuccess={(res) => {
+                        if (res.text) {
+                          setIsSlugLocked(false);
+                          handleChange("slug", res.text.toLowerCase().replace(/[^a-z0-9-]+/g, ""));
+                        }
+                      }}
+                    />
+                  </div>
                   <div className="flex items-center">
                     <input
                       type="text"
@@ -333,37 +381,154 @@ export default function ProductEditorForm({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Short Description</label>
-                <textarea
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-sm font-medium text-gray-700">Short Description</label>
+                  <AiPolishControl
+                    field="Short Description"
+                    value={formData.shortDesc}
+                    onApply={(val) => handleChange("shortDesc", val)}
+                    context={{
+                      title: formData.title,
+                      category: formData.categoryId,
+                      productType: formData.productType,
+                    }}
+                  />
+                </div>
+                <AiGhostField
+                  as="textarea"
+                  field="Short Description"
                   className="w-full px-3 py-2 border rounded-md h-20"
                   value={formData.shortDesc}
-                  onChange={(e) => handleChange("shortDesc", e.target.value)}
+                  onChange={(val) => handleChange("shortDesc", val)}
                   placeholder="A brief summary for cards and SEO fallback..."
+                  context={{
+                    title: formData.title,
+                    category: formData.categoryId,
+                    productType: formData.productType,
+                  }}
                 />
               </div>
 
+              <AiLangSyncBar
+                context={{
+                  title: formData.title,
+                  category: formData.categoryId,
+                  productType: formData.productType,
+                }}
+                bangla={formData.descriptionBangla}
+                english={formData.descriptionEnglish}
+                autoSyncOnPolish={autoSyncOnPolish}
+                onToggleAutoSync={setAutoSyncOnPolish}
+                onUpdateBangla={(v) => handleChange("descriptionBangla", v)}
+                onUpdateEnglish={(v) => handleChange("descriptionEnglish", v)}
+              />
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Full Description (Bangla)</label>
-                  <textarea
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-sm font-medium text-gray-700">Full Description (Bangla)</label>
+                    <AiPolishControl
+                      field="Full Description (Bangla)"
+                      value={formData.descriptionBangla}
+                      onApply={(val) => handleChange("descriptionBangla", val)}
+                      context={{
+                        title: formData.title,
+                        category: formData.categoryId,
+                        productType: formData.productType,
+                        shortDesc: formData.shortDesc,
+                      }}
+                      onAfterAccept={async (accepted) => {
+                        if (!autoSyncOnPolish) return;
+                        const r = await fetch("/api/admin/ai/assist", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "sync_lang",
+                            context: { title: formData.title, direction: "bn_to_en", currentText: accepted },
+                          }),
+                        });
+                        const d = await r.json();
+                        if (r.ok && d.ok && d.text) handleChange("descriptionEnglish", d.text);
+                      }}
+                    />
+                  </div>
+                  <AiGhostField
+                    as="textarea"
+                    field="Full Description (Bangla)"
                     className="w-full px-3 py-2 border rounded-md h-40"
                     value={formData.descriptionBangla}
-                    onChange={(e) => handleChange("descriptionBangla", e.target.value)}
+                    onChange={(val) => handleChange("descriptionBangla", val)}
+                    context={{
+                      title: formData.title,
+                      category: formData.categoryId,
+                      productType: formData.productType,
+                    }}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Full Description (English)</label>
-                  <textarea
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-sm font-medium text-gray-700">Full Description (English)</label>
+                    <AiPolishControl
+                      field="Full Description (English)"
+                      value={formData.descriptionEnglish}
+                      onApply={(val) => handleChange("descriptionEnglish", val)}
+                      context={{
+                        title: formData.title,
+                        category: formData.categoryId,
+                        productType: formData.productType,
+                        shortDesc: formData.shortDesc,
+                      }}
+                      onAfterAccept={async (accepted) => {
+                        if (!autoSyncOnPolish) return;
+                        const r = await fetch("/api/admin/ai/assist", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "sync_lang",
+                            context: { title: formData.title, direction: "en_to_bn", currentText: accepted },
+                          }),
+                        });
+                        const d = await r.json();
+                        if (r.ok && d.ok && d.text) handleChange("descriptionBangla", d.text);
+                      }}
+                    />
+                  </div>
+                  <AiGhostField
+                    as="textarea"
+                    field="Full Description (English)"
                     className="w-full px-3 py-2 border rounded-md h-40"
                     value={formData.descriptionEnglish}
-                    onChange={(e) => handleChange("descriptionEnglish", e.target.value)}
+                    onChange={(val) => handleChange("descriptionEnglish", val)}
+                    context={{
+                      title: formData.title,
+                      category: formData.categoryId,
+                      productType: formData.productType,
+                    }}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-sm font-medium text-gray-700">Category *</label>
+                    <AiQuickButton
+                      label="✨ Match"
+                      action="category"
+                      context={{
+                        title: formData.title,
+                        categories: categories.map((c) => c.name),
+                      }}
+                      onSuccess={(res) => {
+                        if (res.text) {
+                          const matched = categories.find(
+                            (c) => c.name.toLowerCase() === res.text!.trim().toLowerCase()
+                          );
+                          if (matched) handleChange("categoryId", matched.name);
+                        }
+                      }}
+                    />
+                  </div>
                   <select
                     className="w-full px-3 py-2 border rounded-md bg-white"
                     value={formData.categoryId}
@@ -423,16 +588,37 @@ export default function ProductEditorForm({
           {/* PRICING TAB */}
           {activeTab === "pricing" && (
             <div className="space-y-6">
-              <div className="flex items-center space-x-3 mb-6">
-                <span className={`text-sm font-medium ${!formData.isMultiVariation ? 'text-blue-600' : 'text-gray-500'}`}>Single Price</span>
-                <button
-                  type="button"
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${formData.isMultiVariation ? 'bg-blue-600' : 'bg-gray-300'}`}
-                  onClick={() => handleChange("isMultiVariation", !formData.isMultiVariation)}
-                >
-                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isMultiVariation ? 'translate-x-6' : 'translate-x-1'}`} />
-                </button>
-                <span className={`text-sm font-medium ${formData.isMultiVariation ? 'text-blue-600' : 'text-gray-500'}`}>Multi-Variation</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div className="flex items-center space-x-3">
+                  <span className={`text-sm font-medium ${!formData.isMultiVariation ? 'text-blue-600' : 'text-gray-500'}`}>Single Price</span>
+                  <button
+                    type="button"
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${formData.isMultiVariation ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    onClick={() => handleChange("isMultiVariation", !formData.isMultiVariation)}
+                  >
+                    <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isMultiVariation ? 'translate-x-6' : 'translate-x-1'}`} />
+                  </button>
+                  <span className={`text-sm font-medium ${formData.isMultiVariation ? 'text-blue-600' : 'text-gray-500'}`}>Multi-Variation</span>
+                </div>
+                <AiQuickButton
+                  label="✨ Suggest Tiers"
+                  action="tiers"
+                  context={{
+                    title: formData.title,
+                    category: formData.categoryId,
+                    productType: formData.productType,
+                  }}
+                  onSuccess={(res) => {
+                    if (Array.isArray(res.data) && res.data.length > 0) {
+                      setFormData((prev) => ({
+                        ...prev,
+                        isMultiVariation: true,
+                        variations: res.data,
+                      }));
+                      setHasUnsavedChanges(true);
+                    }
+                  }}
+                />
               </div>
 
               {!formData.isMultiVariation ? (
@@ -675,6 +861,36 @@ export default function ProductEditorForm({
                   </label>
                 </div>
               </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-sm font-medium text-gray-700">Warranty &amp; After-Sales Policy Note</label>
+                  <AiPolishControl
+                    field="Warranty & After-Sales"
+                    value={warrantyNotes}
+                    onApply={setWarrantyNotes}
+                    context={{
+                      title: formData.title,
+                      category: formData.categoryId,
+                      productType: formData.productType,
+                      warrantyDays: Number(formData.warrantyDays),
+                    }}
+                  />
+                </div>
+                <AiGhostField
+                  as="textarea"
+                  field="Warranty & After-Sales"
+                  className="w-full px-3 py-2 border rounded-md h-24"
+                  value={warrantyNotes}
+                  onChange={setWarrantyNotes}
+                  placeholder="Clear replacement & warranty guarantee terms for buyers..."
+                  context={{
+                    title: formData.title,
+                    category: formData.categoryId,
+                    productType: formData.productType,
+                    warrantyDays: Number(formData.warrantyDays),
+                  }}
+                />
+              </div>
             </div>
           )}
 
@@ -688,6 +904,34 @@ export default function ProductEditorForm({
                   label="প্রাইমারি থাম্বনেইল ইমেজ (Primary Thumbnail)"
                   hint="JPG, PNG, WebP ইত্যাদি ফাইল আপলোড করুন — স্বয়ংক্রিয়ভাবে সুপার-কম্প্যাক্ট WebP ফরম্যাটে সেভ হবে"
                   options={{ maxWidth: 1200, maxHeight: 1200, quality: 0.82 }}
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-sm font-medium text-gray-700">SEO Image Alt Text</label>
+                  <AiQuickButton
+                    label="✨ Generate SEO Alt Text"
+                    action="alt_text"
+                    context={{
+                      title: formData.title,
+                      category: formData.categoryId,
+                      imageUrl: formData.image,
+                    }}
+                    onSuccess={(res) => {
+                      if (res.text) setImageAlt(res.text);
+                    }}
+                  />
+                </div>
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 border rounded-md text-sm"
+                  value={imageAlt}
+                  onChange={(e) => {
+                    setImageAlt(e.target.value);
+                    setHasUnsavedChanges(true);
+                  }}
+                  placeholder="Descriptive alt text for Google Image Search & accessibility..."
                 />
               </div>
 
@@ -707,6 +951,29 @@ export default function ProductEditorForm({
           {/* SEO TAB */}
           {activeTab === "seo" && (
             <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5">
+                <span className="text-xs font-bold text-slate-700">
+                  SEO + AEO + GEO Engine
+                </span>
+                <AiQuickButton
+                  label="✨ Generate from Product Info"
+                  action="seo_meta"
+                  context={{
+                    title: formData.title,
+                    category: formData.categoryId,
+                    productType: formData.productType,
+                    shortDesc: formData.shortDesc,
+                  }}
+                  onSuccess={(res) => {
+                    const meta = res.data as { seoTitle?: string; seoDescription?: string; seoKeywords?: string } | undefined;
+                    if (meta) {
+                      if (meta.seoTitle) handleChange("seoTitle", meta.seoTitle.slice(0, 60));
+                      if (meta.seoDescription) handleChange("seoDescription", meta.seoDescription.slice(0, 155));
+                      if (meta.seoKeywords) handleChange("seoKeywords", meta.seoKeywords);
+                    }
+                  }}
+                />
+              </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <div>
@@ -716,35 +983,63 @@ export default function ProductEditorForm({
                         {formData.seoTitle.length}/60
                       </span>
                     </label>
-                    <input
-                      type="text"
+                    <AiGhostField
+                      field="SEO Meta Title"
                       className="w-full px-3 py-2 border rounded-md"
                       value={formData.seoTitle}
-                      onChange={(e) => handleChange("seoTitle", e.target.value)}
+                      onChange={(val) => handleChange("seoTitle", val)}
                       placeholder={formData.title}
+                      context={{
+                        title: formData.title,
+                        category: formData.categoryId,
+                        productType: formData.productType,
+                      }}
                     />
                   </div>
                   <div>
-                    <label className="flex justify-between text-sm font-medium text-gray-700 mb-1">
-                      <span>SEO Meta Description</span>
-                      <span className={formData.seoDescription.length > 160 ? 'text-red-500' : 'text-gray-500'}>
-                        {formData.seoDescription.length}/160
-                      </span>
-                    </label>
-                    <textarea
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                        <span>SEO Meta Description</span>
+                        <span className={formData.seoDescription.length > 160 ? 'text-red-500' : 'text-gray-500'}>
+                          {formData.seoDescription.length}/160
+                        </span>
+                      </label>
+                      <AiPolishControl
+                        field="Meta Description"
+                        value={formData.seoDescription}
+                        onApply={(val) => handleChange("seoDescription", val)}
+                        context={{
+                          title: formData.title,
+                          category: formData.categoryId,
+                          shortDesc: formData.shortDesc,
+                        }}
+                      />
+                    </div>
+                    <AiGhostField
+                      as="textarea"
+                      field="SEO Meta Description"
                       className="w-full px-3 py-2 border rounded-md h-24"
                       value={formData.seoDescription}
-                      onChange={(e) => handleChange("seoDescription", e.target.value)}
+                      onChange={(val) => handleChange("seoDescription", val)}
                       placeholder={formData.shortDesc}
+                      context={{
+                        title: formData.title,
+                        category: formData.categoryId,
+                        shortDesc: formData.shortDesc,
+                      }}
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">SEO Keywords (comma separated)</label>
-                    <input
-                      type="text"
+                    <AiGhostField
+                      field="SEO Keywords"
                       className="w-full px-3 py-2 border rounded-md"
                       value={formData.seoKeywords}
-                      onChange={(e) => handleChange("seoKeywords", e.target.value)}
+                      onChange={(val) => handleChange("seoKeywords", val)}
+                      context={{
+                        title: formData.title,
+                        category: formData.categoryId,
+                      }}
                     />
                   </div>
                 </div>
@@ -769,6 +1064,22 @@ export default function ProductEditorForm({
                   </div>
                 </div>
               </div>
+
+              <AiFaqPanel
+                faqs={faqs}
+                onChange={(next) => {
+                  setFaqs(next);
+                  setHasUnsavedChanges(true);
+                }}
+                context={{
+                  title: formData.title,
+                  category: formData.categoryId,
+                  productType: formData.productType,
+                  shortDesc: formData.shortDesc,
+                  descriptionEnglish: formData.descriptionEnglish,
+                  warrantyDays: Number(formData.warrantyDays),
+                }}
+              />
             </div>
           )}
         </div>

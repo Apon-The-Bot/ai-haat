@@ -247,7 +247,7 @@ export default function AdminProductsPage() {
     setSelectedProductIds(new Set(filtered.map((p) => p.id)));
   };
 
-  const handleBulkStatusChange = async (targetStatus: "ACTIVE" | "INACTIVE") => {
+  const handleBulkStatusChange = async (targetStatus: "ACTIVE" | "INACTIVE" | "DRAFT") => {
     const ids = Array.from(selectedProductIds);
     if (ids.length === 0) return;
 
@@ -539,6 +539,49 @@ export default function AdminProductsPage() {
             icon: XCircle,
             variant: "warning",
             onClick: () => handleBulkStatusChange("INACTIVE"),
+          },
+          {
+            id: "draft",
+            label: "Draft",
+            icon: XCircle,
+            variant: "default",
+            onClick: () => handleBulkStatusChange("DRAFT"),
+          },
+          {
+            id: "public",
+            label: "Public",
+            icon: Eye,
+            variant: "default",
+            onClick: async () => {
+              const res = await fetch("/api/admin/products/bulk", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "VISIBILITY", productIds: Array.from(selectedProductIds), visibility: "PUBLIC" }),
+              });
+              if (res.ok) {
+                showToast("Updated visibility to Public", "success");
+                clearSelection();
+                fetchProducts();
+              }
+            },
+          },
+          {
+            id: "hidden",
+            label: "Hidden",
+            icon: EyeOff,
+            variant: "default",
+            onClick: async () => {
+              const res = await fetch("/api/admin/products/bulk", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "VISIBILITY", productIds: Array.from(selectedProductIds), visibility: "HIDDEN" }),
+              });
+              if (res.ok) {
+                showToast("Updated visibility to Hidden", "success");
+                clearSelection();
+                fetchProducts();
+              }
+            },
           },
           {
             id: "adjust-price",

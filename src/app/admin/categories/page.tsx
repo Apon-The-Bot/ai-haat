@@ -6,6 +6,9 @@ import { FolderTree, Plus, Search, Edit2, Trash2, Image as ImageIcon, CheckCircl
 import { useToast } from "@/context/ToastContext";
 import { SafeImage } from "@/components/SafeImage";
 import ImageUploadDropzone from "@/components/admin/ImageUploadDropzone";
+import { BulkHeaderCheckbox } from "@/components/admin/BulkSelectCheckbox";
+import { useBulkSelection } from "@/hooks/useBulkSelection";
+import { CategoryBulkBar } from "./CategoryBulkBar";
 
 interface Category {
   id: string;
@@ -71,6 +74,7 @@ export default function AdminCategoriesPage() {
       c.name.toLowerCase().includes(search.toLowerCase()) ||
       c.slug.toLowerCase().includes(search.toLowerCase())
   );
+  const bulk = useBulkSelection(filtered.map((c) => c.id), filtered.length);
 
   const handleOpenAdd = () => {
     setModalMode("ADD");
@@ -201,15 +205,23 @@ export default function AdminCategoriesPage() {
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
-        <div className="relative mb-6">
-          <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search categories by name or slug..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#FC5C03]/20 focus:border-[#FC5C03] transition-all outline-none"
-          />
+        <div className="flex flex-wrap items-center gap-3 mb-6">
+          <div className="relative flex-1 min-w-[240px]">
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search categories by name or slug..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#FC5C03]/20 focus:border-[#FC5C03] transition-all outline-none"
+            />
+          </div>
+          {filtered.length > 0 && (
+            <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 cursor-pointer">
+              <BulkHeaderCheckbox checked={bulk.isAllOnPageSelected} indeterminate={bulk.isIndeterminate} onChange={bulk.togglePage} />
+              Select All ({filtered.length})
+            </label>
+          )}
         </div>
 
         {isLoading ? (
@@ -252,6 +264,13 @@ export default function AdminCategoriesPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      checked={bulk.selectedIds.includes(cat.id)}
+                      onChange={() => {}}
+                      onClick={(e) => bulk.toggleRow(cat.id, e.shiftKey)}
+                      className="h-4 w-4 rounded border-slate-300 accent-[#FC5C03] cursor-pointer mr-1"
+                    />
                     <button
                       onClick={() => handleOpenEdit(cat)}
                       className="p-1.5 text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
@@ -478,6 +497,7 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
       )}
+      <CategoryBulkBar selectedIds={bulk.selectedIds} totalCount={filtered.length} onClearSelection={bulk.clearSelection} onComplete={fetchCategories} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { logAdminAudit } from "@/lib/audit-logger";
 import { updateOrderStatus, deleteOrder } from "@/lib/orders-db";
 import { trackServerPurchase } from "@/lib/analytics/server";
+import { exportOrdersToCsv, bulkAutoFulfillOrders } from "@/lib/admin-bulk-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -344,6 +345,27 @@ export async function POST(req: NextRequest) {
           : `Permanently deleted ${safeToDelete.length} order(s).`,
         deletedCount: safeToDelete.length,
         unsafeCount,
+      });
+    }
+
+    if (action === "EXPORT_CSV") {
+      const csv = exportOrdersToCsv(existingOrders);
+      return new NextResponse(csv, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="AI_Haat_Orders_${new Date().toISOString().split("T")[0]}.csv"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    if (action === "AUTO_FULFILL") {
+      const result = await bulkAutoFulfillOrders(existingOrders);
+      return NextResponse.json({
+        success: true,
+        message: `Processed ${result.processed} order(s)${result.fallbackToManual ? ` (${result.fallbackToManual} switched to manual fallback)` : ""}.`,
+        ...result,
       });
     }
 

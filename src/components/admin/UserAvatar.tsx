@@ -9,7 +9,7 @@ interface UserAvatarProps {
   name?: string | null;
   email?: string | null;
   image?: string | null;
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   onClick?: () => void;
 }
 
@@ -30,6 +30,7 @@ export function UserAvatar({ name, email, image, size = "sm", onClick }: UserAva
     sm: "h-9 w-9 text-xs",
     md: "h-12 w-12 text-lg",
     lg: "h-20 w-20 text-2xl",
+    xl: "h-28 w-28 text-3xl",
   }[size];
   const validImage = sanitizeProfileImageUrl(image);
   const avatar = (

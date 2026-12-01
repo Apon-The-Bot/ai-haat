@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ShoppingBag, KeyRound, Wallet, Bell, LogOut, ShieldCheck, RotateCcw, ExternalLink, ChevronRight, Globe, Lock, LogIn, UserPlus, ArrowRight, Sparkles, Mail, Banknote, LifeBuoy, MoreHorizontal, X, Gift, Settings, Heart } from "@/components/animated-icons/lucide";
+import { LayoutDashboard, ShoppingBag, KeyRound, Wallet, Bell, LogOut, ShieldCheck, RotateCcw, ExternalLink, ChevronRight, Globe, Lock, LogIn, UserPlus, ArrowRight, Sparkles, Mail, Banknote, LifeBuoy, MoreHorizontal, X, Settings, Heart } from "@/components/animated-icons/lucide";
 import { Share2 } from "@/components/animated-icons/lucide";
 import { useAuth } from "@/context/AuthContext";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -98,7 +98,6 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
     { name: "Security", nameBn: "সিকিউরিটি", href: "/dashboard/security", icon: ShieldCheck },
     { name: "Profile settings", nameBn: "প্রোফাইল সেটিংস", href: "/dashboard/settings", icon: Settings },
     { name: "Wishlist", nameBn: "উইশলিস্ট", href: "/dashboard/wishlist", icon: Heart },
-    { name: "Earn & Refer", nameBn: "আয় ও রেফার", href: "/dashboard/earn", icon: Gift },
     { name: "Email Preferences", nameBn: "ইমেইল প্রেফারেন্স", href: "/dashboard/preferences", icon: Mail },
     { name: "Support & Help", nameBn: "সাপোর্ট ও সহায়তা", href: "/dashboard/support", icon: LifeBuoy },
     { name: "Affiliate Program", nameBn: "অ্যাফিলিয়েট প্রোগ্রাম", href: "/dashboard/affiliate", icon: Share2 },
@@ -116,7 +115,6 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
     { name: isBn ? "সিকিউরিটি" : "Security", href: "/dashboard/security", icon: ShieldCheck },
     { name: isBn ? "প্রোফাইল সেটিংস" : "Profile settings", href: "/dashboard/settings", icon: Settings },
     { name: isBn ? "উইশলিস্ট" : "Wishlist", href: "/dashboard/wishlist", icon: Heart },
-    { name: isBn ? "আয় ও রেফার" : "Earn & Refer", href: "/dashboard/earn", icon: Gift },
     { name: isBn ? "ইমেইল প্রেফারেন্স" : "Email Preferences", href: "/dashboard/preferences", icon: Mail },
     { name: isBn ? "সাপোর্ট ও সহায়তা" : "Support & Help", href: "/dashboard/support", icon: LifeBuoy },
     { name: isBn ? "অ্যাফিলিয়েট প্রোগ্রাম" : "Affiliate Program", href: "/dashboard/affiliate", icon: Share2 },

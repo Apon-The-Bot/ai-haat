@@ -3,7 +3,13 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireAdminMfa } from "@/lib/auth-guard";
 import { pendingProviders, providers, type Provider } from "@/lib/provider-catalog";
 import { readCatalog, syncCatalog } from "@/lib/provider-catalog-store";
+import {
+  getEffectivePricingRule,
+  getProviderPricingSettings,
+  getProviderProductLinks,
+} from "@/lib/provider-pricing";
 import { SyncAll } from "./sync-all";
+import { ProvidersClient } from "./providers-client";
 
 export const dynamic = "force-dynamic";
 const pageSize = 50;
@@ -31,9 +37,16 @@ export default async function ProviderProducts({ searchParams }: {
   const term = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
   const requestedPage = Number(query.page);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const result = selected ? await readCatalog(selected)
-    .then(snapshot => ({ ...snapshot, error: null }))
-    .catch(() => ({ rows: [], history: [], fetchedAt: undefined, error: "Catalog storage is unavailable." })) : null;
+  const [pricingSettings, productLinks, result] = await Promise.all([
+    getProviderPricingSettings(),
+    getProviderProductLinks(),
+    selected
+      ? readCatalog(selected)
+          .then(snapshot => ({ ...snapshot, error: null }))
+          .catch(() => ({ rows: [], history: [], fetchedAt: undefined, error: "Catalog storage is unavailable." }))
+      : Promise.resolve(null),
+  ]);
+  const activeRule = getEffectivePricingRule(pricingSettings, selected);
   const matches = result?.rows.filter(row =>
     [row.id, row.name].some(value => value.toLowerCase().includes(term.toLowerCase())),
   ) ?? [];
@@ -66,9 +79,18 @@ export default async function ProviderProducts({ searchParams }: {
               Integrations
             </span>
             <h1 className="mt-2 text-2xl font-black tracking-tight text-slate-900">Provider Products</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Saved provider costs. USD prices are converted at ৳130 per USD.
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700">
+                Rate: ৳{activeRule.usdToBdt}/USD | Markup: +{activeRule.markupPercent}%
+                {activeRule.markupFixedBdt > 0 ? ` + ৳${activeRule.markupFixedBdt}` : ""}
+              </span>
+              <Link
+                href="/admin/integrations/pricing"
+                className="inline-flex items-center rounded-full border border-[#FC5C03]/30 bg-[#FC5C03]/10 px-3 py-1 text-xs font-bold text-[#FC5C03] transition-colors hover:bg-[#FC5C03]/20"
+              >
+                Pricing &amp; Currency Settings →
+              </Link>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <SyncAll ids={Object.keys(providers)} sync={syncOne} />
@@ -156,49 +178,13 @@ export default async function ProviderProducts({ searchParams }: {
             </details>
           )}
 
-          {matches.length > 0 && (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  <tr>
-                    {["Product", "ID", "Original price", "BDT price", "Availability"].map(label => (
-                      <th key={label} className="whitespace-nowrap px-4 py-3.5">{label}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {matches.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((row, index) => (
-                    <tr key={row.id + ":" + index} className="align-top transition-colors hover:bg-slate-50/60">
-                      <td className="min-w-56 px-4 py-3.5 font-medium text-slate-900">
-                        {row.description ? (
-                          <details>
-                            <summary className="cursor-pointer hover:text-[#FC5C03]">{row.name}</summary>
-                            <p className="mt-2 whitespace-pre-wrap text-xs text-slate-600">{row.description}</p>
-                          </details>
-                        ) : (
-                          row.name
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-slate-500">{row.id}</td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">
-                        {row.original === null ? "Unavailable" : row.original + " " + (row.currency ?? "(unknown currency)")}
-                        {row.tiers.map(tier => (
-                          <div key={tier.label} className="text-xs text-slate-500">{tier.label}: {tier.original}</div>
-                        ))}
-                      </td>
-                      <td className="px-4 py-3.5 font-bold text-slate-900">
-                        {row.bdt === null ? "Conversion unavailable" : "৳" + row.bdt}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
-                          {row.availability}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {matches.length > 0 && selected && (
+            <ProvidersClient
+              providerId={selected}
+              rows={matches.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
+              rule={activeRule}
+              initialLinks={productLinks}
+            />
           )}
 
           {maxPage > 1 && (

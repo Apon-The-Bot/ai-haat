@@ -1,6 +1,7 @@
 import type React from "react";
 import {
   LayoutDashboard,
+  Sparkles,
   ShoppingBag,
   Layers,
   Boxes,
@@ -133,6 +134,8 @@ export const adminNavigation: AdminNavigationGroup[] = [
         { name: "Settings Center", href: "/admin/settings-center", icon: Sliders },
         { name: "Meta Tracking", href: "/admin/integrations/meta", icon: Settings },
         { name: "Provider Products", href: "/admin/integrations/providers", icon: Package },
+        { name: "Pricing & Markup", href: "/admin/integrations/pricing", icon: Calculator },
+        { name: "AI Gateway & SEO", href: "/admin/integrations/ai", icon: Sparkles },
         { name: "Notification Logs", href: "/admin/notifications", icon: Bell },
         { name: "Audit Logs", href: "/admin/audit-logs", icon: Activity },
         { name: "Activity Timeline", href: "/admin/activity", icon: Activity },

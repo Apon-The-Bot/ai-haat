@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requestAdminApproval } from "@/lib/admin-approvals";
 import { stockVersion } from "@/lib/admin-stock-export";
 import { StockStatus } from "@prisma/client";
+import { bulkReassignStockItems } from "@/lib/admin-bulk-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -124,8 +125,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, pendingApproval: true, approvalId }, { status: 202 });
     }
 
+    if (action === "REASSIGN") {
+      const targetProductId = typeof body.productId === "string" ? body.productId.trim() : "";
+      const targetVariationId = typeof body.variationId === "string" ? body.variationId.trim() : null;
+      if (!targetProductId) {
+        return NextResponse.json({ success: false, error: "Target productId is required." }, { status: 400 });
+      }
+      const res = await bulkReassignStockItems(uniqueStockIds, targetProductId, targetVariationId);
+      return NextResponse.json({
+        success: true,
+        message: `Successfully reassigned ${res.count} stock item(s).`,
+        updatedCount: res.count,
+      });
+    }
+
     return NextResponse.json(
-      { success: false, error: "Invalid action. Supported actions: STATUS, DELETE, EXPORT" },
+      { success: false, error: "Invalid action. Supported actions: STATUS, DELETE, EXPORT, REASSIGN" },
       { status: 400 }
     );
   } catch (error: any) {

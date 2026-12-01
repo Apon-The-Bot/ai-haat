@@ -395,6 +395,28 @@ export async function GET(req: NextRequest) {
         take: pageSize,
       });
 
+      const productIds = Array.from(
+        new Set(
+          dbOrders.flatMap((o) =>
+            o.items.map((it) => it.productId).filter((id): id is string => Boolean(id))
+          )
+        )
+      );
+      const linkedProducts = productIds.length
+        ? await prisma.product.findMany({
+            where: {
+              OR: [{ id: { in: productIds } }, { slug: { in: productIds } }],
+              status: { not: "ARCHIVED" },
+            },
+            select: { id: true, slug: true },
+          })
+        : [];
+      const slugLookup = new Map<string, string>();
+      for (const p of linkedProducts) {
+        slugLookup.set(p.id, p.slug);
+        slugLookup.set(p.slug, p.slug);
+      }
+
       const formatted = dbOrders.map((o) => ({
         id: o.orderNumber || o.id,
         orderNumber: o.orderNumber || o.id,
@@ -405,6 +427,7 @@ export async function GET(req: NextRequest) {
         items: o.items.map((it) => ({
           id: it.id,
           productId: it.productId,
+          productSlug: it.productId ? slugLookup.get(it.productId) || null : null,
           productName: it.productName,
           variationName: it.variationName,
           quantity: it.quantity,

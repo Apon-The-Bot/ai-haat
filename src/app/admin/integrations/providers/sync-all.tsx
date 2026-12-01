@@ -13,19 +13,41 @@ export function SyncAll({ ids, sync }: {
 
   async function run() {
     setRunning(true);
+    let completed = 0;
     let failed = 0;
+    let mfaRequired = false;
+    setMessage(`Syncing 0 of ${ids.length} providers in parallel…`);
+
     try {
-      for (let index = 0; index < ids.length; index++) {
-        const id = ids[index];
-        setMessage(`Syncing ${index + 1} of ${ids.length} providers…`);
-        const result = await sync(id).catch(() => "failed");
-        if (result === "mfa") {
-          setMessage("Verify admin two-factor authentication before syncing.");
-          return;
-        }
-        if (result === "failed") failed++;
+      await Promise.all(
+        ids.map(async (id) => {
+          const result = await sync(id).catch(() => "failed" as const);
+          completed++;
+          if (result === "mfa") {
+            mfaRequired = true;
+            return;
+          }
+          if (result === "failed") {
+            failed++;
+          } else {
+            router.refresh();
+          }
+          if (!mfaRequired) {
+            setMessage(
+              `Synced ${completed}/${ids.length} (${completed - failed} ok, ${failed} failed)…`
+            );
+          }
+        })
+      );
+
+      if (mfaRequired) {
+        setMessage("Verify admin two-factor authentication before syncing.");
+        return;
       }
-      setMessage(`${ids.length - failed} of ${ids.length} catalogs synced. ${failed} failed or were already running.`);
+
+      setMessage(
+        `${ids.length - failed} of ${ids.length} catalogs synced. ${failed} failed or were already running.`
+      );
       router.refresh();
     } finally {
       setRunning(false);
