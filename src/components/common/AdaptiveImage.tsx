@@ -42,9 +42,11 @@ export function AdaptiveImage({
   const aspectClass = aspectRatio === "1/1" ? "aspect-square" : aspectRatio === "16/9" ? "aspect-video" : aspectRatio === "4/3" ? "aspect-[4/3]" : "";
   const objectClass = objectFit === "contain" ? "object-contain" : "object-cover";
   const imageSizes = sizes || "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";
+  const widthClass = /\bw-/.test(containerClassName) ? "" : "w-full";
+  const heightClass = aspectRatio === "auto" && fill && !/\bh-/.test(containerClassName) ? "h-full" : "";
 
   return (
-    <div className={`relative overflow-hidden bg-gray-50/60 ${aspectClass} ${containerClassName}`}>
+    <div className={`relative overflow-hidden bg-gray-50/60 ${widthClass} ${heightClass} ${aspectClass} ${containerClassName}`}>
       {showSkeleton && <div className="absolute inset-0 animate-pulse bg-gray-100" aria-hidden="true" />}
       <Image
         {...rest}

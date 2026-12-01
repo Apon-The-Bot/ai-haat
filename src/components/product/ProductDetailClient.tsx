@@ -271,10 +271,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           {/* LEFT COLUMN: Square Product Image with Badges */}
           <div className="lg:col-span-6 space-y-4">
             <div className="relative aspect-square w-full max-w-[580px] mx-auto rounded-3xl overflow-hidden border border-[#E8E8EE] bg-white shadow-sm p-4 flex items-center justify-center">
-              <div className="relative w-full h-full rounded-2xl overflow-hidden bg-gray-50 flex items-center justify-center">
+              <div className="relative w-full h-full rounded-2xl overflow-hidden bg-gray-50">
                 <SafeImage
                   src={product.image}
                   alt={product.name}
+                  containerClassName="w-full h-full"
                   aspectRatio="1/1"
                   objectFit="cover"
                   priority={true}
