@@ -10,6 +10,7 @@ export interface Variation {
   description?: string | null;
   inStock: boolean;
   stockCount?: number;
+  availableStockCount?: number;
   fulfillmentType?: string;
   type?: "DURATION" | "CREDITS" | "TIER" | "CUSTOM";
   duration?: string | null;
@@ -75,6 +76,7 @@ export interface Product {
   sku?: string;
   digitalStock?: number;
   stockCount?: number;
+  availableStockCount?: number;
 }
 
 export interface CartItem {

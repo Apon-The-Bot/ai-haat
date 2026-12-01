@@ -62,9 +62,9 @@ export default function AdminProductsPage() {
           const enhanced = data.products.map((p: Product) => ({
             ...p,
             status: p.status || (p.inStock ? "ACTIVE" : "DRAFT"),
-            fulfillmentMode: p.fulfillmentMode || "MANUAL",
+            fulfillmentMode: p.fulfillmentMode || (p.fulfillmentType === "AUTO_STOCK" ? "AUTO" : "MANUAL"),
             sku: p.sku || `SKU-${p.id.substring(0, 6).toUpperCase()}`,
-            digitalStock: p.digitalStock || (p.inStock ? 5 : 0)
+            digitalStock: p.digitalStock ?? p.availableStockCount ?? (p.inStock ? 5 : 0)
           }));
           setProductList(enhanced);
         }

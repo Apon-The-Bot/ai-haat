@@ -28,8 +28,11 @@ function checkProduct(product: any): Check[] {
     product.salePriceBDT && product.regularPriceBDT && product.salePriceBDT >= product.regularPriceBDT ? "Sale price must be lower than regular price." : "Base prices are consistent.");
   add("variations", "Variations", variations.length > 0 && activeVariations.every((v) => v.name.trim() && v.priceBDT > 0 && (!v.salePriceBDT || !v.regularPriceBDT || v.salePriceBDT < v.regularPriceBDT)),
     variations.length === 0 ? "Add at least one variation." : "Every active variation has a name and valid price.");
-  add("stock", "Stock readiness", product.fulfillmentType !== "AUTO_STOCK" || activeVariations.some((v) => product.digitalStocks.some((s: any) => s.variationId === v.id && s.status === "AVAILABLE")) || product.digitalStocks.some((s: any) => !s.variationId && s.status === "AVAILABLE"),
-    product.fulfillmentType === "AUTO_STOCK" ? "At least one active variation has available stock." : "Manual or protected fulfillment does not require digital stock.");
+  const hasSupplierStock = activeVariations.some((v) =>
+    (product.productSuppliers ?? []).some((s: any) => !s.variationId || s.variationId === v.id)
+  ) || (product.productSuppliers ?? []).length > 0;
+  add("stock", "Stock readiness", product.fulfillmentType !== "AUTO_STOCK" || (product.inStock && hasSupplierStock) || activeVariations.some((v) => product.digitalStocks.some((s: any) => s.variationId === v.id && s.status === "AVAILABLE")) || product.digitalStocks.some((s: any) => !s.variationId && s.status === "AVAILABLE"),
+    product.fulfillmentType === "AUTO_STOCK" ? "At least one active variation has available stock or active provider linkage." : "Manual or protected fulfillment does not require digital stock.");
   add("delivery", "Delivery", Boolean(product.deliveryTime.trim() && product.deliveryType.trim() && product.deliverySla), "Delivery timing and method are configured.");
   add("policies", "Policies", product.warrantyDays >= 0 && (product.refundAllowed || product.replacementAllowed), "Warranty and at least one after-sales policy are configured.", "warning");
   add("seo", "SEO preview", Boolean(product.seoTitle?.trim() && product.seoDescription?.trim()), "SEO title and description are ready.", "warning");
@@ -46,7 +49,11 @@ export async function GET(req: NextRequest) {
   try {
     const product = await prisma.product.findFirst({
       where: { OR: [{ id }, { slug: id }] },
-      include: { variations: { orderBy: { sortOrder: "asc" } }, digitalStocks: { select: { variationId: true, status: true, expiryDate: true } } },
+      include: {
+        variations: { orderBy: { sortOrder: "asc" } },
+        digitalStocks: { select: { variationId: true, status: true, expiryDate: true } },
+        productSuppliers: { where: { isActive: true }, select: { variationId: true } },
+      },
     });
     if (!product) return NextResponse.json({ success: false, error: "Product not found." }, { status: 404 });
 
@@ -78,7 +85,11 @@ export async function POST(req: NextRequest) {
     }
     const product = await prisma.product.findFirst({
       where: { OR: [{ id }, { slug: id }] },
-      include: { variations: { orderBy: { sortOrder: "asc" } }, digitalStocks: { select: { variationId: true, status: true, expiryDate: true } } },
+      include: {
+        variations: { orderBy: { sortOrder: "asc" } },
+        digitalStocks: { select: { variationId: true, status: true, expiryDate: true } },
+        productSuppliers: { where: { isActive: true }, select: { variationId: true } },
+      },
     });
     if (!product) return NextResponse.json({ success: false, error: "Product not found." }, { status: 404 });
     const checks = checkProduct(product);

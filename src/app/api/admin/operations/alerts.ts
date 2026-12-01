@@ -14,6 +14,7 @@ export async function getStockAlerts(): Promise<QueueEntry[]> {
       select: {
         id: true, name: true, status: true, fulfillmentType: true, lowStockThreshold: true,
         variations: { select: { id: true, name: true, fulfillmentType: true, lowStockThreshold: true } },
+        productSuppliers: { where: { isActive: true }, select: { id: true } },
       },
     }),
     prisma.digitalStock.groupBy({
@@ -75,7 +76,9 @@ export async function getStockAlerts(): Promise<QueueEntry[]> {
       const waitingUnits = pending?.units ?? 0;
       const threshold = variation.lowStockThreshold ?? product.lowStockThreshold;
       const shortage = waitingUnits > availableUnits;
+      const hasActiveSupplier = product.productSuppliers.length > 0;
       const lowStock = product.status === "ACTIVE" &&
+        !hasActiveSupplier &&
         (variation.fulfillmentType ?? product.fulfillmentType) === "AUTO_STOCK" && availableUnits <= threshold;
       if (!shortage && !lowStock) continue;
 

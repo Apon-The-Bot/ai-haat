@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { parseProviderAvailability } from "@/lib/commerce/provider-stock";
 import { fetchProviderCatalog, type Provider } from "@/lib/provider-catalog";
 import {
   calculateSellingPrice,
@@ -103,7 +104,8 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
   const settings = await getProviderPricingSettings();
   const rule = getEffectivePricingRule(settings, providerId);
   const byId = new Map(products.map((p) => [p.id, p]));
-  const updates: Array<{ productId: string; data: Prisma.ProductUpdateManyMutationInput }> = [];
+  const productAggregates = new Map<string, { anyInStock: boolean; updateData: Prisma.ProductUpdateManyMutationInput }>();
+  const variationUpdates: Array<{ productId: string; sku: string; inStock: boolean; costPriceBDT: number | null }> = [];
   let changed = false;
 
   for (const row of products) {
@@ -124,11 +126,21 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
       manualPriceBdt: link.manualPriceBdt,
     });
 
-    const inStock = item.availability !== "out_of_stock";
-    const updateData: Prisma.ProductUpdateManyMutationInput = {
+    const inStock = parseProviderAvailability(item.availability).inStock;
+    variationUpdates.push({
+      productId: link.productId,
+      sku: `${providerId}-${row.id}`,
       inStock,
       costPriceBDT: calc.baseCostBdt,
+    });
+
+    const existingAgg = productAggregates.get(link.productId);
+    const updateData: Prisma.ProductUpdateManyMutationInput = existingAgg?.updateData ?? {
+      inStock: false,
+      costPriceBDT: calc.baseCostBdt,
     };
+    const anyInStock = (existingAgg?.anyInStock ?? false) || inStock;
+    updateData.inStock = anyInStock;
 
     if (link.pricingMode === "auto" && calc.sellingPriceBdt !== null) {
       updateData.minPriceBDT = calc.sellingPriceBdt;
@@ -136,7 +148,7 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
       updateData.regularPriceBDT = calc.sellingPriceBdt;
     }
 
-    updates.push({ productId: link.productId, data: updateData });
+    productAggregates.set(link.productId, { anyInStock, updateData });
 
     links[key] = {
       ...link,
@@ -146,6 +158,11 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
     };
     changed = true;
   }
+
+  const updates = Array.from(productAggregates.entries()).map(([productId, agg]) => ({
+    productId,
+    data: agg.updateData,
+  }));
 
   for (let i = 0; i < updates.length; i += INVENTORY_SYNC_BATCH_SIZE) {
     const chunk = updates.slice(i, i + INVENTORY_SYNC_BATCH_SIZE);
@@ -159,7 +176,21 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
     );
   }
 
+  for (let i = 0; i < variationUpdates.length; i += INVENTORY_SYNC_BATCH_SIZE) {
+    const chunk = variationUpdates.slice(i, i + INVENTORY_SYNC_BATCH_SIZE);
+    await prisma.$transaction(
+      chunk.map((v) =>
+        prisma.variation.updateMany({
+          where: { productId: v.productId, sku: v.sku },
+          data: { inStock: v.inStock, costPriceBDT: v.costPriceBDT },
+        })
+      )
+    );
+  }
+
   updates.length = 0;
+  variationUpdates.length = 0;
+  productAggregates.clear();
   byId.clear();
 
   if (changed) {

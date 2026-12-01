@@ -192,7 +192,7 @@ export async function calculateOrderQuote(
     const isAuto = resolved.fulfillmentType === "AUTO_STOCK" || product.fulfillmentType === "AUTO_STOCK";
     if (isAuto) {
       try {
-        const availableStock = await prisma.digitalStock.count({
+        const localAvailable = await prisma.digitalStock.count({
           where: {
             productId: product.id,
             OR: [
@@ -202,6 +202,25 @@ export async function calculateOrderQuote(
             status: "AVAILABLE",
           },
         });
+
+        let availableStock = localAvailable;
+        if (availableStock < qty) {
+          const activeSupplier = await prisma.productSupplier.findFirst({
+            where: {
+              productId: product.id,
+              isActive: true,
+              OR: [
+                { variationId: chosenVariation?.id || null },
+                { variationId: null },
+              ],
+            },
+            select: { id: true },
+          });
+          if (activeSupplier && resolved.inStock) {
+            const upstreamCount = chosenVariation?.stockCount ?? product.stockCount ?? 0;
+            availableStock = Math.max(localAvailable, upstreamCount);
+          }
+        }
 
         if (availableStock < qty) {
           return {

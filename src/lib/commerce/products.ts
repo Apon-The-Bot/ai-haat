@@ -3,6 +3,7 @@ import { ProductStatus, ProductType, ProductVisibility, FulfillmentType } from "
 import { logAdminAudit } from "@/lib/audit-logger";
 import { validateProductInvariants } from "@/lib/commerce/resolver";
 import { notifyWaitingCustomersForProduct } from "@/lib/commerce/stock-waitlist";
+import { loadProviderAvailabilityMap, resolveProductStockSummary } from "@/lib/commerce/provider-stock";
 
 export interface AdminProductCreateInput {
   name: string;
@@ -155,7 +156,7 @@ export async function getPublicProducts(filters: {
   else if (sort === "rating") orderBy = { rating: "desc" };
 
   try {
-    const [products, total] = await Promise.all([
+    const [products, total, providerAvailability] = await Promise.all([
       prisma.product.findMany({
         where,
         skip,
@@ -199,6 +200,7 @@ export async function getPublicProducts(filters: {
               salePriceBDT: true,
               duration: true,
               inStock: true,
+              fulfillmentType: true,
               description: true,
             },
           },
@@ -206,9 +208,20 @@ export async function getPublicProducts(filters: {
             where: { status: "AVAILABLE" },
             select: { variationId: true },
           },
+          productSuppliers: {
+            where: { isActive: true },
+            select: {
+              variationId: true,
+              supplierSku: true,
+              notes: true,
+              updatedAt: true,
+              supplier: { select: { code: true } },
+            },
+          },
         },
       }),
       prisma.product.count({ where }),
+      loadProviderAvailabilityMap(),
     ]);
 
   const data = products.map((p) => {
@@ -226,22 +239,11 @@ export async function getPublicProducts(filters: {
       categoriesList = [p.category];
     }
 
-    const availableStocks = p.digitalStocks || [];
-    const isAutoStock = p.fulfillmentType === "AUTO_STOCK";
-    const totalAvailable = availableStocks.length;
-    const stockByVariation = new Map<string, number>();
-    let sharedStockCount = 0;
-    for (const { variationId } of availableStocks) {
-      if (!variationId) {
-        sharedStockCount++;
-      } else {
-        stockByVariation.set(variationId, (stockByVariation.get(variationId) ?? 0) + 1);
-      }
-    }
+    const stockSummary = resolveProductStockSummary(p, providerAvailability);
+    const totalAvailable = stockSummary.totalAvailableStock;
 
     const variations = p.variations.map((v) => {
-      const vStockCount = sharedStockCount + (stockByVariation.get(v.id) ?? 0);
-      const isVarInStock = isAutoStock ? vStockCount > 0 : v.inStock;
+      const vStock = stockSummary.variationStockMap.get(v.id) ?? { inStock: v.inStock, stockCount: 0 };
 
       return {
         id: v.id,
@@ -250,19 +252,14 @@ export async function getPublicProducts(filters: {
         regularPriceBDT: v.regularPriceBDT || v.priceBDT,
         salePriceBDT: v.salePriceBDT || undefined,
         duration: v.duration,
-        inStock: isVarInStock,
-        availableStockCount: vStockCount,
+        inStock: vStock.inStock,
+        stockCount: vStock.stockCount,
+        availableStockCount: vStock.stockCount,
         description: v.description,
       };
     });
 
-    const isAnyVarInStock = variations.length > 0
-      ? variations.some((v) => v.inStock)
-      : (isAutoStock ? totalAvailable > 0 : p.inStock);
-
-    const isProdInStock = isAutoStock
-      ? totalAvailable > 0 && isAnyVarInStock
-      : p.inStock && isAnyVarInStock;
+    const isProdInStock = stockSummary.isProdInStock;
 
     return {
       id: p.id,
@@ -282,11 +279,14 @@ export async function getPublicProducts(filters: {
       ratingCount: p.ratingCount,
       viewCount: p.viewCount,
       inStock: isProdInStock,
+      digitalStock: totalAvailable,
+      stockCount: totalAvailable,
       availableStockCount: totalAvailable,
       isFeatured: p.isFeatured,
       isBestProduct: p.isBestProduct,
       isBestSelling: p.isBestSelling,
       productType: p.productType,
+      fulfillmentMode: (p.fulfillmentType === "AUTO_STOCK" ? "AUTO" : "MANUAL") as "AUTO" | "MANUAL",
       fulfillmentType: p.fulfillmentType,
       deliveryTime: p.deliveryTime,
       deliveryType: p.deliveryType,
@@ -323,25 +323,38 @@ export async function getPublicProducts(filters: {
 }
 
 export async function getPublicProductBySlug(slug: string, previewToken?: boolean) {
-  const product = await prisma.product.findFirst({
-    where: {
-      OR: [{ slug }, { id: slug }],
-    },
-    include: {
-      variations: {
-        orderBy: { sortOrder: "asc" },
+  const [product, providerAvailability] = await Promise.all([
+    prisma.product.findFirst({
+      where: {
+        OR: [{ slug }, { id: slug }],
       },
-      reviews: {
-        where: { status: "APPROVED" },
-        orderBy: { createdAt: "desc" },
-        take: 20,
+      include: {
+        variations: {
+          orderBy: { sortOrder: "asc" },
+        },
+        reviews: {
+          where: { status: "APPROVED" },
+          orderBy: { createdAt: "desc" },
+          take: 20,
+        },
+        digitalStocks: {
+          where: { status: "AVAILABLE" },
+          select: { id: true, variationId: true },
+        },
+        productSuppliers: {
+          where: { isActive: true },
+          select: {
+            variationId: true,
+            supplierSku: true,
+            notes: true,
+            updatedAt: true,
+            supplier: { select: { code: true } },
+          },
+        },
       },
-      digitalStocks: {
-        where: { status: "AVAILABLE" },
-        select: { id: true, variationId: true },
-      },
-    },
-  });
+    }),
+    loadProviderAvailabilityMap(),
+  ]);
 
   if (!product) {
     return null;
@@ -379,18 +392,11 @@ export async function getPublicProductBySlug(slug: string, previewToken?: boolea
     specsList = [];
   }
 
-  const stockMap: Record<string, number> = {};
-  product.digitalStocks.forEach((s) => {
-    const key = s.variationId || "product";
-    stockMap[key] = (stockMap[key] || 0) + 1;
-  });
-
-  const isAutoStock = product.fulfillmentType === "AUTO_STOCK";
-  const totalAvailable = product.digitalStocks.length;
+  const stockSummary = resolveProductStockSummary(product, providerAvailability);
+  const totalAvailable = stockSummary.totalAvailableStock;
 
   const formattedVariations = product.variations.map((v) => {
-    const vStockCount = stockMap[v.id] !== undefined ? stockMap[v.id] : (stockMap["product"] || totalAvailable);
-    const isVarInStock = isAutoStock ? vStockCount > 0 : v.inStock;
+    const vStock = stockSummary.variationStockMap.get(v.id) ?? { inStock: v.inStock, stockCount: 0 };
     return {
       id: v.id,
       name: v.name,
@@ -398,22 +404,16 @@ export async function getPublicProductBySlug(slug: string, previewToken?: boolea
       regularPriceBDT: v.regularPriceBDT || v.priceBDT,
       salePriceBDT: v.salePriceBDT || undefined,
       duration: v.duration,
-      inStock: isVarInStock,
-      stockCount: vStockCount,
-      availableStockCount: vStockCount,
+      inStock: vStock.inStock,
+      stockCount: vStock.stockCount,
+      availableStockCount: vStock.stockCount,
       description: v.description,
       fulfillmentType: v.fulfillmentType || product.fulfillmentType,
       warrantyDays: v.warrantyDays || product.warrantyDays,
     };
   });
 
-  const isAnyVarInStock = formattedVariations.length > 0
-    ? formattedVariations.some((v) => v.inStock)
-    : (isAutoStock ? totalAvailable > 0 : product.inStock);
-
-  const isProdInStock = isAutoStock
-    ? totalAvailable > 0 && isAnyVarInStock
-    : product.inStock && isAnyVarInStock;
+  const isProdInStock = stockSummary.isProdInStock;
 
   return {
     id: product.id,
