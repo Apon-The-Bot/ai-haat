@@ -89,7 +89,7 @@ function LoginForm() {
             href="/"
             className="text-xs font-semibold text-slate-500 hover:text-[#FC5C03] transition-colors"
           >
-            ← স্টোরফ্রন্টে ফিরে যান (Return to Storefront)
+            ← স্টোরফ্রন্টে ফিরে যান
           </Link>
         </div>
 

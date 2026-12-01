@@ -23,7 +23,7 @@
       <path d="M175 160l25 20-25 20v-40zm30 0l20 20-20 20v-40z" fill="#FFFFFF"/>
     
   <text x="200" y="295" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#1A1D26" text-anchor="middle">CapCut Pro</text>
-  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">VIP 4K & Auto Captions</text>
+  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">VIP 4K &amp; Auto Captions</text>
   <g transform="translate(160, 345)">
     <rect width="80" height="20" rx="10" fill="#FFF2E8"/>
     <text x="40" y="14" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#FC5C03" text-anchor="middle">OFFICIAL</text>

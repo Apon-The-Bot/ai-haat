@@ -100,7 +100,7 @@ export default function GiftCardsPage() {
               </div>
 
               <div className="space-y-1 my-auto">
-                <div className="text-xs text-white/80">ব্যালেন্স মান (Amount):</div>
+                <div className="text-xs text-white/80">ব্যালেন্স মান:</div>
                 <div className="text-3xl sm:text-4xl font-black tracking-tight font-mono text-white">
                   {formatPrice(selectedAmount)}
                 </div>
@@ -108,11 +108,11 @@ export default function GiftCardsPage() {
 
               <div className="flex items-end justify-between text-xs text-white/80 pt-4 border-t border-white/15">
                 <div>
-                  <span className="text-[10px] block opacity-70">প্রাপক (Recipient):</span>
+                  <span className="text-[10px] block opacity-70">প্রাপক:</span>
                   <span className="font-bold text-white">{recipientName || "প্রিয় বন্ধু"}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] block opacity-70">প্রেরক (Sender):</span>
+                  <span className="text-[10px] block opacity-70">প্রেরক:</span>
                   <span className="font-bold text-white">{senderName || "আপনার শুভাকাঙ্ক্ষী"}</span>
                 </div>
               </div>
@@ -213,7 +213,7 @@ export default function GiftCardsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-xs text-slate-600 font-medium">শুভেচ্ছা বার্তা (Custom Note):</span>
+                  <span className="text-xs text-slate-600 font-medium">শুভেচ্ছা বার্তা:</span>
                   <textarea
                     rows={2}
                     value={customMessage}

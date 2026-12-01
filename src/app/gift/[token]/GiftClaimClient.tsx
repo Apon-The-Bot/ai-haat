@@ -304,7 +304,7 @@ export function GiftClaimClient({ initialGift, token }: GiftClaimClientProps) {
                   }`}
                 >
                   <Sparkles className="w-5 h-5" />
-                  <span>{isOpening ? "আনবক্স হচ্ছে..." : "🎁 উপহারটি খুলুন (Tap to Unwrap)"}</span>
+                  <span>{isOpening ? "আনবক্স হচ্ছে..." : "🎁 উপহারটি খুলুন"}</span>
                 </button>
                 <p className="text-[11px] text-slate-400 mt-2">
                   ট্যাপ করলে লাইসেন্স কী ও অ্যাক্টিভেশন ক্রেডেনশিয়াল আনলক হবে

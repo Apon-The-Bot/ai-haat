@@ -676,7 +676,7 @@ function OrderTrackingContent() {
                     {/* Order Financial Summary */}
                     <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-2 text-xs">
                       <div className="flex justify-between text-[#64748B]">
-                        <span>{isBn ? "সাবটোটাল (Subtotal):" : "Subtotal:"}</span>
+                        <span>{isBn ? "সাবটোটাল:" : "Subtotal:"}</span>
                         <span className="font-semibold text-[#1A1D26]">
                           {formatPrice(currentOrder.subtotalBDT || currentOrder.totalBDT)}
                         </span>

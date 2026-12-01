@@ -246,7 +246,7 @@ function WalletContent() {
           </div>
           <p className="text-xs text-slate-600">
             {isBn
-              ? "আপনার কাছে কি ১৬ ডিজিটের এআই হাট গিফট কার্ড কোড আছে? কোডটি প্রবেশ করিয়ে সাথে সাথে ওয়ালেটে ব্যালেন্স যোগ করুন।"
+              ? "আপনার কাছে কি ১৬ ডিজিটের AI Haat গিফট কার্ড কোড আছে? কোডটি প্রবেশ করিয়ে সাথে সাথে ওয়ালেটে ব্যালেন্স যোগ করুন।"
               : "Have a 16-character AI Haat gift card? Enter your code below to instantly deposit funds into your wallet."}
           </p>
         </div>
@@ -310,10 +310,10 @@ function WalletContent() {
                       <span className="text-xs sm:text-sm font-bold text-slate-900 block">
                         {isDeposit
                           ? isBn
-                            ? "ওয়ালেট রিচার্জ (Deposit)"
+                            ? "ওয়ালেট রিচার্জ"
                             : "Wallet Top-up Deposit"
                           : isBn
-                          ? "প্রোডাক্ট কেনাকাটা (Purchase)"
+                          ? "প্রোডাক্ট কেনাকাটা"
                           : "Product Purchase"}
                       </span>
                       <span className="text-[11px] text-slate-500 font-mono">
@@ -390,7 +390,7 @@ function WalletContent() {
             <form onSubmit={handleGatewayTopup} className="space-y-4">
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-700">
-                  {isBn ? "টাকার পরিমাণ (BDT) *" : "Enter Amount (BDT) *"}
+                  {isBn ? "টাকার পরিমাণ *" : "Enter Amount (BDT) *"}
                 </label>
                 <input
                   type="number"

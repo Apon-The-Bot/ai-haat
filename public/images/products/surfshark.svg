@@ -24,7 +24,7 @@
       <path d="M200 162v26c6-2 10-8 10-14v-9l-10-3z" fill="#93C5FD"/>
     
   <text x="200" y="295" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#1A1D26" text-anchor="middle">Surfshark One</text>
-  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">CleanWeb Adblock & Unlimited</text>
+  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">CleanWeb Adblock &amp; Unlimited</text>
   <g transform="translate(160, 345)">
     <rect width="80" height="20" rx="10" fill="#FFF2E8"/>
     <text x="40" y="14" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#FC5C03" text-anchor="middle">OFFICIAL</text>

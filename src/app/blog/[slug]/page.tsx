@@ -8,7 +8,7 @@ import { BookOpen, Clock, Calendar, ArrowLeft, Check, ShoppingBag, Sparkles, Che
 import { Share2 } from "@/components/animated-icons/lucide";
 
 import { SITE_URL, safeJsonLd } from "@/lib/seo";
-import { renderSafeMarkdownInline } from "@/components/blog/safe-markdown";
+import { BlogMarkdownContent } from "@/components/blog/safe-markdown";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -197,48 +197,7 @@ export default async function BlogDetailPage({ params }: Props) {
         </div>
 
         {/* Article Body */}
-        <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed space-y-6 pt-2">
-          {blog.content.split("\n\n").map((paragraph, index) => {
-            const trimmed = paragraph.trim();
-            if (trimmed.startsWith("# ")) {
-              return null; // Skip main title as it is in header
-            }
-            if (trimmed.startsWith("## ")) {
-              return (
-                <h2 key={index} className="text-xl sm:text-2xl font-black text-slate-900 pt-4 border-b border-slate-100 pb-2">
-                  {trimmed.replace("## ", "")}
-                </h2>
-              );
-            }
-            if (trimmed.startsWith("### ")) {
-              return (
-                <h3 key={index} className="text-lg font-bold text-slate-900 pt-2">
-                  {trimmed.replace("### ", "")}
-                </h3>
-              );
-            }
-            if (trimmed.startsWith("- ")) {
-              const listItems = trimmed.split("\n").map((l) => l.replace(/^[-\d.]+\s*/, ""));
-              return (
-                <ul key={index} className="list-disc pl-5 space-y-2 text-sm sm:text-base">
-                  {listItems.map((li, idx) => (
-                    <li key={idx}>
-                      {renderSafeMarkdownInline(li)}
-                    </li>
-                  ))}
-                </ul>
-              );
-            }
-            if (trimmed === "---") {
-              return <hr key={index} className="my-6 border-slate-200" />;
-            }
-            return (
-              <p key={index} className="text-sm sm:text-base leading-relaxed text-slate-700">
-                {renderSafeMarkdownInline(trimmed)}
-              </p>
-            );
-          })}
-        </div>
+        <BlogMarkdownContent content={blog.content} />
 
         {/* Call to Action Card */}
         <div className="p-6 sm:p-8 bg-gradient-to-br from-[#1A1D26] to-[#0F172A] rounded-3xl text-white space-y-4 shadow-xl border border-slate-800">

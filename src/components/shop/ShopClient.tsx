@@ -345,11 +345,11 @@ function ShopContent() {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="text-xs font-bold text-[#1A1D26] bg-transparent focus:outline-none cursor-pointer"
               >
-                <option value="popular">জনপ্রিয়তা (Best Selling)</option>
-                <option value="rating">সর্বোচ্চ রেটিং (Highest Rated)</option>
+                <option value="popular">জনপ্রিয়তা</option>
+                <option value="rating">সর্বোচ্চ রেটিং</option>
                 <option value="price-low">দাম: কম থেকে বেশি (Price: Low-High)</option>
                 <option value="price-high">দাম: বেশি থেকে কম (Price: High-Low)</option>
-                <option value="newest">নতুন প্রোডাক্ট (Newest)</option>
+                <option value="newest">নতুন প্রোডাক্ট</option>
               </select>
             </div>
           </div>

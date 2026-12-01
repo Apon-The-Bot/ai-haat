@@ -151,7 +151,7 @@ export function RewardsClubView() {
       {/* 3. REWARDS STORE (COINS TO COUPON CLAIM TIERS) */}
       <div className="space-y-4">
         <div>
-          <h3 className="text-lg font-black text-slate-900">কয়েন রিডিম স্টোর (Claim Coupons)</h3>
+          <h3 className="text-lg font-black text-slate-900">কয়েন রিডিম স্টোর</h3>
           <p className="text-xs text-slate-500">আপনার কয়েন ব্যয় করে সাথে সাথে ডিসকাউন্ট ভাউচার সংগ্রহ করুন।</p>
         </div>
 

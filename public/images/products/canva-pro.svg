@@ -24,7 +24,7 @@
       <path d="M196 168l12-12 12 12-6 12-12-12z" fill="#FFD700"/>
     
   <text x="200" y="295" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#1A1D26" text-anchor="middle">Canva Pro</text>
-  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">Brand Kit & 100M+ Assets</text>
+  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">Brand Kit &amp; 100M+ Assets</text>
   <g transform="translate(160, 345)">
     <rect width="80" height="20" rx="10" fill="#FFF2E8"/>
     <text x="40" y="14" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#FC5C03" text-anchor="middle">OFFICIAL</text>

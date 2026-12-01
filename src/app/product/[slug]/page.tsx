@@ -236,7 +236,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         name: "বিকাশ ও নগদ দিয়ে কীভাবে পেমেন্ট করবো?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "AI Haat চেকআউট পেজে গিয়ে বিকাশ (bKash), নগদ (Nagad), বা রকেট (Rocket) সিলেক্ট করে সরাসরি বাংলাদেশি টাকায় তাৎক্ষণিক পেমেন্ট সম্পন্ন করতে পারবেন।",
+          text: "AI Haat চেকআউট পেজে গিয়ে বিকাশ, নগদ, বা রকেট সিলেক্ট করে সরাসরি বাংলাদেশি টাকায় তাৎক্ষণিক পেমেন্ট সম্পন্ন করতে পারবেন।",
         },
       },
       {

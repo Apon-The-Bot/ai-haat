@@ -23,7 +23,7 @@
       <path d="M200 152c0 15.5 12.5 28 28 28-15.5 0-28 12.5-28 28 0-15.5-12.5-28-28-28 15.5 0 28-12.5 28-28z" fill="#FFFFFF"/>
     
   <text x="200" y="295" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#1A1D26" text-anchor="middle">Gemini Advanced</text>
-  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">1.5 Pro & 2TB AI Storage</text>
+  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">1.5 Pro &amp; 2TB AI Storage</text>
   <g transform="translate(160, 345)">
     <rect width="80" height="20" rx="10" fill="#FFF2E8"/>
     <text x="40" y="14" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#FC5C03" text-anchor="middle">OFFICIAL</text>

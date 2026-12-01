@@ -111,7 +111,7 @@ export function DigitalGiftingSection({
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-[#FC5C03]" />
-                    <span>বন্ধুর নাম (Recipient Name) *</span>
+                    <span>বন্ধুর নাম *</span>
                   </label>
                   <input
                     type="text"
@@ -127,7 +127,7 @@ export function DigitalGiftingSection({
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5 text-[#FC5C03]" />
-                    <span>বন্ধুর ইমেইল (Recipient Email)</span>
+                    <span>বন্ধুর ইমেইল</span>
                   </label>
                   <input
                     type="email"
@@ -142,7 +142,7 @@ export function DigitalGiftingSection({
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5 text-[#FC5C03]" />
-                    <span>হোয়াটসঅ্যাপ নম্বর (WhatsApp for Instant Gift Link)</span>
+                    <span>হোয়াটসঅ্যাপ নম্বর</span>
                   </label>
                   <input
                     type="tel"

@@ -54,13 +54,13 @@ const BUDGET_PRESETS = [
   "৳১,০০০ - ৳২,৫০০",
   "৳২,৫০০ - ৳৫,০০০",
   "৳৫,০০০+",
-  "আলোচনা সাপেক্ষে (Best Offer)",
+  "আলোচনা সাপেক্ষে",
 ];
 
 const URGENCY_LEVELS = [
   {
     id: "NORMAL",
-    label: "সাধারণ (Normal)",
+    label: "সাধারণ",
     timeframe: "১-২ দিনের মধ্যে",
     color: "border-green-300 bg-green-50 text-green-800",
     badgeColor: "bg-green-100 text-green-700",
@@ -69,7 +69,7 @@ const URGENCY_LEVELS = [
   },
   {
     id: "HIGH",
-    label: "দ্রুত (High)",
+    label: "দ্রুত",
     timeframe: "আজকের মধ্যেই",
     color: "border-amber-300 bg-amber-50 text-amber-800",
     badgeColor: "bg-amber-100 text-amber-700",
@@ -78,7 +78,7 @@ const URGENCY_LEVELS = [
   },
   {
     id: "URGENT",
-    label: "অতি জরুরী (Urgent)",
+    label: "অতি জরুরী",
     timeframe: "১-৩ ঘণ্টার মধ্যে",
     color: "border-red-300 bg-red-50 text-red-800",
     badgeColor: "bg-red-100 text-red-700",
@@ -308,7 +308,7 @@ export function ProductRequestClient() {
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
-                নতুন রিকোয়েস্ট (New Request)
+                নতুন রিকোয়েস্ট
               </button>
               <button
                 type="button"
@@ -695,7 +695,7 @@ export function ProductRequestClient() {
                 {/* 3. SUBSCRIPTION DURATION */}
                 <div>
                   <label className="block text-xs font-bold text-[#1A1D26] mb-1.5">
-                    ৩. সাবস্ক্রিপশন মেয়াদ (Subscription Duration)
+                    ৩. সাবস্ক্রিপশন মেয়াদ
                   </label>
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                     {DURATION_OPTIONS.map((opt) => {
@@ -768,7 +768,7 @@ export function ProductRequestClient() {
                 {/* 5. URGENCY LEVEL */}
                 <div>
                   <label className="block text-xs font-bold text-[#1A1D26] mb-1.5">
-                    ৫. জরুরী অবস্থা (Urgency Level)
+                    ৫. জরুরী অবস্থা
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {URGENCY_LEVELS.map((lvl) => {
@@ -814,7 +814,7 @@ export function ProductRequestClient() {
                 <div className="bg-gray-50/80 rounded-xl p-4 border border-gray-200 space-y-3">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#1A1D26]">
                     <Phone className="w-3.5 h-3.5 text-[#FC5C03]" />
-                    <span>৭. যোগাযোগের তথ্য (Contact Information)</span>
+                    <span>৭. যোগাযোগের তথ্য</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -887,7 +887,7 @@ export function ProductRequestClient() {
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>কাস্টম রিকোয়েস্ট সাবমিট করুন (Submit Request)</span>
+                      <span>কাস্টম রিকোয়েস্ট সাবমিট করুন</span>
                     </>
                   )}
                 </button>
@@ -967,7 +967,7 @@ export function ProductRequestClient() {
               <div className="bg-[#FFF8F4] border border-[#FFDEC9] rounded-2xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#FC5C03]">
                   <ShieldCheck className="w-4 h-4" />
-                  <span>AI Haat সোর্সিং নিশ্চয়তা (Guarantee)</span>
+                  <span>AI Haat সোর্সিং নিশ্চয়তা</span>
                 </div>
                 
                 <ul className="text-xs text-gray-700 space-y-2 leading-relaxed">
@@ -1009,7 +1009,7 @@ export function ProductRequestClient() {
         <div className="max-w-4xl mx-auto mt-16 sm:mt-20">
           <div className="text-center mb-8">
             <h3 className="text-xl sm:text-2xl font-black text-[#1A1D26]">
-              সাধারণ জিজ্ঞাসা (Frequently Asked Questions)
+              সাধারণ জিজ্ঞাসা
             </h3>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">
               কাস্টম প্রোডাক্ট সোর্সিং এবং প্রি-অর্ডার সংক্রান্ত প্রয়োজনীয় উত্তর

@@ -56,7 +56,7 @@ export default function CustomerReplacementsPage() {
         return {
           bg: "bg-emerald-50 text-emerald-700 border-emerald-200",
           icon: CheckCircle2,
-          label: isBn ? "সম্পন্ন (Replaced)" : "Completed",
+          label: isBn ? "সম্পন্ন" : "Completed",
         };
       case "UNDER_REVIEW":
         return {
@@ -68,13 +68,13 @@ export default function CustomerReplacementsPage() {
         return {
           bg: "bg-red-50 text-red-700 border-red-200",
           icon: XCircle,
-          label: isBn ? "বাতিল (Rejected)" : "Rejected",
+          label: isBn ? "বাতিল" : "Rejected",
         };
       default:
         return {
           bg: "bg-amber-50 text-amber-700 border-amber-200",
           icon: Clock,
-          label: isBn ? "জমা হয়েছে (Requested)" : "Requested",
+          label: isBn ? "জমা হয়েছে" : "Requested",
         };
     }
   };

@@ -102,7 +102,7 @@ export async function awardCoinsForOrder(orderId: string): Promise<number> {
     prisma.notification.create({
       data: {
         userId: order.userId,
-        title: "🎉 আপনি এআই হাট কয়েন জিতেছেন!",
+        title: "🎉 আপনি AI Haat কয়েন জিতেছেন!",
         message: `আপনার অর্ডার #${order.orderNumber} এর জন্য ${coinsToEarn} টি কয়েন আপনার অ্যাকাউন্টে জমা হয়েছে। রিওয়ার্ডস ক্লাবে গিয়ে ডিসকাউন্ট কুপন ক্লেম করুন!`,
         type: "SYSTEM",
         link: "/dashboard/rewards",

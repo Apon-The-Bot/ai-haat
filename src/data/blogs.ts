@@ -1,6 +1,8 @@
 import { BlogItem } from "@/types";
+import { BLOG_POSTS_2026 } from "@/data/blog-posts-2026";
 
 export const BLOGS: BlogItem[] = [
+  ...BLOG_POSTS_2026,
   {
     id: "blog-1",
     slug: "chatgpt-plus-vs-claude-pro-bangladesh",

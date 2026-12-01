@@ -322,7 +322,7 @@ export function CartDrawer() {
                 onClick={handleCheckoutClick}
                 className="w-full py-3.5 bg-[#FC5C03] hover:bg-[#EC4001] text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm hover:shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
-                <span>চেকআউট করুন (Proceed to Checkout)</span>
+                <span>চেকআউট করুন</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

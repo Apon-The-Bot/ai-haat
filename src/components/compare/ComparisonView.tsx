@@ -204,8 +204,8 @@ export function ComparisonView() {
         <div className="flex items-center justify-center gap-2 pt-2 flex-wrap">
           {[
             { id: "all", label: "সবগুলো টুলস" },
-            { id: "text", label: "✍️ টেক্সট ও কোডিং (ChatGPT vs Claude)" },
-            { id: "design", label: "🎨 ফটো ও গ্রাফিক্স (Midjourney vs Canva)" },
+            { id: "text", label: "✍️ টেক্সট ও কোডিং" },
+            { id: "design", label: "🎨 ফটো ও গ্রাফিক্স" },
             { id: "coding", label: "💻 ডেভেলপার টুলস" },
           ].map((tab) => (
             <button
@@ -280,7 +280,7 @@ export function ComparisonView() {
                 )}
               </div>
               <div className="flex justify-between items-center text-slate-700">
-                <span className="text-slate-500">ছবি তৈরি (Image Gen):</span>
+                <span className="text-slate-500">ছবি তৈরি:</span>
                 {tool.features.imageGen ? (
                   <Check className="w-4 h-4 text-emerald-600" />
                 ) : (

@@ -131,13 +131,13 @@ export default function WalletPage() {
             <div className="bg-white rounded-2xl border border-[#E8E8EE] p-5 sm:p-6 shadow-2xs space-y-4">
               <h3 className="text-sm sm:text-base font-bold text-[#1A1D26] pb-3 border-b border-gray-100 flex items-center gap-2">
                 <PlusCircle className="w-4 h-4 text-[#FC5C03]" />
-                <span>ওয়ালেটে টাকা যোগ করুন (Add Funds)</span>
+                <span>ওয়ালেটে টাকা যোগ করুন</span>
               </h3>
 
               <form onSubmit={handleGatewayRecharge} className="space-y-4">
                 <div className="space-y-2">
                   <label className="block text-xs font-bold text-[#1A1D26]">
-                    টাকার পরিমাণ (BDT) *
+                    টাকার পরিমাণ *
                   </label>
                   <input
                     type="number"

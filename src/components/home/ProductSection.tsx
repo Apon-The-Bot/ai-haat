@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ChevronRight } from "@/components/animated-icons/lucide";
 import { trackViewItemList } from "@/lib/analytics/client";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ProductSectionProps {
   id?: string;
@@ -23,6 +24,7 @@ export function ProductSection({
   products,
   viewAllLink,
 }: ProductSectionProps) {
+  const { language } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const trackedRef = useRef(false);
 
@@ -72,7 +74,7 @@ export function ProductSection({
           href={viewAllLink || `/shop?category=${encodeURIComponent(categoryKey)}`}
           className="text-xs font-semibold text-[#7A8190] hover:text-[#FC5C03] flex items-center gap-0.5 shrink-0 transition-colors"
         >
-          <span>সবগুলো</span>
+          <span>{language === "bn" ? "সবগুলো" : "See All"}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>

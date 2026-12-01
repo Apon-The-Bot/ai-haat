@@ -521,7 +521,7 @@ export function ReferralHubClient() {
           </div>
           <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
             <strong className="font-bold text-slate-900 block">২. আপনি কখন ক্যাশ পাবেন?</strong>
-            <p>বন্ধুর অর্ডারটি সফলভাবে পেমেন্ট ও ডেলিভারি সম্পন্ন হওয়ার সাথে সাথে ৫০ টাকা আপনার এআই হাট ওয়ালেট ব্যালেন্সে ক্রেডিট হবে।</p>
+            <p>বন্ধুর অর্ডারটি সফলভাবে পেমেন্ট ও ডেলিভারি সম্পন্ন হওয়ার সাথে সাথে ৫০ টাকা আপনার AI Haat ওয়ালেট ব্যালেন্সে ক্রেডিট হবে।</p>
           </div>
           <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
             <strong className="font-bold text-slate-900 block">৩. ওয়ালেট ব্যালেন্স কীভাবে খরচ করবেন?</strong>

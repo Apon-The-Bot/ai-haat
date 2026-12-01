@@ -198,7 +198,7 @@ export function CartPageClient() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-black text-[#1A1D26] tracking-tight">
-                  শপিং কার্ট (Shopping Cart)
+                  শপিং কার্ট
                 </h1>
                 {items.length > 0 && (
                   <span className="px-2.5 py-0.5 text-xs font-black bg-[#FFF2E8] text-[#FC5C03] rounded-full border border-[#FC5C03]/20">
@@ -356,7 +356,7 @@ export function CartPageClient() {
                   <div className="flex items-center gap-2">
                     <Percent className="w-5 h-5 text-[#FC5C03]" />
                     <h3 className="text-sm font-bold text-[#1A1D26]">
-                      স্পেশাল ডিসকাউন্ট কুপন (Available Coupons)
+                      স্পেশাল ডিসকাউন্ট কুপন
                     </h3>
                   </div>
                   <span className="text-[11px] font-semibold text-[#FC5C03] bg-[#FFF2E8] px-2.5 py-0.5 rounded-full">
@@ -499,7 +499,7 @@ export function CartPageClient() {
               
               <div className="bg-white rounded-3xl border border-[#E8E8EE] p-5 sm:p-7 shadow-2xs space-y-5">
                 <h3 className="text-base font-black text-[#1A1D26] pb-3 border-b border-gray-100">
-                  অর্ডার সামারি (Order Summary)
+                  অর্ডার সামারি
                 </h3>
 
                 {/* Pricing Breakdown */}
@@ -522,7 +522,7 @@ export function CartPageClient() {
                   <div className="flex justify-between text-gray-600">
                     <span>ডেলিভারি চার্জ (ইনস্ট্যান্ট ডিজিটাল)</span>
                     <span className="font-bold text-emerald-600 uppercase text-[11px] bg-emerald-50 px-2 py-0.5 rounded">
-                      ফ্রি (FREE)
+                      ফ্রি
                     </span>
                   </div>
 
@@ -561,7 +561,7 @@ export function CartPageClient() {
                   <span>
                     {hasOutOfStockItems
                       ? "স্টক আউট পণ্য রিমুভ করুন"
-                      : "চেকআউট করুন (Proceed to Checkout)"}
+                      : "চেকআউট করুন"}
                   </span>
                   {!hasOutOfStockItems && (
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

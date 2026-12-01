@@ -441,7 +441,7 @@ export const GENERAL_DIGITAL_GUIDE: ActivationGuide = {
     },
   ],
   supportNoteEn: "AI Haat guarantee: 100% verified authentic digital products.",
-  supportNoteBn: "এআই হাট গ্যারান্টি: শতভাগ জেনুইন ডিজিটাল পণ্য।",
+  supportNoteBn: "AI Haat গ্যারান্টি: শতভাগ জেনুইন ডিজিটাল পণ্য।",
 };
 
 /**

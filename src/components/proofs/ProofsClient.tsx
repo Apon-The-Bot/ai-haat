@@ -327,15 +327,15 @@ export function ProofsClient() {
   const ratingLabel = (stars: number) => {
     switch (stars) {
       case 5:
-        return "⭐⭐⭐⭐⭐ অসাধারণ! (Excellent)";
+        return "⭐⭐⭐⭐⭐ অসাধারণ!";
       case 4:
-        return "⭐⭐⭐⭐ খুব ভালো (Very Good)";
+        return "⭐⭐⭐⭐ খুব ভালো";
       case 3:
-        return "⭐⭐⭐ সন্তোষজনক (Good)";
+        return "⭐⭐⭐ সন্তোষজনক";
       case 2:
-        return "⭐⭐ সাধারণ (Fair)";
+        return "⭐⭐ সাধারণ";
       case 1:
-        return "⭐ প্রত্যাশিত নয় (Poor)";
+        return "⭐ প্রত্যাশিত নয়";
       default:
         return "";
     }
@@ -344,19 +344,6 @@ export function ProofsClient() {
   return (
     <div className="w-full bg-[#FAFBFD] min-h-screen pb-20">
       
-      {/* 1. BREADCRUMB */}
-      <div className="border-b border-[#E8E8EE] bg-white py-2.5">
-        <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto text-xs text-[#7A8190] flex items-center flex-wrap gap-1.5">
-          <Link href="/" className="hover:text-[#FC5C03] transition-colors">
-            হোম
-          </Link>
-          <span>&gt;</span>
-          <span className="text-[#1A1D26] font-bold">
-            ডেলিভারি প্রমাণপত্র ও কাস্টমার রিভিউ
-          </span>
-        </div>
-      </div>
-
       {/* 2. HERO HEADER */}
       <div className="bg-white border-b border-[#E8E8EE] pt-8 sm:pt-12 pb-8">
         <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto text-center max-w-3xl">
@@ -670,7 +657,7 @@ export function ProofsClient() {
                           : "bg-white border border-[#E8E8EE] text-[#4B5563] hover:border-[#FC5C03]/50 hover:text-[#1A1D26]"
                       }`}
                     >
-                      <span>{cat === "All" ? "সবগুলো (All)" : cat}</span>
+                      <span>{cat === "All" ? "সবগুলো" : cat}</span>
                     </button>
                   );
                 })}

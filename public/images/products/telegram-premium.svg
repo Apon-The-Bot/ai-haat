@@ -22,7 +22,7 @@
       <path d="M170 180l15 6 6 19 8-10 15 11 16-36-60 10zm21 5l19-14-15 17-2 7-2-10z" fill="#FFFFFF"/>
     
   <text x="200" y="295" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#1A1D26" text-anchor="middle">Telegram Premium</text>
-  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">4GB Uploads & Star Badge</text>
+  <text x="200" y="322" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#7A8190" text-anchor="middle">4GB Uploads &amp; Star Badge</text>
   <g transform="translate(160, 345)">
     <rect width="80" height="20" rx="10" fill="#FFF2E8"/>
     <text x="40" y="14" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#FC5C03" text-anchor="middle">OFFICIAL</text>

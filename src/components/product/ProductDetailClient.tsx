@@ -9,6 +9,7 @@ import { Star, ShieldCheck, Zap, Headphones, Copy, MessageCircle, CheckCircle, M
 import { Share2, HelpCircle } from "@/components/animated-icons/lucide";
 import { Product, Variation, Review } from "@/types";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
@@ -29,6 +30,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
   const { user, openLoginModal } = useAuth();
   const { formatPrice } = useCurrency();
+  const { language } = useLanguage();
   const { addToCart } = useCart();
   const { showToast } = useToast();
   const { openQuickCheckout } = useQuickCheckout();
@@ -226,7 +228,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     },
     {
       q: "এটি কি ১০০% আসল এবং অফিশিয়াল লাইসেন্স?",
-      a: "হ্যাঁ, এআই হাট থেকে প্রদত্ত প্রতিটি টুলস, সফটওয়্যার কি এবং প্রিমিয়াম সাবস্ক্রিপশন সম্পূর্ণ জেনুইন ও অফিশিয়াল। কোনো ধরনের থার্ড-পার্টি পাইরেসি বা ক্র্যাক সফটওয়্যার নেই।",
+      a: "হ্যাঁ, AI Haat থেকে প্রদত্ত প্রতিটি টুলস, সফটওয়্যার কি এবং প্রিমিয়াম সাবস্ক্রিপশন সম্পূর্ণ জেনুইন ও অফিশিয়াল। কোনো ধরনের থার্ড-পার্টি পাইরেসি বা ক্র্যাক সফটওয়্যার নেই।",
     },
     {
       q: "সাবস্ক্রিপশনের মেয়াদ চলাকালীন কোনো সমস্যা হলে কি ওয়ারেন্টি পাবো?",
@@ -234,7 +236,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     },
     {
       q: "কীভাবে পেমেন্ট সম্পন্ন করতে হবে?",
-      a: "আপনি বিকাশ (bKash), নগদ (Nagad), রকেট (Rocket), অথবা ওয়ালেট ব্যালেন্স ব্যবহার করে সরাসরি বাংলাদেশি টাকায় (BDT) সম্পূর্ণ নিরাপদে পেমেন্ট করতে পারবেন।",
+      a: "আপনি বিকাশ, নগদ, রকেট, অথবা ওয়ালেট ব্যালেন্স ব্যবহার করে সরাসরি বাংলাদেশি টাকায় সম্পূর্ণ নিরাপদে পেমেন্ট করতে পারবেন।",
     },
     {
       q: "এটি কি আমার পার্সোনাল ইমেইলে এক্টিভ হবে নাকি শেয়ার্ড একাউন্ট?",
@@ -261,27 +263,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
   return (
     <div className="w-full bg-[#FAFAFC] pb-24 lg:pb-16">
-      
-      {/* 1. BREADCRUMB NAVIGATION */}
-      <div className="border-b border-[#E8E8EE] bg-white py-3 shadow-2xs">
-        <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto text-xs text-[#7A8190] flex items-center flex-wrap gap-2">
-          <Link href="/" className="hover:text-[#FC5C03] transition-colors flex items-center gap-1 font-medium">
-            <span>হোম</span>
-          </Link>
-          <span className="text-gray-300">/</span>
-          <Link
-            href={`/shop?category=${encodeURIComponent(product.category)}`}
-            className="hover:text-[#FC5C03] transition-colors font-medium"
-          >
-            {product.category}
-          </Link>
-          <span className="text-gray-300">/</span>
-          <span className="text-[#1A1D26] font-bold truncate max-w-xs sm:max-w-md">
-            {product.name}
-          </span>
-        </div>
-      </div>
-
       {/* 2. MAIN PRODUCT HERO & PURCHASE PANEL */}
       <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto pt-6 sm:pt-8 pb-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
@@ -319,38 +300,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               )}
             </div>
 
-            {/* WARRANTY & GUARANTEE BANNER UNDER IMAGE */}
-            <div className="p-4 bg-gradient-to-r from-orange-50 via-white to-amber-50 rounded-2xl border border-orange-200/80 shadow-2xs space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#FC5C03] text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-black text-[#1A1D26] flex items-center gap-1.5">
-                    <span>১০০% অফিসিয়াল ও ভেরিফাইড ডিজিটাল লাইসেন্স</span>
-                    <BadgeCheck className="w-4 h-4 text-emerald-600 fill-emerald-100 shrink-0" />
-                  </h4>
-                  <p className="text-[11px] text-gray-600">
-                    সম্পূর্ণ মেয়াদ জুড়ে ইনস্ট্যান্ট রিপ্লেসমেন্ট ও অফিসিয়াল কাস্টমার সাপোর্ট গ্যারান্টি।
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 pt-1 border-t border-orange-100 text-center">
-                <div className="py-1">
-                  <span className="text-[10px] text-gray-500 font-bold block">ডেলিভারি স্পিড</span>
-                  <span className="text-xs font-black text-[#FC5C03]">৫-১৫ মিনিট</span>
-                </div>
-                <div className="py-1 border-x border-orange-100">
-                  <span className="text-[10px] text-gray-500 font-bold block">ওয়ারেন্টি পলিসি</span>
-                  <span className="text-xs font-black text-emerald-600">সম্পূর্ণ মেয়াদ</span>
-                </div>
-                <div className="py-1">
-                  <span className="text-[10px] text-gray-500 font-bold block">পেমেন্ট মেথড</span>
-                  <span className="text-xs font-black text-blue-600">বিকাশ / নগদ</span>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* RIGHT COLUMN: Product Purchase Panel */}
@@ -358,18 +307,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             
             {/* 1. Title & Rating */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black rounded-md uppercase tracking-wide flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  ইনস্ট্যান্ট অটো-ডেলিভারি
-                </span>
-                {product.isBestSelling && (
-                  <span className="px-2.5 py-0.5 bg-orange-50 border border-orange-200 text-[#FC5C03] text-[10px] font-black rounded-md uppercase tracking-wide">
-                    🔥 টপ সেলিং
-                  </span>
-                )}
-              </div>
-
               <h1 className="text-xl sm:text-2xl lg:text-[28px] font-black text-[#1A1D26] tracking-tight leading-snug">
                 {product.name}
               </h1>
@@ -409,52 +346,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               {product.shortDesc || product.descriptionBangla?.slice(0, 180) || product.name}
             </p>
 
-            {/* 3. AUTHENTIC REAL-TIME AVAILABILITY & DELIVERY BADGE */}
-            <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs ${
-              isProductOutOfStock
-                ? "bg-rose-50 border-rose-200 text-rose-800"
-                : selectedVariation.stockCount !== undefined && selectedVariation.stockCount > 0 && selectedVariation.stockCount <= 5
-                ? "bg-amber-50 border-amber-200 text-amber-900"
-                : "bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-emerald-50/90 border-emerald-200/80 text-emerald-800"
-            }`}>
-              <div className="flex items-center gap-2 font-bold">
-                {isProductOutOfStock ? (
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600"></span>
-                  </span>
-                ) : (
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
-                  </span>
-                )}
-                <span>
-                  {isProductOutOfStock
-                    ? "বর্তমানে সম্পূর্ণ স্টক আউট"
-                    : selectedVariation.stockCount !== undefined && selectedVariation.stockCount > 0 && selectedVariation.stockCount <= 5
-                    ? `🔥 সীমিত স্টক (মাত্র ${selectedVariation.stockCount} টি অবশিষ্ট) • দ্রুত অর্ডার করুন`
-                    : selectedVariation.stockCount !== undefined && selectedVariation.stockCount > 5
-                    ? `স্টকে অ্যাভেইলেবল (${selectedVariation.stockCount} টি) • ইনস্ট্যান্ট অটো-ডেলিভারি`
-                    : "স্টকে অ্যাভেইলেবল • ইনস্ট্যান্ট ডেলিভারি"}
-                </span>
-              </div>
-              
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-900 bg-white/95 px-2.5 py-1 rounded-lg border border-gray-200 shadow-2xs">
-                <Zap className="w-3.5 h-3.5 text-[#FC5C03]" />
-                <span>{product.info?.deliveryTime || "৫-১৫ মিনিটে ডেলিভারি"}</span>
-              </div>
-            </div>
-
-            {/* FLASH SALE URGENCY & COUNTDOWN BANNER */}
-            {product.inStock && (
-              <FlashSaleBanner />
-            )}
-
             {/* 4. Large Price Box */}
             <div className="w-full p-4.5 bg-gradient-to-r from-[#FFF2E8] via-[#FFF6EE] to-[#FFF9F5] rounded-2xl border border-[#FFE0CC] flex items-center justify-between shadow-2xs">
               <div>
                 <span className="text-[11px] text-[#7A8190] font-bold block uppercase tracking-wider mb-0.5">
-                  নির্ধারিত মূল্য (BDT Price)
+                  {language === "bn" ? "নির্ধারিত মূল্য" : "Price"}
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl sm:text-3xl font-black text-[#FC5C03] tracking-tight">
@@ -478,9 +374,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     🔥 মাত্র {selectedVariation.stockCount} টি বাকি
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100/90 text-emerald-800 text-[11px] font-bold rounded-lg border border-emerald-200">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full border border-emerald-200">
                     <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                    {selectedVariation.stockCount !== undefined ? `স্টক: ${selectedVariation.stockCount} টি` : "স্টক এভেইলেবল"}
+                    {(selectedVariation.stockCount ?? product.digitalStock ?? product.stockCount) !== undefined
+                      ? `স্টক: ${selectedVariation.stockCount ?? product.digitalStock ?? product.stockCount} টি`
+                      : "স্টকে আছে"}
                   </span>
                 )}
               </div>
@@ -563,7 +461,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {/* 6. Quantity Selector */}
             <div className="flex items-center justify-between pt-1 border-t border-gray-100">
               <label className="text-xs font-extrabold text-[#1A1D26]">
-                পরিমাণ (Quantity):
+                {language === "bn" ? "পরিমাণ:" : "Quantity:"}
               </label>
               <div className="flex items-center border border-[#E8E8EE] rounded-xl bg-gray-50 p-1">
                 <button
@@ -675,19 +573,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
             ) : (
               <div className="space-y-3 pt-2">
-                {/* TIERED VOLUME PRICING FOR TEAMS & RESELLERS */}
-                <TieredPricingTable
-                  basePriceBDT={selectedVariation.priceBDT}
-                  currentQuantity={quantity}
-                />
-
                 <button
                   type="button"
                   onClick={handleBuyNow}
                   className="w-full py-3.5 bg-gradient-to-r from-[#FC5C03] to-[#EC4001] hover:from-[#EC4001] hover:to-[#D43700] text-white text-sm sm:text-base font-black rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                 >
                   <Zap className="w-4 h-4 fill-current" />
-                  <span>সরাসরি কিনুন (Buy Now) — {formatPrice(selectedVariation.priceBDT * quantity)}</span>
+                  <span>{language === "bn" ? "সরাসরি কিনুন" : "Buy Now"} — {formatPrice(selectedVariation.priceBDT * quantity)}</span>
                 </button>
 
                 <button
@@ -696,7 +588,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   className="w-full py-3 bg-white hover:bg-[#FFF2E8] border-2 border-[#FC5C03] text-[#FC5C03] text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.99]"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>কার্টে যুক্ত করুন (Add to Cart)</span>
+                  <span>{language === "bn" ? "কার্টে যুক্ত করুন" : "Add to Cart"}</span>
                 </button>
               </div>
             )}
@@ -706,26 +598,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               productName={product.name}
               productSlug={product.slug}
             />
-
-            {/* 8. FEATURE HIGHLIGHTS MINI-GRID */}
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <div className="p-2.5 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2 text-[11px] font-bold text-gray-700">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>অফিসিয়াল এক্সেস</span>
-              </div>
-              <div className="p-2.5 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2 text-[11px] font-bold text-gray-700">
-                <Zap className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                <span>৫-১৫ মিনিট ডেলিভারি</span>
-              </div>
-              <div className="p-2.5 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2 text-[11px] font-bold text-gray-700">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                <span>১০০% রিপ্লেসমেন্ট ওয়ারেন্টি</span>
-              </div>
-              <div className="p-2.5 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2 text-[11px] font-bold text-gray-700">
-                <Headphones className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                <span>২৪/৭ লাইভ সহায়তা</span>
-              </div>
-            </div>
 
             {/* 9. Support & Share Buttons */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
@@ -756,35 +628,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <span>লিংক কপি</span>
               </button>
             </div>
-
-            {/* 10. Payment Logos Bar */}
-            <div className="pt-2 border-t border-gray-100">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[10.5px] font-extrabold text-[#7A8190] uppercase tracking-wider block">
-                  সমর্থিত নিরাপদ পেমেন্ট মেথড:
-                </span>
-                <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
-                  <Lock className="w-2.5 h-2.5" /> 256-Bit SSL সুরক্ষিত
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {paymentLogos.map((pm) => (
-                  <div
-                    key={pm.name}
-                    className="w-12 h-6 relative rounded-lg border border-gray-200 overflow-hidden bg-white shrink-0 p-0.5"
-                  >
-                    <SafeImage
-                      src={pm.icon}
-                      alt={pm.name}
-                      aspectRatio="auto"
-                      objectFit="contain"
-                      sizes="48px"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
           </div>
 
         </div>
@@ -793,10 +636,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <div className="mt-10 bg-white rounded-3xl border border-[#E8E8EE] overflow-hidden shadow-sm">
           <div className="flex border-b border-[#E8E8EE] bg-gray-50/70 overflow-x-auto scrollbar-none">
             {[
-              { key: "description", label: "বিস্তারিত বিবরণ (Description)" },
-              { key: "features", label: "ফিচারসমূহ (Features)" },
-              { key: "info", label: "ডেলিভারি ও নিয়মাবলী (Info)" },
-              { key: "faq", label: "প্রশ্নোত্তর (FAQ)" },
+              { key: "description", label: language === "bn" ? "বিস্তারিত বিবরণ" : "Description" },
+              { key: "features", label: language === "bn" ? "ফিচারসমূহ" : "Features" },
+              { key: "info", label: language === "bn" ? "ডেলিভারি ও নিয়মাবলী" : "Delivery & Info" },
+              { key: "faq", label: language === "bn" ? "প্রশ্নোত্তর" : "FAQ" },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -815,22 +658,22 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           <div className="p-6 sm:p-8 space-y-5 text-[#4B5563] text-xs sm:text-sm leading-relaxed">
             {activeTab === "description" && (
               <div className="space-y-5">
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-[#1A1D26] mb-2 flex items-center gap-2">
-                    <span>বাংলা বিবরণ:</span>
-                  </h3>
-                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed bg-[#FFF9F5]/80 p-4 sm:p-5 rounded-2xl border border-[#FFF2E8]">
-                    {product.descriptionBangla || product.shortDesc}
-                  </p>
-                </div>
-
-                {product.descriptionEnglish && (
+                {language === "en" && product.descriptionEnglish ? (
                   <div>
                     <h3 className="text-sm sm:text-base font-black text-[#1A1D26] mb-2">
-                      English Overview:
+                      Overview:
                     </h3>
                     <p className="text-xs sm:text-sm text-gray-700 leading-relaxed bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-100">
                       {product.descriptionEnglish}
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <h3 className="text-sm sm:text-base font-black text-[#1A1D26] mb-2 flex items-center gap-2">
+                      <span>বাংলা বিবরণ:</span>
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed bg-[#FFF9F5]/80 p-4 sm:p-5 rounded-2xl border border-[#FFF2E8]">
+                      {product.descriptionBangla || product.shortDesc || product.descriptionEnglish}
                     </p>
                   </div>
                 )}
@@ -840,7 +683,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {activeTab === "features" && (
               <div className="space-y-4">
                 <h3 className="text-sm sm:text-base font-black text-[#1A1D26]">
-                  প্যাকেজে অন্তর্ভুক্ত সুবিধাসমূহ (Key Highlights):
+                  {language === "bn" ? "প্যাকেজে অন্তর্ভুক্ত সুবিধাসমূহ:" : "Key Highlights:"}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {(product.features || []).map((feature, idx) => (
@@ -859,23 +702,23 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {activeTab === "info" && (
               <div className="space-y-4">
                 <h3 className="text-sm sm:text-base font-black text-[#1A1D26]">
-                  ডেলিভারি ও ওয়ারেন্টি সংক্রান্ত নিয়মাবলী:
+                  {language === "bn" ? "ডেলিভারি ও ওয়ারেন্টি সংক্রান্ত নিয়মাবলী:" : "Delivery & Warranty Policy:"}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200">
-                    <span className="text-xs font-bold text-[#7A8190] block mb-1">ডেলিভারি সময় (Delivery Time)</span>
+                    <span className="text-xs font-bold text-[#7A8190] block mb-1">{language === "bn" ? "ডেলিভারি সময়" : "Delivery Time"}</span>
                     <span className="text-xs sm:text-sm font-black text-[#1A1D26]">{product.info?.deliveryTime || "৫ থেকে ১৫ মিনিট"}</span>
                   </div>
                   <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200">
-                    <span className="text-xs font-bold text-[#7A8190] block mb-1">ডেলিভারি মেথড (Delivery Method)</span>
+                    <span className="text-xs font-bold text-[#7A8190] block mb-1">{language === "bn" ? "ডেলিভারি মেথড" : "Delivery Method"}</span>
                     <span className="text-xs sm:text-sm font-black text-[#1A1D26]">{product.info?.deliveryType || "ইমেইল ও হোয়াটসঅ্যাপে লগইন তথ্য"}</span>
                   </div>
                   <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200">
-                    <span className="text-xs font-bold text-[#7A8190] block mb-1">ওয়ারেন্টি পলিসি (Warranty Policy)</span>
+                    <span className="text-xs font-bold text-[#7A8190] block mb-1">{language === "bn" ? "ওয়ারেন্টি পলিসি" : "Warranty Policy"}</span>
                     <span className="text-xs sm:text-sm font-black text-[#FC5C03]">{product.info?.warranty || "সম্পূর্ণ সাবস্ক্রিপশন মেয়াদের রিপ্লেসমেন্ট ওয়ারেন্টি"}</span>
                   </div>
                   <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200">
-                    <span className="text-xs font-bold text-[#7A8190] block mb-1">ডিভাইস সাপোর্ট (Device Support)</span>
+                    <span className="text-xs font-bold text-[#7A8190] block mb-1">{language === "bn" ? "ডিভাইস সাপোর্ট" : "Device Support"}</span>
                     <span className="text-xs sm:text-sm font-black text-[#1A1D26]">{product.info?.deviceSupport || "Windows, Mac, Android, iOS ও Web"}</span>
                   </div>
                 </div>
@@ -885,7 +728,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {activeTab === "faq" && (
               <div className="space-y-3">
                 <h3 className="text-sm sm:text-base font-black text-[#1A1D26] mb-3">
-                  সচরাচর জিজ্ঞাসিত প্রশ্নোত্তর (Frequently Asked Questions):
+                  {language === "bn" ? "সচরাচর জিজ্ঞাসিত প্রশ্নোত্তর:" : "Frequently Asked Questions:"}
                 </h3>
                 <div className="space-y-2.5">
                   {productFaqs.map((faq, idx) => {
@@ -937,7 +780,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         {/* 4. WHY CHOOSE US? (4 Cards Grid) */}
         <div className="mt-12 text-center">
           <h2 className="text-xl sm:text-2xl font-black text-[#1A1D26] tracking-tight mb-6">
-            কেন এআই হাট (AI Haat) থেকে কিনবেন?
+            {language === "bn" ? "কেন AI Haat থেকে কিনবেন?" : "Why Choose AI Haat?"}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <div className="p-5 bg-white rounded-2xl border border-[#E8E8EE] shadow-2xs hover:shadow-sm transition-all text-center">
@@ -979,7 +822,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#E8E8EE] flex-wrap gap-3">
             <div>
               <h3 className="text-base sm:text-xl font-black text-[#1A1D26]">
-                কাস্টমার রিভিউ (Customer Reviews)
+                {language === "bn" ? "কাস্টমার রিভিউ" : "Customer Reviews"}
               </h3>
               <p className="text-xs text-[#7A8190]">
                 ভেরিফাইড ক্রেতাদের বাস্তব মতামত ও অভিজ্ঞতা

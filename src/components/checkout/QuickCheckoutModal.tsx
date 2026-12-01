@@ -407,7 +407,7 @@ export function QuickCheckoutModal() {
             </div>
             <div>
               <h2 id="quick-checkout-title" className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-1.5">
-                <span>১-ক্লিক এক্সপ্রেস বাই (Quick Buy)</span>
+                <span>১-ক্লিক এক্সপ্রেস বাই</span>
               </h2>
               <p className="text-[11px] text-slate-500">তাৎক্ষণিক অটো-ডেলিভারি • ১০০% অফিসিয়াল ওয়ারেন্টি</p>
             </div>
@@ -583,7 +583,7 @@ export function QuickCheckoutModal() {
 
               {/* 3. Quantity Selector */}
               <div className="flex items-center justify-between p-3 rounded-2xl bg-white border border-slate-200">
-                <span className="text-xs font-bold text-slate-700">পরিমাণ (Quantity):</span>
+                <span className="text-xs font-bold text-slate-700">পরিমাণ:</span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -610,7 +610,7 @@ export function QuickCheckoutModal() {
               {/* 4. Customer Information */}
               <div className="space-y-3 pt-1">
                 <div className="text-xs font-bold text-slate-800 flex items-center justify-between">
-                  <span>ক্রেতার তথ্য (Customer Info):</span>
+                  <span>ক্রেতার তথ্য:</span>
                   {user && (
                     <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                       অ্যাকাউন্ট সংযুক্ত
@@ -771,7 +771,7 @@ export function QuickCheckoutModal() {
                       />
                       <div>
                         <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <span>এআই হাট ওয়ালেট</span>
+                          <span>AI Haat ওয়ালেট</span>
                           {user && (
                             <span
                               className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${

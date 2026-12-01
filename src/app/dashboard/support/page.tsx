@@ -215,7 +215,7 @@ export default function SupportPage() {
                 <HelpCircle className="w-4 h-4" />
               </div>
               <h2 className="text-sm font-bold text-[#1A1D26]">
-                {isBn ? "সাধারণ জিজ্ঞাসা (FAQ)" : "Quick FAQ"}
+                {isBn ? "সাধারণ জিজ্ঞাসা" : "Quick FAQ"}
               </h2>
             </div>
             

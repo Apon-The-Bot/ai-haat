@@ -8,7 +8,6 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { AuthModal } from "@/components/AuthModal";
 import { useQuickCheckout } from "@/context/QuickCheckoutContext";
 import {
-  FloatingOfferBar,
   FloatingWhatsAppWidget,
 } from "@/components/cro";
 
@@ -57,7 +56,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <FloatingOfferBar />
       <Header />
       <main className="flex-1 w-full bg-white">{children}</main>
       <Footer />

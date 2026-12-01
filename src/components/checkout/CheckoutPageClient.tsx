@@ -599,7 +599,7 @@ function CheckoutContent() {
             </Link>
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-[#1A1D26] tracking-tight">
-                অর্ডার চেকআউট (Order Checkout)
+                অর্ডার চেকআউট
               </h1>
               <p className="text-xs text-[#7A8190]">
                 ইনস্ট্যান্ট অটো-ডেলিভারি • ১০০% রিপ্লেসমেন্ট ওয়ারেন্টি • ২৫৬-বিট এনক্রিপশন
@@ -657,7 +657,7 @@ function CheckoutContent() {
                       <span className="w-6 h-6 rounded-full bg-[#FFF2E8] text-[#FC5C03] flex items-center justify-center text-xs font-black">
                         1
                       </span>
-                      <span>ক্রেতার তথ্য (Customer Details)</span>
+                      <span>ক্রেতার তথ্য</span>
                     </h3>
                     {user ? (
                       <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
@@ -677,7 +677,7 @@ function CheckoutContent() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-[#1A1D26] mb-1.5">
-                        পুরো নাম (Full Name) <span className="text-rose-500">*</span>
+                        পুরো নাম <span className="text-rose-500">*</span>
                       </label>
                       <input
                         ref={fullNameRef}
@@ -706,7 +706,7 @@ function CheckoutContent() {
 
                     <div>
                       <label className="block text-xs font-bold text-[#1A1D26] mb-1.5">
-                        ইমেইল অ্যাড্রেস (Delivery Email) <span className="text-rose-500">*</span>
+                        ইমেইল অ্যাড্রেস <span className="text-rose-500">*</span>
                       </label>
                       <input
                         ref={emailRef}
@@ -771,7 +771,7 @@ function CheckoutContent() {
                       <span className="w-6 h-6 rounded-full bg-[#FFF2E8] text-[#FC5C03] flex items-center justify-center text-xs font-black">
                         2
                       </span>
-                      <span>ডিজিটাল ডেলিভারি মাধ্যম (Delivery Destination)</span>
+                      <span>ডিজিটাল ডেলিভারি মাধ্যম</span>
                     </h3>
                     <span className="text-[11px] font-bold text-[#FC5C03] bg-[#FFF2E8] px-2 py-0.5 rounded-full">
                       ইনস্ট্যান্ট ডেলিভারি
@@ -966,7 +966,7 @@ function CheckoutContent() {
                       <span className="w-6 h-6 rounded-full bg-[#FFF2E8] text-[#FC5C03] flex items-center justify-center text-xs font-black">
                         3
                       </span>
-                      <span>পেমেন্ট মেথড নির্বাচন (Payment Method)</span>
+                      <span>পেমেন্ট মেথড নির্বাচন</span>
                     </h3>
                   </div>
 

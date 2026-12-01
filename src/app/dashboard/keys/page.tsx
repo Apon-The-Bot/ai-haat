@@ -760,12 +760,12 @@ Support WhatsApp: +8801700000000
                           {isItemRevealed ? (
                             <>
                               <EyeOff className="w-3.5 h-3.5 text-amber-400" />
-                              <span>{isBn ? "গোপন করুন (Mask)" : "Mask All"}</span>
+                              <span>{isBn ? "গোপন করুন" : "Mask All"}</span>
                             </>
                           ) : (
                             <>
                               <Eye className="w-3.5 h-3.5 text-[#FC5C03]" />
-                              <span>{isBn ? "দেখান (Reveal)" : "Reveal Credentials"}</span>
+                              <span>{isBn ? "দেখান" : "Reveal Credentials"}</span>
                             </>
                           )}
                         </button>
@@ -987,7 +987,7 @@ Support WhatsApp: +8801700000000
                           {guide.troubleshootingTips && guide.troubleshootingTips.length > 0 && (
                             <div className="space-y-2">
                               <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                                💡 {isBn ? "সাধারণ সমস্যার সমাধান (Troubleshooting)" : "Troubleshooting Common Issues"}
+                                💡 {isBn ? "সাধারণ সমস্যার সমাধান" : "Troubleshooting Common Issues"}
                               </h4>
                               <div className="space-y-2 text-xs">
                                 {guide.troubleshootingTips.map((tip, idx) => (
@@ -1136,7 +1136,7 @@ Support WhatsApp: +8801700000000
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700">
-                    {isBn ? "সমস্যার ধরন (Reason):" : "Issue Type (Reason):"}
+                    {isBn ? "সমস্যার ধরন:" : "Issue Type (Reason):"}
                   </label>
                   <select
                     value={replacementReason}
@@ -1154,7 +1154,7 @@ Support WhatsApp: +8801700000000
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700">
-                    {isBn ? "সমস্যার বিস্তারিত বিবরণ (Description):" : "Describe the Issue (Description):"}
+                    {isBn ? "সমস্যার বিস্তারিত বিবরণ:" : "Describe the Issue (Description):"}
                   </label>
                   <textarea
                     rows={4}

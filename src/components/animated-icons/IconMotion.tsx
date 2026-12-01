@@ -26,11 +26,18 @@ export const IconMotion = forwardRef<SVGSVGElement, LucideProps>(function IconMo
     const host = icon.closest(interactive) ?? icon;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let run = 0;
+    let active = true;
     let observer: IntersectionObserver | undefined;
     const stop = (reset = true) => {
       run++;
       controls.stop();
-      if (reset) controls.set("normal");
+      if (reset && active) {
+        try {
+          controls.set("normal");
+        } catch {
+          // Ignore if framer-motion animation controls are not yet mounted
+        }
+      }
       playing.delete(icon);
       observer?.disconnect();
       observer = undefined;
@@ -51,7 +58,7 @@ export const IconMotion = forwardRef<SVGSVGElement, LucideProps>(function IconMo
       });
       observer.observe(icon);
       void controls.start("animate").then(() => {
-        if (run === current) stop();
+        if (run === current && active) stop();
       }, () => {
         if (run === current) stop(false);
       });
@@ -70,6 +77,7 @@ export const IconMotion = forwardRef<SVGSVGElement, LucideProps>(function IconMo
     host.addEventListener("focusin", start);
     host.addEventListener("click", start);
     return () => {
+      active = false;
       host.removeEventListener("pointerenter", onPointer);
       host.removeEventListener("focusin", start);
       host.removeEventListener("click", start);

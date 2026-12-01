@@ -38,7 +38,7 @@ export default function TermsPage() {
             <FileText className="w-3.5 h-3.5" />
             <span>আইনি নীতিমালা</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900">শর্তাবলী ও নীতিমালা (Terms & Conditions)</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900">শর্তাবলী ও নীতিমালা</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">সর্বশেষ আপডেট: আগস্ট ২০২৬</p>
         </div>
 
