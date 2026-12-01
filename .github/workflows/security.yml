@@ -21,4 +21,5 @@ jobs:
       - run: node scripts/check-secrets.mjs
       - run: npm audit --omit=dev --audit-level=high
       - run: npm ci --ignore-scripts
+      - run: npx prisma generate
       - run: node scripts/test-auth-boundaries.mjs
