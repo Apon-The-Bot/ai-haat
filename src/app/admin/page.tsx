@@ -56,10 +56,10 @@ export default function AdminDashboardPage() {
     fetchStats();
   }, [fetchStats]);
 
-  // Periodic refresh
+  // Periodic refresh (pauses when tab is hidden)
   useEffect(() => {
     const interval = setInterval(() => {
-      fetchStats(true);
+      if (!document.hidden) fetchStats(true);
     }, 30000);
     return () => clearInterval(interval);
   }, [fetchStats]);

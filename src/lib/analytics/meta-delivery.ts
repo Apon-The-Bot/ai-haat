@@ -5,7 +5,7 @@ import { metaClickCookie, metaUserAgent } from "./meta-consent";
 import { getMetaSettings, metaActive } from "./meta-settings";
 import { sendCapiEvent } from "./meta-capi";
 import { buildCapiPurchaseData, META_EVENT_AGE_MS, META_PROVIDER, purchaseEligible } from "./meta-purchase";
-import { buildMetaUserData } from "@/lib/metaUserData";
+import { buildMetaUserData, lookupGeoByIp } from "@/lib/metaUserData";
 import { getCustomerVerificationExtension } from "@/lib/profile-verification";
 import type { MetaCapiUserData } from "./types";
 
@@ -66,6 +66,10 @@ async function processEvent(row: AnalyticsEvent) {
 
   if (settings.advanced && snapshot.advanced === true) {
     const ext = order.userId ? await getCustomerVerificationExtension(order.userId) : {};
+    const geoFallback =
+      attribution?.clientIpAddress && (!ext.country || !ext.city || !ext.state || !ext.zipCode)
+        ? await lookupGeoByIp(attribution.clientIpAddress)
+        : null;
     const { capiUserData } = buildMetaUserData(
       {
         userId: order.userId,
@@ -80,10 +84,10 @@ async function processEvent(row: AnalyticsEvent) {
         dateOfBirth: ext.dateOfBirth,
       },
       {
-        country: attribution?.ipCountry,
-        city: attribution?.ipCity,
-        state: attribution?.ipState,
-        zipCode: attribution?.ipZipCode,
+        country: geoFallback?.country ?? attribution?.ipCountry,
+        city: geoFallback?.city ?? attribution?.ipCity,
+        state: geoFallback?.state ?? attribution?.ipState,
+        zipCode: geoFallback?.zipCode ?? attribution?.ipZipCode,
         clientIpAddress: attribution?.clientIpAddress,
         clientUserAgent: userAgent,
         fbp,

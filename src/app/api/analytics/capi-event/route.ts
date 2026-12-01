@@ -5,14 +5,26 @@ import { prisma } from "@/lib/prisma";
 import { ANALYTICS_CONSENT_COOKIE, META_CONSENT_COOKIE, consentId } from "@/lib/analytics/meta-consent";
 import { getMetaSettings, metaActive } from "@/lib/analytics/meta-settings";
 import { sendCapiEvent } from "@/lib/analytics/meta-capi";
-import { buildMetaUserData, extractSilentIpGeo } from "@/lib/metaUserData";
+import { buildMetaUserData, isBotOrCrawler, resolveSilentIpGeo } from "@/lib/metaUserData";
 import { getCustomerVerificationExtension } from "@/lib/profile-verification";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { isSameOriginMutation } from "@/lib/security/csrf";
 
 const ALLOWED_EVENTS = new Set(["PageView", "ViewContent", "AddToCart", "InitiateCheckout"]);
 
+function snapshotTrackingHeaders(source: Headers): Headers {
+  const out = new Headers();
+  for (const key of ["x-forwarded-for", "x-real-ip", "user-agent", "purpose", "sec-purpose"]) {
+    const val = source.get(key);
+    if (val) out.set(key, val);
+  }
+  return out;
+}
+
 export async function POST(req: NextRequest) {
+  if (isBotOrCrawler(req.headers)) {
+    return NextResponse.json({ ok: false, reason: "bot_filtered" });
+  }
   if (!isSameOriginMutation(req)) {
     return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   }
@@ -43,49 +55,57 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, reason: "inactive" });
   }
 
-  let explicitUser: Parameters<typeof buildMetaUserData>[0] = {};
   const sessionEmail = session?.user?.email?.trim().toLowerCase();
-  if (sessionEmail) {
-    const dbUser = await prisma.user.findUnique({
-      where: { email: sessionEmail },
-      select: { id: true, name: true, email: true, phone: true },
-    }).catch(() => null);
-    if (dbUser) {
-      const ext = await getCustomerVerificationExtension(dbUser.id);
-      explicitUser = {
-        userId: dbUser.id,
-        fullName: dbUser.name,
-        email: dbUser.email,
-        phone: dbUser.phone,
-        country: ext.country,
-        city: ext.city,
-        state: ext.state,
-        zipCode: ext.zipCode,
-        gender: ext.gender,
-        dateOfBirth: ext.dateOfBirth,
-      };
+  const fbp = req.cookies.get("_fbp")?.value;
+  const fbc = req.cookies.get("_fbc")?.value;
+  const sourceUrl = typeof body?.sourceUrl === "string" ? body.sourceUrl.slice(0, 500) : "https://aihaat.shop";
+  const customData = body?.customData && typeof body.customData === "object" ? body.customData : undefined;
+  const headerSnapshot = snapshotTrackingHeaders(req.headers);
+
+  void (async () => {
+    try {
+      let explicitUser: Parameters<typeof buildMetaUserData>[0] = {};
+      if (sessionEmail) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: sessionEmail },
+          select: { id: true, name: true, email: true, phone: true },
+        }).catch(() => null);
+        if (dbUser) {
+          const ext = await getCustomerVerificationExtension(dbUser.id);
+          explicitUser = {
+            userId: dbUser.id,
+            fullName: dbUser.name,
+            email: dbUser.email,
+            phone: dbUser.phone,
+            country: ext.country,
+            city: ext.city,
+            state: ext.state,
+            zipCode: ext.zipCode,
+            gender: ext.gender,
+            dateOfBirth: ext.dateOfBirth,
+          };
+        }
+      }
+
+      const silentIp = await resolveSilentIpGeo(headerSnapshot, { fbp, fbc });
+      const { capiUserData } = buildMetaUserData(explicitUser, silentIp);
+      if (!Object.keys(capiUserData).length) return;
+
+      await sendCapiEvent(settings, {
+        event_name: eventName,
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: eventId,
+        action_source: "website",
+        event_source_url: sourceUrl,
+        user_data: capiUserData,
+        ...(customData ? { custom_data: customData } : {}),
+      });
+    } catch (error) {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("[CAPI background dispatch error]", error);
+      }
     }
-  }
+  })();
 
-  const silentIp = extractSilentIpGeo(req.headers, {
-    fbp: req.cookies.get("_fbp")?.value,
-    fbc: req.cookies.get("_fbc")?.value,
-  });
-
-  const { capiUserData } = buildMetaUserData(explicitUser, silentIp);
-  if (!Object.keys(capiUserData).length) {
-    return NextResponse.json({ ok: false, reason: "empty_user_data" });
-  }
-
-  const result = await sendCapiEvent(settings, {
-    event_name: eventName,
-    event_time: Math.floor(Date.now() / 1000),
-    event_id: eventId,
-    action_source: "website",
-    event_source_url: typeof body?.sourceUrl === "string" ? body.sourceUrl.slice(0, 500) : "https://aihaat.shop",
-    user_data: capiUserData,
-    ...(body?.customData && typeof body.customData === "object" ? { custom_data: body.customData } : {}),
-  });
-
-  return NextResponse.json({ ok: result.accepted, reason: result.reason });
+  return NextResponse.json({ ok: true, queued: true });
 }

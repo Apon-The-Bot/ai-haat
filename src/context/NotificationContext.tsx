@@ -196,8 +196,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       }
     };
 
-    // Run poll every 30 seconds to optimize server resources
-    const intervalId = setInterval(pollOrders, 30000);
+    // Run poll every 30 seconds while tab is active to optimize server resources
+    const intervalId = setInterval(() => {
+      if (typeof document === "undefined" || !document.hidden) {
+        void pollOrders();
+      }
+    }, 30000);
     pollOrders();
 
     return () => {

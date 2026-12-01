@@ -62,8 +62,10 @@ function WalletContent() {
   useEffect(() => {
     fetchTransactions();
     refreshUser();
-    // 30s background sync
-    const interval = setInterval(fetchTransactions, 30000);
+    // 30s background sync (pauses when tab is hidden)
+    const interval = setInterval(() => {
+      if (!document.hidden) void fetchTransactions();
+    }, 30000);
     return () => clearInterval(interval);
   }, [fetchTransactions, refreshUser]);
 

@@ -12,6 +12,8 @@ import {
 
 type Products = Awaited<ReturnType<typeof fetchProviderCatalog>>;
 const leaseMs = 5 * 60 * 1000;
+const activeSyncLocks = new Set<string>();
+const INVENTORY_SYNC_BATCH_SIZE = 100;
 
 export async function readCatalog(providerId: Provider) {
   const [snapshot, history] = await Promise.all([
@@ -31,53 +33,61 @@ export async function readCatalog(providerId: Provider) {
 }
 
 export async function syncCatalog(providerId: Provider, actorId: string) {
-  const now = new Date();
-  await prisma.providerCatalogSync.updateMany({
-    where: { activeKey: providerId, startedAt: { lt: new Date(now.getTime() - leaseMs) } },
-    data: { activeKey: null, status: "FAILED", completedAt: now, error: "Sync timed out." },
-  });
-  const run = await prisma.providerCatalogSync.create({
-    data: { providerId, actorId, activeKey: providerId, status: "RUNNING" },
-  }).catch((error: unknown) => {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
-    throw error;
-  });
-  if (!run) return false;
+  if (activeSyncLocks.has(providerId)) return false;
+  activeSyncLocks.add(providerId);
 
-  let products: Products;
+  let products: Products = [];
   try {
-    products = await fetchProviderCatalog(providerId);
-    if (!products.length) throw new Error("Provider returned an empty catalog. Previous snapshot was retained.");
-  } catch (error) {
-    const message = error instanceof Error ? error.message.slice(0, 255) : "Catalog fetch failed.";
-    await failSync(run.id, providerId, message);
-    return false;
-  }
-
-  const fetchedAt = new Date();
-  try {
-    const saved = await prisma.$transaction(async tx => {
-      const result = await tx.providerCatalogSync.updateMany({
-        where: { id: run.id, activeKey: providerId },
-        data: { activeKey: null, status: "SUCCESS", completedAt: fetchedAt, productCount: products.length },
-      });
-      if (result.count !== 1) return false;
-      await tx.providerCatalogSnapshot.upsert({
-        where: { providerId },
-        create: { providerId, products, fetchedAt },
-        update: { products, fetchedAt },
-      });
-      return true;
+    const now = new Date();
+    await prisma.providerCatalogSync.updateMany({
+      where: { activeKey: providerId, startedAt: { lt: new Date(now.getTime() - leaseMs) } },
+      data: { activeKey: null, status: "FAILED", completedAt: now, error: "Sync timed out." },
     });
-    if (saved) {
-      await syncLinkedInventoryFromCatalog(providerId, products).catch((e) =>
-        console.error("[AutoSync] Linked inventory update failed:", e)
-      );
+    const run = await prisma.providerCatalogSync.create({
+      data: { providerId, actorId, activeKey: providerId, status: "RUNNING" },
+    }).catch((error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
+      throw error;
+    });
+    if (!run) return false;
+
+    try {
+      products = await fetchProviderCatalog(providerId);
+      if (!products.length) throw new Error("Provider returned an empty catalog. Previous snapshot was retained.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message.slice(0, 255) : "Catalog fetch failed.";
+      await failSync(run.id, providerId, message);
+      return false;
     }
-    return saved;
-  } catch {
-    await failSync(run.id, providerId, "Could not save the catalog snapshot.");
-    return false;
+
+    const fetchedAt = new Date();
+    try {
+      const saved = await prisma.$transaction(async tx => {
+        const result = await tx.providerCatalogSync.updateMany({
+          where: { id: run.id, activeKey: providerId },
+          data: { activeKey: null, status: "SUCCESS", completedAt: fetchedAt, productCount: products.length },
+        });
+        if (result.count !== 1) return false;
+        await tx.providerCatalogSnapshot.upsert({
+          where: { providerId },
+          create: { providerId, products, fetchedAt },
+          update: { products, fetchedAt },
+        });
+        return true;
+      });
+      if (saved) {
+        await syncLinkedInventoryFromCatalog(providerId, products).catch((e) =>
+          console.error("[AutoSync] Linked inventory update failed:", e)
+        );
+      }
+      return saved;
+    } catch {
+      await failSync(run.id, providerId, "Could not save the catalog snapshot.");
+      return false;
+    }
+  } finally {
+    products.length = 0;
+    activeSyncLocks.delete(providerId);
   }
 }
 
@@ -93,6 +103,7 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
   const settings = await getProviderPricingSettings();
   const rule = getEffectivePricingRule(settings, providerId);
   const byId = new Map(products.map((p) => [p.id, p]));
+  const updates: Array<{ productId: string; data: Prisma.ProductUpdateManyMutationInput }> = [];
   let changed = false;
 
   for (const row of products) {
@@ -114,7 +125,7 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
     });
 
     const inStock = item.availability !== "out_of_stock";
-    const updateData: Record<string, unknown> = {
+    const updateData: Prisma.ProductUpdateManyMutationInput = {
       inStock,
       costPriceBDT: calc.baseCostBdt,
     };
@@ -125,10 +136,7 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
       updateData.regularPriceBDT = calc.sellingPriceBdt;
     }
 
-    await prisma.product.updateMany({
-      where: { id: link.productId },
-      data: updateData,
-    });
+    updates.push({ productId: link.productId, data: updateData });
 
     links[key] = {
       ...link,
@@ -138,6 +146,21 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
     };
     changed = true;
   }
+
+  for (let i = 0; i < updates.length; i += INVENTORY_SYNC_BATCH_SIZE) {
+    const chunk = updates.slice(i, i + INVENTORY_SYNC_BATCH_SIZE);
+    await prisma.$transaction(
+      chunk.map((item) =>
+        prisma.product.updateMany({
+          where: { id: item.productId },
+          data: item.data,
+        })
+      )
+    );
+  }
+
+  updates.length = 0;
+  byId.clear();
 
   if (changed) {
     await saveProviderProductLinks(links);

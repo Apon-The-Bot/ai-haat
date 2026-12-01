@@ -18,7 +18,7 @@ export async function sendCapiEvent(settings: MetaSettings, event: MetaCapiEvent
       redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ data: [event], access_token: token, ...(testCode ? { test_event_code: testCode } : {}) }),
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(3000),
     });
     const result = await response.json().catch(() => null);
     if (response.ok && result?.events_received === 1 && !result?.error) {

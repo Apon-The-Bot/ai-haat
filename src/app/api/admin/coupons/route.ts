@@ -10,9 +10,23 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const coupons = await prisma.coupon.findMany({
-      orderBy: { createdAt: "desc" },
-    });
+    const { searchParams } = new URL(req.url);
+    const pageRaw = Number.parseInt(searchParams.get("page") || "1", 10);
+    const limitRaw = Number.parseInt(searchParams.get("limit") || "100", 10);
+    const q = searchParams.get("q")?.trim();
+    const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+    const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(limitRaw, 200) : 100;
+    const where = q ? { code: { contains: q } } : undefined;
+
+    const [total, coupons] = await Promise.all([
+      prisma.coupon.count({ where }),
+      prisma.coupon.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
 
     const formatted = coupons.map((c) => ({
       id: c.id,
@@ -30,7 +44,16 @@ export async function GET(req: NextRequest) {
       createdAt: c.createdAt.toISOString(),
     }));
 
-    return NextResponse.json({ success: true, coupons: formatted });
+    return NextResponse.json({
+      success: true,
+      coupons: formatted,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    });
   } catch (error: any) {
     console.error("[Admin Coupons GET Error]:", error);
     return NextResponse.json({ success: false, error: "Failed to fetch coupons" }, { status: 500 });

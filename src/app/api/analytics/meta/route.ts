@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { ANALYTICS_CONSENT_COOKIE, META_CONSENT_AGE, META_CONSENT_COOKIE, consentId } from "@/lib/analytics/meta-consent";
 import { getMetaSettings, getPublicMetaSettings } from "@/lib/analytics/meta-settings";
-import { buildMetaUserData, extractSilentIpGeo } from "@/lib/metaUserData";
+import { buildMetaUserData, isBotOrCrawler, resolveSilentIpGeo } from "@/lib/metaUserData";
 import { getCustomerVerificationExtension } from "@/lib/profile-verification";
 import { prisma } from "@/lib/prisma";
 import { isSameOriginMutation } from "@/lib/security/csrf";
@@ -15,6 +15,16 @@ export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
 
 export async function GET(req: NextRequest) {
+  if (isBotOrCrawler(req.headers)) {
+    const settings = await getPublicMetaSettings();
+    return NextResponse.json({
+      ...settings,
+      ads: false,
+      analytics: false,
+      decided: true,
+    }, { headers: noStore });
+  }
+
   const ads = req.cookies.get(META_CONSENT_COOKIE)?.value;
   const analytics = req.cookies.get(ANALYTICS_CONSENT_COOKIE)?.value;
   const id = consentId(ads);
@@ -51,9 +61,10 @@ export async function GET(req: NextRequest) {
         };
       }
     }
-    const silentIp = extractSilentIpGeo(req.headers, {
+    const silentIp = await resolveSilentIpGeo(req.headers, {
       fbp: req.cookies.get("_fbp")?.value,
       fbc: req.cookies.get("_fbc")?.value,
+      fbclid: req.nextUrl.searchParams.get("fbclid"),
     });
     userData = buildMetaUserData(explicit, silentIp).pixelAdvancedMatching;
   }

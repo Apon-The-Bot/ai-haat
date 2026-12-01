@@ -29,12 +29,20 @@ export async function GET(req: NextRequest) {
       limit,
     });
 
-    return NextResponse.json({
-      success: result.success,
-      error: (result as any).error,
-      products: result.products,
-      pagination: result.pagination,
-    });
+    const isPublicRequest = !status || status === "ACTIVE";
+    return NextResponse.json(
+      {
+        success: result.success,
+        error: (result as any).error,
+        products: result.products,
+        pagination: result.pagination,
+      },
+      {
+        headers: isPublicRequest
+          ? { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
+          : { "Cache-Control": "private, no-store" },
+      }
+    );
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

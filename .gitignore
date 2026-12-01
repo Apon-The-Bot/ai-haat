@@ -31,6 +31,7 @@
 !package-lock.json
 !tsconfig.json
 !/.eslintrc.json
+!public/uploads/**/*.json
 *Client ID Secret*.json
 client_secret*.json
 credentials*.json

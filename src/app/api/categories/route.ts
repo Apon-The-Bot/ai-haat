@@ -4,10 +4,25 @@ import { getActiveCategories, createCategory } from "@/lib/commerce/categories";
 
 export const dynamic = "force-dynamic";
 
+const CATEGORIES_CACHE_TTL_MS = 60_000;
+const PUBLIC_CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+};
+let cachedCategories: { data: Awaited<ReturnType<typeof getActiveCategories>>; expiresAt: number } | null = null;
+
 export async function GET(req: NextRequest) {
   try {
+    const now = Date.now();
+    if (cachedCategories && cachedCategories.expiresAt > now) {
+      return NextResponse.json(
+        { success: true, categories: cachedCategories.data },
+        { headers: PUBLIC_CACHE_HEADERS }
+      );
+    }
+
     const categories = await getActiveCategories();
-    return NextResponse.json({ success: true, categories });
+    cachedCategories = { data: categories, expiresAt: now + CATEGORIES_CACHE_TTL_MS };
+    return NextResponse.json({ success: true, categories }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

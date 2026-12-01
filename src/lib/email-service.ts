@@ -131,7 +131,8 @@ function runSimulatedDispatch(options: SendEmailOptions): EmailServiceResult {
   const simulatedId = `sim_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
   const recipient = Array.isArray(options.to) ? options.to.join(", ") : options.to;
 
-  console.log(`
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`
 ┌─────────────────────────────────────────────────────────────┐
 │ 🚀 [AI HAAT EMAIL ENGINE] SIMULATED DISPATCH (No SMTP)      │
 ├─────────────────────────────────────────────────────────────┤
@@ -141,7 +142,8 @@ function runSimulatedDispatch(options: SendEmailOptions): EmailServiceResult {
 │ 🆔 Sim ID:    ${simulatedId}
 │ ⏰ Time:      ${new Date().toISOString()}
 └─────────────────────────────────────────────────────────────┘
-  `);
+    `);
+  }
 
   return {
     success: true,
@@ -190,7 +192,9 @@ export async function sendEmail(options: SendEmailOptions): Promise<EmailService
       attachments: options.attachments,
     });
 
-    console.log(`[Email Engine] Dispatched successfully! ID: ${info.messageId} to ${recipient}`);
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`[Email Engine] Dispatched successfully! ID: ${info.messageId} to ${recipient}`);
+    }
 
     return {
       success: true,

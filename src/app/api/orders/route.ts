@@ -660,13 +660,20 @@ export async function POST(req: NextRequest) {
       updatedAt: now.toISOString(),
     };
 
-      const forwardedIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+      const isPriv = (ip: string) => {
+        const c = ip.trim().replace(/^::ffff:/i, "");
+        return !c || c === "127.0.0.1" || c === "::1" || c.startsWith("10.") || c.startsWith("192.168.") || /^172\.(1[6-9]|2\d|3[01])\./.test(c);
+      };
+      const xffParts = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim().replace(/^::ffff:/i, ""));
+      const publicXff = xffParts.find((c) => c && !isPriv(c));
+      const realIp = (req.headers.get("x-real-ip") || "").trim().replace(/^::ffff:/i, "");
+      const hostingerIp = publicXff || (realIp && !isPriv(realIp) ? realIp : null);
       const silentIpGeo = {
-        clientIpAddress: req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-real-ip")?.trim() || forwardedIp,
-        country: req.headers.get("cf-ipcountry")?.trim() || req.headers.get("x-vercel-ip-country")?.trim() || null,
-        city: req.headers.get("cf-ipcity")?.trim() || req.headers.get("x-vercel-ip-city")?.trim() || null,
-        state: req.headers.get("cf-region")?.trim() || req.headers.get("x-vercel-ip-country-region")?.trim() || null,
-        zipCode: req.headers.get("cf-postal-code")?.trim() || req.headers.get("x-vercel-ip-postal-code")?.trim() || null,
+        clientIpAddress: hostingerIp,
+        country: null,
+        city: null,
+        state: null,
+        zipCode: null,
       };
 
     // 2. Save Order to Prisma MySQL with atomic coupon consumption

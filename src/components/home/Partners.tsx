@@ -13,36 +13,21 @@ interface BrandLogo {
 }
 
 const BRAND_LOGOS: BrandLogo[] = [
-  { id: "openai", name: "OpenAI", iconUrl: "https://cdn.simpleicons.org/openai/475569" },
-  { id: "canva", name: "Canva", iconUrl: "https://cdn.simpleicons.org/canva/475569" },
-  { id: "netflix", name: "Netflix", iconUrl: "https://cdn.simpleicons.org/netflix/475569" },
-  {
-    id: "capcut",
-    name: "CapCut",
-    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a0/Capcut-icon.svg",
-    tintSlate: true,
-  },
-  { id: "google", name: "Google", iconUrl: "https://cdn.simpleicons.org/google/475569" },
-  { id: "anthropic", name: "Anthropic (Claude)", iconUrl: "https://cdn.simpleicons.org/anthropic/475569" },
-  { id: "nordvpn", name: "NordVPN", iconUrl: "https://cdn.simpleicons.org/nordvpn/475569" },
-  {
-    id: "microsoft",
-    name: "Microsoft",
-    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
-    tintSlate: true,
-  },
-  { id: "youtube", name: "YouTube", iconUrl: "https://cdn.simpleicons.org/youtube/475569" },
-  { id: "spotify", name: "Spotify", iconUrl: "https://cdn.simpleicons.org/spotify/475569" },
-  {
-    id: "prime-video",
-    name: "Prime Video",
-    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/1/11/Amazon_Prime_Video_logo.svg",
-    tintSlate: true,
-  },
-  { id: "grammarly", name: "Grammarly", iconUrl: "https://cdn.simpleicons.org/grammarly/475569" },
-  { id: "elevenlabs", name: "ElevenLabs", iconUrl: "https://cdn.simpleicons.org/elevenlabs/475569" },
-  { id: "cursor", name: "Cursor", iconUrl: "https://cdn.simpleicons.org/cursor/475569" },
-  { id: "telegram", name: "Telegram", iconUrl: "https://cdn.simpleicons.org/telegram/475569" },
+  { id: "openai", name: "OpenAI", iconUrl: "/brands/openai.svg" },
+  { id: "canva", name: "Canva", iconUrl: "/brands/canva.svg" },
+  { id: "netflix", name: "Netflix", iconUrl: "/brands/netflix.svg" },
+  { id: "capcut", name: "CapCut", iconUrl: "/brands/capcut.svg" },
+  { id: "google", name: "Google", iconUrl: "/brands/google.svg" },
+  { id: "anthropic", name: "Anthropic (Claude)", iconUrl: "/brands/anthropic.svg" },
+  { id: "nordvpn", name: "NordVPN", iconUrl: "/brands/nordvpn.svg" },
+  { id: "microsoft", name: "Microsoft", iconUrl: "/brands/microsoft.svg", tintSlate: true },
+  { id: "youtube", name: "YouTube", iconUrl: "/brands/youtube.svg" },
+  { id: "spotify", name: "Spotify", iconUrl: "/brands/spotify.svg" },
+  { id: "prime-video", name: "Prime Video", iconUrl: "/brands/prime-video.svg", tintSlate: true },
+  { id: "grammarly", name: "Grammarly", iconUrl: "/brands/grammarly.svg" },
+  { id: "elevenlabs", name: "ElevenLabs", iconUrl: "/brands/elevenlabs.svg" },
+  { id: "cursor", name: "Cursor", iconUrl: "/brands/cursor.svg" },
+  { id: "telegram", name: "Telegram", iconUrl: "/brands/telegram.svg" },
 ];
 
 const SLATE_TINT_FILTER =

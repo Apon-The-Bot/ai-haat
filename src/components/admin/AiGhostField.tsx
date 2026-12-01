@@ -3,6 +3,24 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { ProductContextPayload } from "@/lib/ai/product-prompts";
 
+const MAX_GHOST_CACHE_ENTRIES = 50;
+const ghostSuggestionCache = new Map<string, string>();
+
+function formatGhostSuggestion(currentValue: string, suggestion: string): string {
+  const needsSpace = currentValue.length > 0 && !/\s$/.test(currentValue) && !/^\s/.test(suggestion);
+  return needsSpace ? ` ${suggestion}` : suggestion;
+}
+
+function setBoundedGhostCache(key: string, value: string): void {
+  if (ghostSuggestionCache.has(key)) {
+    ghostSuggestionCache.delete(key);
+  } else if (ghostSuggestionCache.size >= MAX_GHOST_CACHE_ENTRIES) {
+    const oldestKey = ghostSuggestionCache.keys().next().value;
+    if (oldestKey !== undefined) ghostSuggestionCache.delete(oldestKey);
+  }
+  ghostSuggestionCache.set(key, value);
+}
+
 interface AiGhostFieldProps {
   as?: "input" | "textarea";
   field: string;
@@ -36,8 +54,17 @@ export function AiGhostField({
     }
 
     const trimmed = value.trim();
-    if (trimmed.length < 4 && !context.title?.trim()) {
+    if (trimmed.length < 12) {
       setGhost("");
+      return;
+    }
+
+    const cacheKey = `${field}|${context.category || ""}|${context.productType || ""}|${context.title || ""}|${trimmed.slice(-180)}`;
+    const cached = ghostSuggestionCache.get(cacheKey);
+    if (cached) {
+      ghostSuggestionCache.delete(cacheKey);
+      ghostSuggestionCache.set(cacheKey, cached);
+      setGhost(formatGhostSuggestion(value, cached));
       return;
     }
 
@@ -58,13 +85,13 @@ export function AiGhostField({
         if (!res.ok) return;
         const data = (await res.json()) as { ok?: boolean; text?: string };
         if (data.ok && data.text) {
-          const needsSpace = value.length > 0 && !/\s$/.test(value) && !/^\s/.test(data.text);
-          setGhost(needsSpace ? ` ${data.text}` : data.text);
+          setBoundedGhostCache(cacheKey, data.text);
+          setGhost(formatGhostSuggestion(value, data.text));
         }
       } catch {
         // Ignore aborts / silent fallback
       }
-    }, 600);
+    }, 700);
 
     return () => {
       clearTimeout(timer);

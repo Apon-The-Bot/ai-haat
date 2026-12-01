@@ -1,0 +1,273 @@
+{
+  "assetId": "asset_1796131932151_6122409f54ba410c",
+  "originalFileName": "replit-core.png",
+  "originalFormat": "png",
+  "originalWidth": 800,
+  "originalHeight": 800,
+  "originalFileSize": 52357,
+  "aspectRatio": 1,
+  "hasAlpha": true,
+  "isAnimated": false,
+  "createdAt": "2026-12-01T13:32:12.398Z",
+  "primaryUrl": "/uploads/asset_1796131932151_6122409f54ba410c/original.webp",
+  "fallbackUrl": "/uploads/asset_1796131932151_6122409f54ba410c/original.webp",
+  "variants": [
+    {
+      "width": 800,
+      "height": 800,
+      "qualityProfile": "high",
+      "format": "webp",
+      "fileSize": 11206,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/original.webp",
+      "fileName": "original.webp"
+    },
+    {
+      "width": 160,
+      "height": 160,
+      "qualityProfile": "low",
+      "format": "webp",
+      "fileSize": 770,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/160-low.webp",
+      "fileName": "160-low.webp"
+    },
+    {
+      "width": 160,
+      "height": 160,
+      "qualityProfile": "balanced",
+      "format": "webp",
+      "fileSize": 968,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/160-balanced.webp",
+      "fileName": "160-balanced.webp"
+    },
+    {
+      "width": 160,
+      "height": 160,
+      "qualityProfile": "high",
+      "format": "webp",
+      "fileSize": 1378,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/160-high.webp",
+      "fileName": "160-high.webp"
+    },
+    {
+      "width": 320,
+      "height": 320,
+      "qualityProfile": "low",
+      "format": "webp",
+      "fileSize": 2256,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/320-low.webp",
+      "fileName": "320-low.webp"
+    },
+    {
+      "width": 320,
+      "height": 320,
+      "qualityProfile": "balanced",
+      "format": "webp",
+      "fileSize": 2810,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/320-balanced.webp",
+      "fileName": "320-balanced.webp"
+    },
+    {
+      "width": 320,
+      "height": 320,
+      "qualityProfile": "high",
+      "format": "webp",
+      "fileSize": 3708,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/320-high.webp",
+      "fileName": "320-high.webp"
+    },
+    {
+      "width": 480,
+      "height": 480,
+      "qualityProfile": "low",
+      "format": "webp",
+      "fileSize": 4016,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/480-low.webp",
+      "fileName": "480-low.webp"
+    },
+    {
+      "width": 480,
+      "height": 480,
+      "qualityProfile": "balanced",
+      "format": "webp",
+      "fileSize": 4822,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/480-balanced.webp",
+      "fileName": "480-balanced.webp"
+    },
+    {
+      "width": 480,
+      "height": 480,
+      "qualityProfile": "high",
+      "format": "webp",
+      "fileSize": 6222,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/480-high.webp",
+      "fileName": "480-high.webp"
+    },
+    {
+      "width": 640,
+      "height": 640,
+      "qualityProfile": "low",
+      "format": "webp",
+      "fileSize": 5496,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/640-low.webp",
+      "fileName": "640-low.webp"
+    },
+    {
+      "width": 640,
+      "height": 640,
+      "qualityProfile": "balanced",
+      "format": "webp",
+      "fileSize": 6656,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/640-balanced.webp",
+      "fileName": "640-balanced.webp"
+    },
+    {
+      "width": 640,
+      "height": 640,
+      "qualityProfile": "high",
+      "format": "webp",
+      "fileSize": 8526,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/640-high.webp",
+      "fileName": "640-high.webp"
+    },
+    {
+      "width": 800,
+      "height": 800,
+      "qualityProfile": "low",
+      "format": "webp",
+      "fileSize": 7404,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/800-low.webp",
+      "fileName": "800-low.webp"
+    },
+    {
+      "width": 800,
+      "height": 800,
+      "qualityProfile": "balanced",
+      "format": "webp",
+      "fileSize": 8816,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/800-balanced.webp",
+      "fileName": "800-balanced.webp"
+    },
+    {
+      "width": 800,
+      "height": 800,
+      "qualityProfile": "high",
+      "format": "webp",
+      "fileSize": 11206,
+      "url": "/uploads/asset_1796131932151_6122409f54ba410c/800-high.webp",
+      "fileName": "800-high.webp"
+    }
+  ],
+  "profiles": {
+    "low": {
+      "srcSet": "/uploads/asset_1796131932151_6122409f54ba410c/160-low.webp 160w, /uploads/asset_1796131932151_6122409f54ba410c/320-low.webp 320w, /uploads/asset_1796131932151_6122409f54ba410c/480-low.webp 480w, /uploads/asset_1796131932151_6122409f54ba410c/640-low.webp 640w, /uploads/asset_1796131932151_6122409f54ba410c/800-low.webp 800w",
+      "variants": [
+        {
+          "width": 160,
+          "height": 160,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/160-low.webp",
+          "fileSize": 770
+        },
+        {
+          "width": 320,
+          "height": 320,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/320-low.webp",
+          "fileSize": 2256
+        },
+        {
+          "width": 480,
+          "height": 480,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/480-low.webp",
+          "fileSize": 4016
+        },
+        {
+          "width": 640,
+          "height": 640,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/640-low.webp",
+          "fileSize": 5496
+        },
+        {
+          "width": 800,
+          "height": 800,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/800-low.webp",
+          "fileSize": 7404
+        }
+      ]
+    },
+    "balanced": {
+      "srcSet": "/uploads/asset_1796131932151_6122409f54ba410c/160-balanced.webp 160w, /uploads/asset_1796131932151_6122409f54ba410c/320-balanced.webp 320w, /uploads/asset_1796131932151_6122409f54ba410c/480-balanced.webp 480w, /uploads/asset_1796131932151_6122409f54ba410c/640-balanced.webp 640w, /uploads/asset_1796131932151_6122409f54ba410c/800-balanced.webp 800w",
+      "variants": [
+        {
+          "width": 160,
+          "height": 160,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/160-balanced.webp",
+          "fileSize": 968
+        },
+        {
+          "width": 320,
+          "height": 320,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/320-balanced.webp",
+          "fileSize": 2810
+        },
+        {
+          "width": 480,
+          "height": 480,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/480-balanced.webp",
+          "fileSize": 4822
+        },
+        {
+          "width": 640,
+          "height": 640,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/640-balanced.webp",
+          "fileSize": 6656
+        },
+        {
+          "width": 800,
+          "height": 800,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/800-balanced.webp",
+          "fileSize": 8816
+        }
+      ]
+    },
+    "high": {
+      "srcSet": "/uploads/asset_1796131932151_6122409f54ba410c/160-high.webp 160w, /uploads/asset_1796131932151_6122409f54ba410c/320-high.webp 320w, /uploads/asset_1796131932151_6122409f54ba410c/480-high.webp 480w, /uploads/asset_1796131932151_6122409f54ba410c/640-high.webp 640w, /uploads/asset_1796131932151_6122409f54ba410c/original.webp 800w, /uploads/asset_1796131932151_6122409f54ba410c/800-high.webp 800w",
+      "variants": [
+        {
+          "width": 160,
+          "height": 160,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/160-high.webp",
+          "fileSize": 1378
+        },
+        {
+          "width": 320,
+          "height": 320,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/320-high.webp",
+          "fileSize": 3708
+        },
+        {
+          "width": 480,
+          "height": 480,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/480-high.webp",
+          "fileSize": 6222
+        },
+        {
+          "width": 640,
+          "height": 640,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/640-high.webp",
+          "fileSize": 8526
+        },
+        {
+          "width": 800,
+          "height": 800,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/original.webp",
+          "fileSize": 11206
+        },
+        {
+          "width": 800,
+          "height": 800,
+          "url": "/uploads/asset_1796131932151_6122409f54ba410c/800-high.webp",
+          "fileSize": 11206
+        }
+      ]
+    }
+  }
+}
