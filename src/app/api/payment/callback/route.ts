@@ -3,7 +3,7 @@ import { trackServerPurchase } from "@/lib/analytics/server";
 import { prisma } from "@/lib/prisma";
 import { updateOrderStatus } from "@/lib/orders-db";
 import { creditLocalWalletBalance, recordLocalTransaction } from "@/lib/wallet-db";
-import { tryAutoFulfillOrder } from "@/lib/commerce/inventory";
+import { runLockedFulfillment } from "@/lib/payments/payment-confirmation";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -218,6 +218,7 @@ export async function GET(req: NextRequest) {
           },
           data: {
             paymentStatus: "VERIFIED",
+            paymentVerifiedAt: new Date(),
             deliveryStatus: "PROCESSING",
             trxId: realTrxId || transactionRef,
           },
@@ -239,7 +240,7 @@ export async function GET(req: NextRequest) {
           }).catch(console.error);
 
           // Trigger Instant Auto-Fulfillment (non-critical, outside atomic path)
-          await tryAutoFulfillOrder(orderId);
+          await runLockedFulfillment(orderId);
 
           // Process Affiliate Commission if applicable (non-blocking)
           try {

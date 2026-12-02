@@ -16,12 +16,19 @@ import { trackBeginCheckout, trackAddPaymentInfo } from "@/lib/analytics/client"
 import { useMetaCheckout } from "@/components/analytics/useMetaCheckout";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
 import { getAttribution } from "@/lib/analytics/attribution";
+import { useCheckoutDraftCapture } from "@/hooks/useCheckoutDraftCapture";
 import { DigitalGiftingSection, GiftFormData } from "@/components/checkout/DigitalGiftingSection";
 
 function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { items, subtotalBDT, clearCart, addToCart } = useCart();
+  const { items, subtotalBDT, clearCart, addToCart, restoreCart } = useCart();
+  // Banner/hydration params: recovery (abandoned cart) and renewal (/renew/[token]). Never carry PII.
+  const renewalParam = searchParams?.get("renewal") || null;
+  const recoveryParam = searchParams?.get("recovered") || searchParams?.get("recovery") || (renewalParam === "1" || renewalParam === "invalid" || renewalParam === "already_renewed" ? "renewal-" + renewalParam : null);
+  const [recoveryBannerOpen, setRecoveryBannerOpen] = useState<boolean>(!!recoveryParam);
+  const recoveryHydratedRef = useRef(false);
+  const [pendingRenewalCoupon, setPendingRenewalCoupon] = useState<string | null>(null);
   const { formatPrice } = useCurrency();
   const { user, openLoginModal, refreshUser } = useAuth();
   const { showToast } = useToast();
@@ -84,6 +91,31 @@ function CheckoutContent() {
   } | null>(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
   const [couponError, setCouponError] = useState("");
+  const { flush: flushDraftCapture } = useCheckoutDraftCapture({
+    name: fullName,
+    email,
+    phone,
+    couponCode: appliedCoupon?.code || null,
+    items: items.map((i) => ({
+      productId: i.product.id,
+      variantId: i.selectedVariation?.id && i.selectedVariation.id !== "default" ? i.selectedVariation.id : null,
+      quantity: i.quantity,
+    })),
+  });
+
+  // One-shot hydration of the cart from the httpOnly recovery cookie (cleared server-side on read).
+  useEffect(() => {
+    if (!recoveryParam || recoveryHydratedRef.current) return;
+    if (recoveryParam !== "1" && recoveryParam !== "partial" && recoveryParam !== "renewal-1") return;
+    recoveryHydratedRef.current = true;
+    fetch("/api/checkout/recovery-cart", { credentials: "same-origin", cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.items) && data.items.length > 0) restoreCart(data.items);
+        if (data && typeof data.couponCode === "string" && data.couponCode) setPendingRenewalCoupon(data.couponCode);
+      })
+      .catch(() => { /* silent: checkout continues with the current cart */ });
+  }, [recoveryParam, restoreCart]);
 
   // Populate customer info if logged in
   useEffect(() => {
@@ -284,6 +316,13 @@ function CheckoutContent() {
     }
   }, [items, subtotalBDT, showToast]);
 
+  // Renewal coupon: applied through the normal coupon flow once. Silent if invalid or expired.
+  useEffect(() => {
+    if (!pendingRenewalCoupon) return;
+    setPendingRenewalCoupon(null);
+    void handleApplyCoupon(pendingRenewalCoupon).catch(() => {});
+  }, [pendingRenewalCoupon, handleApplyCoupon]);
+
   const returnedCoupon = searchParams?.get("coupon");
   const restoredCouponRef = useRef<string | null>(null);
   useEffect(() => {
@@ -419,6 +458,7 @@ function CheckoutContent() {
       .join(" | ");
 
     let realOrderId = "";
+    flushDraftCapture();
 
     // 2. Save order in backend and receive authoritative Order Number
     try {
@@ -475,6 +515,8 @@ function CheckoutContent() {
         return;
       }
 
+      // Draft is no longer needed: clear the httpOnly draft cookie server-side (fire-and-forget).
+      fetch("/api/checkout/capture-draft", { method: "DELETE", credentials: "same-origin" }).catch(() => {});
       if (orderData.giftClaimToken) {
         setCreatedGiftToken(orderData.giftClaimToken);
       }
@@ -637,6 +679,24 @@ function CheckoutContent() {
           </div>
         )}
 
+      {recoveryBannerOpen && recoveryParam && (
+        <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
+          <p>
+            {recoveryParam === "renewal-1"
+              ? "আপনার রিনিউয়াল প্রোডাক্ট কার্টে যোগ করা হয়েছে।"
+              : recoveryParam === "renewal-already_renewed"
+              ? "এই সাবস্ক্রিপশনটি ইতিমধ্যেই রিনিউ করা হয়েছে। নতুন করে অর্ডার করতে প্রোডাক্ট পেজ ভিজিট করুন।"
+              : recoveryParam === "renewal-invalid"
+              ? "রিনিউয়াল লিংকটি সঠিক নয় অথবা বাতিল করা হয়েছে।"
+              : recoveryParam === "partial"
+              ? "আপনার আগের সিলেক্ট করা উপলব্ধ প্রোডাক্টগুলো কার্টে যোগ করা হয়েছে (কিছু আইটেম স্টকে না থাকায় বাদ দেওয়া হয়েছে)।"
+              : recoveryParam === "1"
+                ? "আপনার আগের সিলেক্ট করা প্রোডাক্টগুলো কার্টে যোগ করা হয়েছে।"
+                : "রিকভারি লিংকটির মেয়াদ শেষ হয়ে গেছে অথবা অর্ডারটি আগেই সম্পন্ন হয়েছে।"}
+          </p>
+          <button type="button" onClick={() => setRecoveryBannerOpen(false)} className="shrink-0 font-bold text-violet-700" aria-label="বন্ধ করুন">×</button>
+        </div>
+      )}
         {isRenewalLoading ? (
           <div className="py-20 text-center bg-white rounded-3xl border border-[#E8E8EE] max-w-lg mx-auto p-8 shadow-2xs space-y-3">
             <div className="w-8 h-8 border-3 border-[#FC5C03] border-t-transparent rounded-full animate-spin mx-auto" />

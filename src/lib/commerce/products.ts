@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { parseDurationDays } from "@/lib/growth/duration-days";
 import { ProductStatus, ProductType, ProductVisibility, FulfillmentType } from "@prisma/client";
 import { logAdminAudit } from "@/lib/audit-logger";
 import { validateProductInvariants } from "@/lib/commerce/resolver";
@@ -57,6 +58,7 @@ export interface AdminProductCreateInput {
     lowStockThreshold?: number;
     description?: string;
     duration?: string;
+    durationDays?: number | null;
     deliverySla?: string;
     replacementAllowed?: boolean;
     refundAllowed?: boolean;
@@ -80,6 +82,7 @@ export interface AdminProductUpdateInput extends Partial<AdminProductCreateInput
     lowStockThreshold?: number;
     description?: string;
     duration?: string;
+    durationDays?: number | null;
     deliverySla?: string;
     replacementAllowed?: boolean;
     refundAllowed?: boolean;
@@ -133,6 +136,7 @@ export async function getPublicProducts(filters: {
   if (!status || status === "ACTIVE") {
     where.status = "ACTIVE";
     where.visibility = "PUBLIC";
+    where.archivedAt = null;
   }
 
   if (category && category !== "ALL") {
@@ -672,6 +676,7 @@ export async function createProduct(data: AdminProductCreateInput, adminUser: { 
             lowStockThreshold: v.lowStockThreshold || null,
             description: v.description || null,
             duration: v.duration || null,
+          durationDays: parseDurationDays(v.durationDays),
             deliverySla: v.deliverySla || null,
             replacementAllowed: v.replacementAllowed ?? null,
             refundAllowed: v.refundAllowed ?? null,
@@ -796,6 +801,7 @@ export async function updateProduct(id: string, data: AdminProductUpdateInput, a
           lowStockThreshold: v.lowStockThreshold || null,
           description: v.description || null,
           duration: v.duration || null,
+          durationDays: parseDurationDays(v.durationDays),
           deliverySla: v.deliverySla || null,
           replacementAllowed: v.replacementAllowed ?? null,
           refundAllowed: v.refundAllowed ?? null,
@@ -912,6 +918,7 @@ export async function duplicateProduct(id: string, adminUser: { id: string; emai
             lowStockThreshold: v.lowStockThreshold,
             description: v.description,
             duration: v.duration,
+            durationDays: parseDurationDays(v.durationDays),
             deliverySla: v.deliverySla,
             replacementAllowed: v.replacementAllowed,
             refundAllowed: v.refundAllowed,

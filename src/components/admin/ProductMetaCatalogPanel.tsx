@@ -44,13 +44,13 @@ export function ProductMetaCatalogPanel({
             }
             className="h-4 w-4 rounded border-slate-300 text-[#FC5C03] focus:ring-[#FC5C03]"
           />
-          <span>Include in Meta Catalog</span>
+          <span>Include in Meta &amp; Google Catalog</span>
         </label>
       </div>
 
       {value.excludeFromMetaFeed && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-          This product is excluded from <code>/feed/meta.xml</code> while remaining unchanged on
+          This product is excluded from <code>/feed/meta.xml</code> and <code>/feed/google.xml</code> while remaining unchanged on
           the storefront.
         </p>
       )}

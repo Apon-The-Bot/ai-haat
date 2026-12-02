@@ -7,6 +7,7 @@ import { useToast } from "@/context/ToastContext";
 import {
   calculateSellingPrice,
   makeProviderLinkKey,
+  resolveProviderCostUsd,
   type ProviderPricingRule,
   type ProviderProductLink,
 } from "@/lib/provider-pricing-shared";
@@ -53,7 +54,11 @@ export function ProvidersClient({ providerId, rows, rule, initialLinks }: Provid
   const enriched = useMemo<EnrichedProviderItem[]>(() => {
     return rows.map((row) => {
       const link = links[makeProviderLinkKey(providerId, row.id)] ?? null;
-      const costUsd = row.currency === "USD" && row.original ? Number(row.original) : null;
+      const costUsd = resolveProviderCostUsd({
+        providerId,
+        currency: row.currency,
+        original: row.original,
+      });
       const costBdtFallback = row.bdt ? Number(row.bdt) : null;
       const dMode = deliveryModes[row.id] ?? link?.deliveryMode ?? "auto";
       const pMode = pricingModes[row.id] ?? link?.pricingMode ?? "auto";

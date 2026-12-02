@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { processAbandonedCartStage } from "@/lib/commerce/abandoned-cart";
+import { runAbandonedCheckoutRecovery } from "@/lib/growth/abandoned-checkout-job";
 import { processPostDeliveryReviewRequests } from "@/lib/commerce/reviews-retention";
 import { runInventoryExpiryCheck } from "@/lib/commerce/inventory";
 import { isCronAuthorized } from "@/lib/cron-auth";
@@ -19,9 +19,10 @@ async function handleEngagementCron(req: NextRequest) {
   const now = new Date();
 
   try {
-    // 1. Process Abandoned Carts - Stage 1 (1 hour) & Stage 2 (24 hours)
-    const cartStage1 = await processAbandonedCartStage(1, baseUrl, now);
-    const cartStage2 = await processAbandonedCartStage(2, baseUrl, now);
+    // 1. Abandoned checkouts. The AbandonedCheckout engine is the single source of truth for
+    //    abandonment emails. The legacy abandoned-cart stage emails are disabled here so no
+    //    customer receives two reminders. See src/lib/growth/abandoned-checkout-job.ts.
+    const abandonedRun = await runAbandonedCheckoutRecovery(now);
 
     // 2. Process Post-Delivery Review Collection (24 hours after delivery)
     const reviewRequests = await processPostDeliveryReviewRequests(baseUrl, now);
@@ -33,22 +34,8 @@ async function handleEngagementCron(req: NextRequest) {
       success: true,
       timestamp: now.toISOString(),
       tasks: {
-        abandonedCarts: {
-          stage1: {
-            processed: cartStage1.processed,
-            sent: cartStage1.sent,
-            skippedSuppressed: cartStage1.skippedSuppressed,
-            skippedConverted: cartStage1.skippedConverted,
-            errors: cartStage1.errors,
-          },
-          stage2: {
-            processed: cartStage2.processed,
-            sent: cartStage2.sent,
-            skippedSuppressed: cartStage2.skippedSuppressed,
-            skippedConverted: cartStage2.skippedConverted,
-            errors: cartStage2.errors,
-          },
-        },
+        abandonedCheckouts: abandonedRun,
+        legacyAbandonedCartEmails: "disabled",
         reviewRequests: {
           processed: reviewRequests.processed,
           sent: reviewRequests.sent,

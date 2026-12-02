@@ -1,4 +1,5 @@
 import { requireAdminMfa } from "@/lib/auth-guard";
+import { createSubscriptionsForDeliveredOrder } from "@/lib/growth/subscriptions";
 import { NextResponse } from "next/server";
 import { sendOrderDeliveryEmail } from "@/utils/email";
 import { prisma } from "@/lib/prisma";
@@ -66,6 +67,8 @@ export async function POST(req: Request) {
       return key;
     });
     if (!deliveredKey) return NextResponse.json({ error: "Order is no longer eligible for delivery." }, { status: 409 });
+    // Renewal engine: create expiry tracking for duration-based items (idempotent, never throws).
+    await createSubscriptionsForDeliveredOrder(order.id);
 
     try {
       const { dispatchNotificationEvent, NOTIFICATION_EVENTS } = await import("@/lib/notifications");

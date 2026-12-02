@@ -8,10 +8,15 @@ import { ShoppingBag, Search, Send, CheckCircle2, KeyRound, Mail, Phone, Copy, C
 import { Edit3 } from "@/components/animated-icons/lucide";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useToast } from "@/context/ToastContext";
+import VerifyPaymentButton from "@/components/admin/VerifyPaymentButton";
+import OrderAttributionBadge from "@/components/admin/OrderAttributionBadge";
+import OrderAttributionCard from "@/components/admin/OrderAttributionCard";
 import { generateDeliveryHtml } from "@/utils/emailTemplate";
 import { BulkActionBar, BulkActionItem } from "@/components/admin/BulkActionBar";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { buildGmailOrderComposeUrl, buildWhatsAppOrderUrl } from "@/lib/orderCommunication";
+import { OrderItemSourcingBadge } from "@/components/admin/OrderItemSourcingBadge";
+import type { OrderItemSourcingInfo } from "@/types/sourcing";
 
 interface OrderItemDetail {
   id?: string;
@@ -24,6 +29,7 @@ interface OrderItemDetail {
   image?: string;
   deliveryStatus?: string;
   fulfillmentType?: string;
+  sourcing?: OrderItemSourcingInfo;
 }
 
 interface AdminOrder {
@@ -125,6 +131,7 @@ interface OrderDetailFull {
     image?: string;
     deliveryStatus: string;
     fulfillmentType: string;
+    sourcing?: OrderItemSourcingInfo;
     deliveredKeys?: Array<{
       id: string;
       productName: string;
@@ -182,6 +189,7 @@ export default function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [paymentFilter, setPaymentFilter] = useState("ALL");
   const [paymentMethodFilter, setPaymentMethodFilter] = useState("ALL");
+  const [sourceFilter, setSourceFilter] = useState("ALL");
 
   useEffect(() => {
     const filters = new URLSearchParams(window.location.search);
@@ -260,6 +268,9 @@ export default function AdminOrdersPage() {
         if (paymentMethodFilter !== "ALL") {
           params.set("paymentMethod", paymentMethodFilter);
         }
+        if (sourceFilter !== "ALL") {
+          params.set("utmSource", sourceFilter);
+        }
         if (search.trim()) {
           params.set("search", search.trim());
         }
@@ -281,7 +292,7 @@ export default function AdminOrdersPage() {
         if (!silent) setLoading(false);
       }
     },
-    [currentPage, pageSize, statusFilter, paymentFilter, paymentMethodFilter, search]
+    [currentPage, pageSize, statusFilter, paymentFilter, paymentMethodFilter, sourceFilter, search]
   );
 
   useEffect(() => {
@@ -777,6 +788,25 @@ export default function AdminOrdersPage() {
           ))}
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <label htmlFor="orders-source-filter" className="font-semibold text-slate-600">Traffic source</label>
+          <select
+            id="orders-source-filter"
+            value={sourceFilter}
+            onChange={(e) => { setSourceFilter(e.target.value); setCurrentPage(1); }}
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1"
+          >
+            <option value="ALL">All sources</option>
+            <option value="direct">Direct (no UTM)</option>
+            <option value="facebook">facebook</option>
+            <option value="google">google</option>
+            <option value="instagram">instagram</option>
+            <option value="youtube">youtube</option>
+            <option value="telegram">telegram</option>
+            <option value="whatsapp">whatsapp</option>
+          </select>
+        </div>
+
         {accountId && <SavedOrderFilters
           key={accountId}
           accountId={accountId}
@@ -896,6 +926,7 @@ export default function AdminOrdersPage() {
                         aria-label={`Select order ${order.orderNumber || order.id}`}
                       />
                       <span className="text-sm font-black text-[#1A1D26]">#{order.orderNumber || order.id}</span>
+                      <OrderAttributionBadge utmSource={(order as unknown as { utmSource?: string | null }).utmSource} utmCampaign={(order as unknown as { utmCampaign?: string | null }).utmCampaign} />
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -905,6 +936,9 @@ export default function AdminOrdersPage() {
                       }`}>
                         {order.paymentStatus}
                       </span>
+                      {order.paymentStatus === "PENDING" && (
+                        <VerifyPaymentButton orderId={order.id} onResolved={() => fetchOrders(true)} />
+                      )}
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         order.deliveryStatus === "Delivered" || order.deliveryStatus === "DELIVERED" ? "bg-blue-50 text-blue-700 border border-blue-200" :
                         order.deliveryStatus === "Cancelled" || order.deliveryStatus === "CANCELLED" ? "bg-red-50 text-red-700 border border-red-200" :
@@ -1029,6 +1063,7 @@ export default function AdminOrdersPage() {
                             className="font-mono font-bold text-sm text-slate-900 hover:text-[#FC5C03] transition-colors"
                           >
                             {order.orderNumber || order.id}
+                            <OrderAttributionBadge utmSource={(order as unknown as { utmSource?: string | null }).utmSource} utmCampaign={(order as unknown as { utmCampaign?: string | null }).utmCampaign} />
                           </button>
                           <button
                             onClick={() => handleCopy(order.id, order.orderNumber || order.id)}
@@ -1146,29 +1181,32 @@ export default function AdminOrdersPage() {
                                 ? `${item.productName} (${item.variationName})`
                                 : item.productName;
                               return (
-                                <div key={item.id || `${order.id}-item-${idx}`} className="flex items-center gap-1.5 text-xs">
-                                  {item.productSlug ? (
-                                    <a
-                                      href={`/product/${encodeURIComponent(item.productSlug)}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="group/link inline-flex items-center gap-1 font-bold text-slate-900 hover:text-[#FC5C03] hover:underline truncate"
-                                      title={`${label} — Open storefront page`}
-                                    >
-                                      <span className="truncate">{label}</span>
-                                      <ExternalLink className="w-3 h-3 shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
-                                    </a>
-                                  ) : (
-                                    <span
-                                      className="font-semibold text-slate-400 truncate cursor-default"
-                                      title="Product unavailable on storefront"
-                                    >
-                                      {label}
+                                <div key={item.id || `${order.id}-item-${idx}`} className="space-y-0.5">
+                                  <div className="flex items-center gap-1.5 text-xs">
+                                    {item.productSlug ? (
+                                      <a
+                                        href={`/product/${encodeURIComponent(item.productSlug)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group/link inline-flex items-center gap-1 font-bold text-slate-900 hover:text-[#FC5C03] hover:underline truncate"
+                                        title={`${label} — Open storefront page`}
+                                      >
+                                        <span className="truncate">{label}</span>
+                                        <ExternalLink className="w-3 h-3 shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                                      </a>
+                                    ) : (
+                                      <span
+                                        className="font-semibold text-slate-400 truncate cursor-default"
+                                        title="Product unavailable on storefront"
+                                      >
+                                        {label}
+                                      </span>
+                                    )}
+                                    <span className="shrink-0 rounded-full bg-slate-100 border border-slate-200 px-1.5 py-0.2 text-[10px] font-bold text-slate-600">
+                                      × {qty}
                                     </span>
-                                  )}
-                                  <span className="shrink-0 rounded-full bg-slate-100 border border-slate-200 px-1.5 py-0.2 text-[10px] font-bold text-slate-600">
-                                    × {qty}
-                                  </span>
+                                  </div>
+                                  <OrderItemSourcingBadge sourcing={item.sourcing} compact />
                                 </div>
                               );
                             })
@@ -1200,6 +1238,9 @@ export default function AdminOrdersPage() {
                                 >
                                   {order.paymentStatus}
                                 </span>
+                                {order.paymentStatus === "PENDING" && (
+                                  <VerifyPaymentButton orderId={order.id} onResolved={() => fetchOrders(true)} />
+                                )}
                               </div>
                               <span className={`font-mono text-[11px] font-bold block mt-0.5 ${paymentStyle.trxId}`}>
                                 TrxID: {order.trxId || "N/A"}
@@ -1381,6 +1422,16 @@ export default function AdminOrdersPage() {
 
             {/* Drawer Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              {orderDetail && (
+                <div className="mb-4">
+                  <OrderAttributionCard
+                    attributionData={(orderDetail as unknown as { attributionData?: unknown }).attributionData}
+                    fbclid={(orderDetail as unknown as { fbclid?: string | null }).fbclid}
+                    gclid={(orderDetail as unknown as { gclid?: string | null }).gclid}
+                    ga4PurchaseSentAt={(orderDetail as unknown as { ga4PurchaseSentAt?: string | null }).ga4PurchaseSentAt}
+                  />
+                </div>
+              )}
               {loadingDetail || !orderDetail ? (
                 <div className="py-20 text-center flex flex-col items-center justify-center gap-2 text-slate-400">
                   <RefreshCw className="w-6 h-6 animate-spin text-[#FC5C03]" />
@@ -1495,6 +1546,7 @@ export default function AdminOrdersPage() {
                                 <span>{it.deliveredKeys.length} digital key(s) delivered</span>
                               </span>
                             )}
+                            <OrderItemSourcingBadge sourcing={it.sourcing} />
                           </div>
 
                           <div className="text-right">
@@ -1665,6 +1717,19 @@ export default function AdminOrdersPage() {
             {/* Form vs Preview */}
             {dispatchModalTab === "COMPOSE" ? (
               <form onSubmit={handleSendDelivery} className="space-y-4">
+                {dispatchOrder.items.some((it) => it.sourcing) && (
+                  <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                    <div className="text-xs font-black text-slate-800">Supplier Pickup Reference</div>
+                    {dispatchOrder.items.map((it, idx) => (
+                      <OrderItemSourcingBadge
+                        key={it.id || idx}
+                        sourcing={it.sourcing}
+                        productName={it.productName}
+                        variationName={it.variationName}
+                      />
+                    ))}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-5 space-y-1.5">
                     <label className="text-sm font-bold text-slate-800 block">Recipient Email</label>

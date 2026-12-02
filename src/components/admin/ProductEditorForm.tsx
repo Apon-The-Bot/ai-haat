@@ -164,6 +164,7 @@ export default function ProductEditorForm({
           regularPriceBDT: "",
           salePriceBDT: "",
           duration: "",
+          durationDays: null,
           fulfillmentType: "INHERIT",
           warrantyDays: prev.warrantyDays,
           inStock: true,
@@ -727,8 +728,32 @@ export default function ProductEditorForm({
                             className="w-full px-2 py-1.5 border rounded-md text-sm"
                             value={variation.duration || ""}
                             onChange={(e) => handleVariationChange(index, "duration", e.target.value)}
-                            placeholder="e.g. 1 Month"
-                          />
+                            placeholder="e.g. 1 Month"
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <label className="block text-xs font-medium text-gray-700 mb-1">Subscription Duration (days)</label>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {[{ label: "None", value: null }, { label: "7d", value: 7 }, { label: "30d", value: 30 }, { label: "90d", value: 90 }, { label: "180d", value: 180 }, { label: "365d", value: 365 }].map((p) => (
+                              <button
+                                key={p.label}
+                                type="button"
+                                onClick={() => handleVariationChange(index, "durationDays", p.value)}
+                                className={`px-2 py-1 rounded-full border text-xs ${(variation.durationDays ?? null) === p.value ? "bg-gray-900 text-white border-gray-900" : "bg-white text-gray-700"}`}
+                              >
+                                {p.label}
+                              </button>
+                            ))}
+                            <input
+                              type="number"
+                              min={1}
+                              max={3650}
+                              className="w-28 px-2 py-1 border rounded-md text-sm"
+                              value={variation.durationDays ?? ""}
+                              onChange={(e) => handleVariationChange(index, "durationDays", e.target.value === "" ? null : Number(e.target.value))}
+                              placeholder="Custom"
+                            />
+                          </div>
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-gray-700 mb-1">Regular Price (৳) *</label>

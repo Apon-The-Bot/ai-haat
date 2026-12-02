@@ -9,6 +9,8 @@ const cspHeader = `
   form-action 'self' https://accounts.google.com https://piprapay.com;
   frame-ancestors 'none';
   object-src 'none';
+  worker-src 'self';
+  manifest-src 'self';
   base-uri 'self';
   upgrade-insecure-requests;
 `.replace(/\s{2,}/g, ' ').trim();
@@ -55,6 +57,9 @@ const nextConfig = {
   serverExternalPackages: ["@whiskeysockets/baileys", "ws", "bufferutil", "utf-8-validate"],
   distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
+  // Gzip/Brotli for HTML, CSS, JS, JSON, SVG and XML. Already-compressed images are not re-compressed.
+  compress: true,
+  poweredByHeader: false,
   experimental: {
     // Shared hosting has a limited process and thread budget during prerendering.
     cpus: 1,
@@ -85,10 +90,13 @@ const nextConfig = {
       {
         source: "/:path*",
         headers: [
-          {
-            key: "Content-Security-Policy",
-            value: cspHeader,
-          },
+          // CSP_MODE=enforce (default) | report-only | off. Use report-only to observe violations first.
+          ...(process.env.CSP_MODE === "off"
+            ? []
+            : [{
+                key: process.env.CSP_MODE === "report-only" ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
+                value: cspHeader,
+              }]),
           {
             key: "X-Frame-Options",
             value: "DENY",
@@ -103,7 +111,7 @@ const nextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
           },
           {
             key: "X-DNS-Prefetch-Control",
@@ -113,6 +121,18 @@ const nextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
+        ],
+      },
+      {
+        source: "/manifest.webmanifest",
+        headers: [{ key: "Content-Type", value: "application/manifest+json; charset=utf-8" }],
+      },
+      // Service worker must always be revalidated, and may control the whole origin.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
         ],
       },
       // Scope no-store and X-Robots-Tag strictly to private, transactional, and API routes

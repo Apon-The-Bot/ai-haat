@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { buildDkimOptions, htmlToPlainText, resolveReplyTo } from "@/lib/email-hygiene-core";
 import type { Transporter } from "nodemailer";
 import {
   renderOrderDeliveryEmail,
@@ -58,6 +59,8 @@ export interface SendEmailOptions {
     path?: string;
     contentType?: string;
   }>;
+  /** Extra headers, e.g. RFC 8058 List-Unsubscribe for non-transactional mail. */
+  headers?: Record<string, string>;
 }
 
 // ─── SMTP CONFIGURATION & TRANSPORTER ────────────────────────────────────────
@@ -116,6 +119,8 @@ export function getEmailTransporter(): Transporter | null {
         pass,
       },
       requireTLS: port !== 465,
+      // Native DKIM only when all three variables are set; external relays that sign DKIM skip this.
+      ...(buildDkimOptions(process.env) ? { dkim: buildDkimOptions(process.env)! } : {}),
     });
 
     return cachedTransporter;
@@ -185,11 +190,13 @@ export async function sendEmail(options: SendEmailOptions): Promise<EmailService
       to: options.to,
       subject: options.subject,
       html: options.html,
-      text: options.text,
-      replyTo: options.replyTo || "delivery@aihaat.shop",
+      // Plain-text part is always present so HTML-only mail is not penalised by spam filters.
+      text: options.text?.trim() || (options.html ? htmlToPlainText(options.html) : undefined),
+      replyTo: resolveReplyTo(options.replyTo, process.env),
       cc: options.cc,
       bcc: options.bcc,
       attachments: options.attachments,
+      headers: options.headers,
     });
 
     if (process.env.NODE_ENV !== "production") {

@@ -738,8 +738,12 @@ export async function runInventoryExpiryCheck() {
         }).catch(console.error);
       }
 
-      // 3b. Send Customer Expiry Email with 1-click renewal link
-      if (customerEmail) {
+      // 3b. Customer expiry EMAIL. Keys whose order item is tracked by the renewal engine
+      // (OrderSubscription) are skipped here so the customer never gets two expiry emails.
+      const ownedByRenewalEngine = key.orderItemId
+        ? !!(await prisma.orderSubscription.findUnique({ where: { orderItemId: key.orderItemId }, select: { id: true } }))
+        : false;
+      if (customerEmail && !ownedByRenewalEngine) {
         const renewalUrl = `https://aihaat.shop/shop?renew=${encodeURIComponent(key.productName)}`;
 
         await sendCustomerExpiryNoticeEmail({

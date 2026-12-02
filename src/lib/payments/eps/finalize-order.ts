@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { trackServerPurchase } from "@/lib/analytics/server";
-import { tryAutoFulfillOrder } from "@/lib/commerce/inventory";
+import { runLockedFulfillment } from "@/lib/payments/payment-confirmation";
 import { processPaidOrderCommission } from "@/lib/commerce/affiliates";
 import { awardCoinsForOrder } from "@/lib/loyalty/coins";
 import { dispatchNotificationEvent, NOTIFICATION_EVENTS } from "@/lib/notifications";
@@ -36,7 +36,7 @@ export async function finalizeEpsOrder(merchantTransactionId: string, userId: st
       verified.amountBDT.equals(new Prisma.Decimal(order.totalBDT));
     if (!matchesOrder || !(await tx.order.updateMany({
       where: { id: order.id, userId, totalBDT: order.totalBDT, paymentStatus: "PENDING", deliveryStatus: { not: "CANCELLED" } },
-      data: { paymentStatus: "VERIFIED", deliveryStatus: "PROCESSING", paymentMethod: "EPS", trxId },
+      data: { paymentStatus: "VERIFIED", deliveryStatus: "PROCESSING", paymentMethod: "EPS", trxId, paymentVerifiedAt: new Date() },
     })).count) {
       await tx.epsPaymentAttempt.update({
         where: { merchantTransactionId },
@@ -72,7 +72,7 @@ export async function finalizeEpsOrder(merchantTransactionId: string, userId: st
         orderUrl: new URL("/dashboard/orders", process.env.NEXTAUTH_URL || "https://aihaat.shop").href,
       },
     })],
-    ["fulfillment", () => tryAutoFulfillOrder(order.orderNumber)],
+    ["fulfillment", () => runLockedFulfillment(order.orderNumber)],
     ["affiliate commission", () => processPaidOrderCommission(order.id)],
     ["loyalty", () => awardCoinsForOrder(order.id)],
   ] as const;

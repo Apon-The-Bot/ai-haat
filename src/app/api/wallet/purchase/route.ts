@@ -9,7 +9,7 @@ import {
   recordLocalTransaction,
 } from "@/lib/wallet-db";
 import { sendTelegramMessage } from "@/utils/telegram";
-import { tryAutoFulfillOrder } from "@/lib/commerce/inventory";
+import { runLockedFulfillment } from "@/lib/payments/payment-confirmation";
 import { isSameOriginMutation } from "@/lib/security/csrf";
 import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { checkFeatureEntitlement } from "@/lib/user-control/user-control-service";
@@ -142,6 +142,7 @@ export async function POST(req: NextRequest) {
           },
           data: {
             paymentStatus: "VERIFIED",
+            paymentVerifiedAt: new Date(),
             deliveryStatus: "PROCESSING",
             trxId: `WAL-${cleanOrderId}`,
           },
@@ -178,7 +179,7 @@ export async function POST(req: NextRequest) {
 
       // 2b. Attempt Instant Auto-Fulfillment (OUTSIDE transaction — non-critical)
       await trackServerPurchase(cleanOrderId);
-      await tryAutoFulfillOrder(cleanOrderId);
+      await runLockedFulfillment(cleanOrderId);
 
       // Process Affiliate Commission if applicable (non-blocking)
       try {

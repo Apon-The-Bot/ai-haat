@@ -1,22 +1,22 @@
 import type { MetadataRoute } from "next";
 
+// Served at /manifest.webmanifest with application/manifest+json by the Next.js metadata route.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AI Haat — AI Tools & Digital Marketplace",
+    name: "AI Haat",
     short_name: "AI Haat",
-    description:
-      "Shop AI tools, software subscriptions, VPNs and digital products in Bangladesh with BDT payment options.",
+    description: "AI tools, software subscriptions and digital products in Bangladesh with BDT payment.",
     start_url: "/",
+    scope: "/",
     display: "standalone",
+    lang: "bn",
+    dir: "ltr",
     background_color: "#ffffff",
     theme_color: "#FC5C03",
-    lang: "bn",
     icons: [
-      {
-        src: "/images/logo.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

@@ -1,6 +1,6 @@
 import { requireAdminMfa } from "@/lib/auth-guard";
 import { NextRequest, NextResponse } from "next/server";
-import { tryAutoFulfillOrder } from "@/lib/commerce/inventory";
+import { runLockedFulfillment } from "@/lib/payments/payment-confirmation";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Order ID is required." }, { status: 400 });
     }
 
-    const result = await tryAutoFulfillOrder(orderId);
+    // Same delivery lock as the payment paths, so a manual run can never race a webhook and double-release keys.
+    const locked = await runLockedFulfillment(orderId);
+    if (!locked.ran || !locked.result) {
+      return NextResponse.json(
+        { success: false, message: "এই অর্ডারের ডেলিভারি এখন চলছে অথবা অর্ডারটি পাওয়া যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।" },
+        { status: 409 }
+      );
+    }
+    const result = locked.result;
 
     if (result.success) {
       return NextResponse.json({

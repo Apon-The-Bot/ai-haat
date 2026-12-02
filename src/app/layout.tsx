@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import { SITE_URL } from "@/lib/seo";
 import { validateEnv } from "@/lib/validate-env";
 
@@ -83,9 +84,19 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/images/logo.png",
-    apple: "/images/logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
+};
+
+// Next.js metadata API: theme colour belongs in the viewport export, not in metadata.
+export const viewport: Viewport = {
+  themeColor: "#FC5C03",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -95,8 +106,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="bn">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-screen flex flex-col justify-between bg-white text-[#1A1D26] selection:bg-[#FC5C03] selection:text-white font-sans">
         <Providers>{children}</Providers>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

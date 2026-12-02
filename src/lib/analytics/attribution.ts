@@ -4,6 +4,7 @@
 "use client";
 
 import type { AttributionData } from "./types";
+import { classifyReferrer, hostOf, isExcludedReferrer } from "./referrer-rules";
 
 const FIRST_TOUCH_KEY = "aihaat_first_touch";
 const LAST_TOUCH_KEY = "aihaat_last_touch";
@@ -30,6 +31,10 @@ interface AttributionTouch {
   utmTerm?: string;
   fbclid?: string;
   gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  ttclid?: string;
+  ref?: string;
   landingPage?: string;
   referrer?: string;
   timestamp?: number;
@@ -79,6 +84,22 @@ export function captureAttribution(allowAdvertising = false): void {
       touch.gclid = truncate(params.get("gclid")!, MAX_FIELD_LEN);
       hasMarketingParams = true;
     }
+    if (allowAdvertising && params.get("gbraid")) {
+      touch.gbraid = truncate(params.get("gbraid")!, MAX_FIELD_LEN);
+      hasMarketingParams = true;
+    }
+    if (allowAdvertising && params.get("wbraid")) {
+      touch.wbraid = truncate(params.get("wbraid")!, MAX_FIELD_LEN);
+      hasMarketingParams = true;
+    }
+    if (allowAdvertising && params.get("ttclid")) {
+      touch.ttclid = truncate(params.get("ttclid")!, MAX_FIELD_LEN);
+      hasMarketingParams = true;
+    }
+    if (params.get("ref")) {
+      touch.ref = truncate(params.get("ref")!, MAX_FIELD_LEN);
+      hasMarketingParams = true;
+    }
 
     // Capture landing page and referrer
     touch.landingPage = truncate(window.location.pathname, MAX_URL_LEN);
@@ -87,16 +108,14 @@ export function captureAttribution(allowAdvertising = false): void {
       : undefined;
     touch.timestamp = Date.now();
 
-    // Check for external referrer as marketing signal
-    if (!hasMarketingParams && document.referrer) {
-      try {
-        const refHost = new URL(document.referrer).hostname;
-        if (refHost && !refHost.includes("aihaat.shop") && !refHost.includes("localhost")) {
-          hasMarketingParams = true; // External referrer counts as marketing touch
-        }
-      } catch { /* ignore invalid referrer */ }
+    // External referrer is a marketing signal only when it is not our own site or a payment gateway.
+    // Gateway redirects back to the store must never replace last-touch.
+    if (!hasMarketingParams && document.referrer && !isExcludedReferrer(document.referrer, window.location.hostname)) {
+      const referrerHost = hostOf(document.referrer);
+      if (referrerHost && !referrerHost.includes("localhost")) {
+        hasMarketingParams = true;
+      }
     }
-
     // First Touch — set once, never overwrite
     if (!getCookie(FIRST_TOUCH_KEY) && hasMarketingParams) {
       setCookie(FIRST_TOUCH_KEY, JSON.stringify(touch), COOKIE_MAX_AGE);
@@ -182,9 +201,11 @@ export function deriveFbc(fbclid: string): string | null {
 // ─── Cookie Helpers ──────────────────────────────────────────────
 
 function setCookie(name: string, value: string, maxAge: number): void {
-  // Bound cookie size to prevent bloat
-  const bounded = value.length > 500 ? value.slice(0, 500) : value;
-  document.cookie = `${name}=${encodeURIComponent(bounded)};path=/;max-age=${maxAge};SameSite=Lax`;
+  // Truncating JSON would corrupt it, so oversized values are dropped instead of cut.
+  const encoded = encodeURIComponent(value);
+  if (encoded.length > 3500) return;
+  const secure = typeof location !== "undefined" && location.protocol === "https:" ? ";Secure" : "";
+  document.cookie = `${name}=${encoded};path=/;max-age=${maxAge};SameSite=Lax${secure}`;
 }
 
 function getCookie(name: string): string | null {

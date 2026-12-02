@@ -500,6 +500,7 @@ model Session {
 model Product {
   id                 String            @id @default(cuid())
   slug               String            @unique
+  durationDays       Int?
   name               String
   category           String
   categories         String            @default("[]") // JSON string array
@@ -594,6 +595,7 @@ model Variation {
   lowStockThreshold  Int?
   description        String?
   duration           String?
+  durationDays       Int?
   deliverySla        String?
   replacementAllowed Boolean?
   refundAllowed      Boolean?
@@ -655,6 +657,17 @@ model Order {
   analyticsPurchaseSentAt DateTime?
   metaConsentId String? @db.VarChar(64)
   metaAttribution Json?
+  // Click IDs and GA4 stitching (server-side purchase dedup via ga4PurchaseSentAt)
+  fbclid           String?   @db.VarChar(255)
+  gclid            String?   @db.VarChar(255)
+  ga4ClientId      String?   @db.VarChar(64)
+  ga4SessionId     String?   @db.VarChar(64)
+  ga4PurchaseSentAt DateTime?
+  attributionData  Json?
+  paymentVerifiedAt   DateTime?
+  deliveryLockToken   String?   @db.VarChar(64)
+  deliveryAttemptedAt DateTime?
+  deliveryLastError   String?   @db.VarChar(500)
 
   // Direct Product Gifting ("Gift to a Friend")
   isGift              Boolean        @default(false)
@@ -2078,3 +2091,97 @@ model UserConsentRecord {
 }
 
 
+
+// Abandoned checkout recovery (Pillar 2). Drafts are captured at checkout and recovered via a token link.
+model AbandonedCheckout {
+  id              String    @id @default(cuid())
+  recoveryToken   String    @unique @db.VarChar(64)
+  sessionKey      String?   @db.VarChar(128)
+  userId          String?   @db.VarChar(191)
+  customerName    String?   @db.VarChar(191)
+  customerEmail   String?   @db.VarChar(191)
+  customerPhone   String?   @db.VarChar(20)
+  cartSnapshot    Json
+  totalBdt        Float
+  couponCode      String?   @db.VarChar(64)
+  status          String    @default("active") @db.VarChar(24)
+  convertedOrderId String?  @db.VarChar(191)
+  remindedAt      DateTime?
+  reminderCount   Int       @default(0)
+  recoveredAt     DateTime?
+  expiresAt       DateTime
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([sessionKey])
+  @@index([userId])
+  @@index([customerEmail])
+  @@index([customerPhone])
+  @@index([status, expiresAt])
+  @@index([status, updatedAt])
+  @@map("abandoned_checkouts")
+}
+
+// Shared marketing opt-out list (abandoned checkout now, renewal reminders later).
+model MarketingOptOut {
+  id         String   @id @default(cuid())
+  email      String?  @unique @db.VarChar(191)
+  phone      String?  @unique @db.VarChar(20)
+  source     String?  @db.VarChar(64)
+  optedOutAt DateTime @default(now())
+
+  @@map("marketing_opt_outs")
+}
+
+// Subscription tracking created when an order with a duration is delivered (Pillar 3).
+model OrderSubscription {
+  id              String    @id @default(cuid())
+  orderId         String
+  orderItemId     String?   @unique
+  productId       String
+  variantId       String?
+  userId          String?
+  customerName    String?
+  customerEmail   String?
+  customerPhone   String?
+  productTitle    String
+  variantTitle    String?
+  durationDays    Int
+  startsAt        DateTime
+  expiresAt       DateTime
+  renewalToken    String    @unique @db.VarChar(64)
+  status          String    @default("active") @db.VarChar(24)
+  renewedOrderId  String?
+  reminderPreSentAt DateTime?
+  reminderDueSentAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
+  @@index([userId])
+  @@index([customerEmail])
+  @@index([customerPhone])
+  @@index([status, expiresAt])
+  @@map("order_subscriptions")
+}
+
+// Every inbound payment webhook is logged here. (provider, externalEventId) is unique at DB level.
+model PaymentWebhookEvent {
+  id              String    @id @default(cuid())
+  provider        String    @db.VarChar(40)
+  externalEventId String    @db.VarChar(191)
+  orderId         String?   @db.VarChar(191)
+  status          String    @default("received") @db.VarChar(16)
+  payloadHash     String    @db.VarChar(64)
+  rawPayload      Json?
+  errorMessage    String?   @db.VarChar(500)
+  receivedAt      DateTime  @default(now())
+  processedAt     DateTime?
+
+  @@unique([provider, externalEventId])
+  @@index([orderId])
+  @@index([status, receivedAt])
+  @@map("payment_webhook_events")
+}

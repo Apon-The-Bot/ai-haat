@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createSubscriptionsForDeliveredOrder } from "@/lib/growth/subscriptions";
 import { requireAdminMfa } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { logAdminAudit } from "@/lib/audit-logger";
@@ -143,6 +144,8 @@ export async function POST(req: NextRequest) {
               : "Order Placed";
         }
         updateOrderStatus(order.orderNumber, jsonUpdates);
+        // Renewal engine: create expiry tracking when an order is marked delivered (never throws).
+        if (normalizedDelivery === "DELIVERED") await createSubscriptionsForDeliveredOrder(order.orderNumber);
       }
 
       // Log admin audit

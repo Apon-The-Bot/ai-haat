@@ -1,6 +1,7 @@
 "use client";
 
 import { MetaCatalogFeedCard } from "@/components/admin/MetaCatalogFeedCard";
+import GoogleFeedCard from "@/components/admin/GoogleFeedCard";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { graphVersions, META_EVENTS, metaTriggers, type MetaEventName } from "@/lib/analytics/meta-events";
@@ -140,6 +141,7 @@ export default function MetaIntegrationPage() {
         </section>
       </>}
       <MetaCatalogFeedCard />
+      <GoogleFeedCard />
     </main>
   );
 }

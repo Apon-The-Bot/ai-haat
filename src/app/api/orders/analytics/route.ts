@@ -12,7 +12,9 @@ export async function GET(req: NextRequest) {
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
   if (!checkRateLimit(`order-analytics:${auth.user.id}`, 20, 60_000).allowed) {
-    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+    return NextResponse.json({
+      // True when server-side GA4 purchase is configured: the browser must not send a duplicate purchase.
+      serverPurchaseEnabled: !!(process.env.GA4_API_SECRET && (process.env.GA4_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID)), error: "Rate limit exceeded" }, { status: 429 });
   }
   const reference = req.nextUrl.searchParams.get("orderId");
   if (!reference || !/^[A-Za-z0-9_-]{1,100}$/.test(reference)) {

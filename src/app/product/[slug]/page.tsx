@@ -5,6 +5,7 @@ import { getProductBySlug, getAllProducts } from "@/lib/products-db";
 import { PRODUCTS } from "@/data/products";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
 import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import { loadProductCardData } from "@/lib/og/product-card-data";
 import {
   buildProductJsonLdOffers,
   getDefaultProductMetaCatalogId,
@@ -50,9 +51,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const aeoMeta = await getAeoMetaForRender(product.slug);
   const imageAlt = aeoMeta.imageAlt?.trim() || product.name;
 
-  const imageUrl = product.image?.startsWith("http")
-    ? product.image
-    : `${SITE_URL}${product.image?.startsWith("/") ? "" : "/"}${product.image || "images/logo.png"}`;
+  const ogVer = (await loadProductCardData(product.slug))?.version ?? "missing";
+  const imageUrl = `${SITE_URL}/og/product/${encodeURIComponent(product.slug)}.png?v=${ogVer}`;
 
   const cleanDescription =
     product.shortDesc ||
@@ -86,8 +86,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       images: [
         {
           url: imageUrl,
-          width: 800,
-          height: 800,
+          width: 1200,
+          height: 630,
+          type: "image/png",
           alt: imageAlt,
         },
       ],

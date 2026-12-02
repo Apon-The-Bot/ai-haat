@@ -10,7 +10,12 @@ import { isSameOriginMutation } from "@/lib/security/csrf";
 import { generateGiftToken } from "@/lib/gifting/product-gifting";
 import { checkFeatureEntitlement } from "@/lib/user-control/user-control-service";
 import { consentId, META_CONSENT_COOKIE, metaClickCookie, metaUserAgent } from "@/lib/analytics/meta-consent";
+import { extractOrderAttribution } from "@/lib/analytics/order-attribution";
+import type { Prisma as PrismaNs } from "@prisma/client";
+
+type InputJsonObject = PrismaNs.InputJsonObject;
 import { trackServerPurchase } from "@/lib/analytics/server";
+import { resolveOrderItemsSourcing } from "@/lib/commerce/order-sourcing";
 
 export const dynamic = "force-dynamic";
 
@@ -302,9 +307,22 @@ export async function GET(req: NextRequest) {
       }
 
       const { metaConsentId, metaAttribution, ...visibleOrder } = orderDetail;
+      if (isAdmin) {
+        const sourcingMap = await resolveOrderItemsSourcing(visibleOrder.items);
+        return NextResponse.json({
+          success: true,
+          order: {
+            ...visibleOrder,
+            items: visibleOrder.items.map((it) => ({
+              ...it,
+              sourcing: sourcingMap.get(it.id),
+            })),
+          },
+        });
+      }
       return NextResponse.json({
         success: true,
-        order: isAdmin ? visibleOrder : {
+        order: {
           ...visibleOrder,
           notes: customerOrderNotes(visibleOrder.notes),
           timelineEvents: visibleOrder.timelineEvents.filter((event) => !event.note?.startsWith(legacyAdminNotePrefix)),
@@ -330,6 +348,12 @@ export async function GET(req: NextRequest) {
 
         if (paymentStatusFilter && paymentStatusFilter !== "ALL") {
           whereClause.paymentStatus = paymentStatusFilter;
+        }
+
+        // Traffic source filter. "direct" matches orders with no UTM source.
+        const utmSourceFilter = searchParams.get("utmSource");
+        if (utmSourceFilter && utmSourceFilter !== "ALL") {
+          whereClause.utmSource = utmSourceFilter === "direct" ? null : utmSourceFilter.slice(0, 120);
         }
 
         if (paymentMethodFilter && paymentMethodFilter !== "ALL") {
@@ -417,6 +441,10 @@ export async function GET(req: NextRequest) {
         slugLookup.set(p.slug, p.slug);
       }
 
+      const sourcingMap = isAdmin
+        ? await resolveOrderItemsSourcing(dbOrders.flatMap((o) => o.items))
+        : null;
+
       const formatted = dbOrders.map((o) => ({
         id: o.orderNumber || o.id,
         orderNumber: o.orderNumber || o.id,
@@ -435,6 +463,7 @@ export async function GET(req: NextRequest) {
           image: it.image,
           deliveryStatus: it.deliveryStatus,
           fulfillmentType: it.fulfillmentType,
+          ...(isAdmin && sourcingMap ? { sourcing: sourcingMap.get(it.id) } : {}),
         })),
         totalBDT: o.totalBDT,
         subtotalBDT: o.subtotalBDT,
@@ -540,6 +569,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
+    const orderAttribution = extractOrderAttribution({
+      cookieHeader: req.headers.get("cookie"),
+      payload: body,
+      ga4MeasurementId: process.env.GA4_MEASUREMENT_ID ?? null,
+    });
     const {
       orderNumber,
       orderId,
@@ -721,13 +755,19 @@ export async function POST(req: NextRequest) {
             hidePriceOnGift: hidePriceOnGift !== undefined ? Boolean(hidePriceOnGift) : true,
             giftClaimToken: generatedGiftToken,
             // Marketing Attribution (truncated for safety)
-            utmSource: typeof utmSource === 'string' ? utmSource.slice(0, 200) : undefined,
-            utmMedium: typeof utmMedium === 'string' ? utmMedium.slice(0, 200) : undefined,
-            utmCampaign: typeof utmCampaign === 'string' ? utmCampaign.slice(0, 200) : undefined,
+            // Sanitized attribution (see src/lib/analytics/order-attribution.ts). Never affects pricing or payment.
+            utmSource: orderAttribution.utmSource ?? undefined,
+            utmMedium: orderAttribution.utmMedium ?? undefined,
+            utmCampaign: orderAttribution.utmCampaign ?? undefined,
             utmContent: typeof utmContent === 'string' ? utmContent.slice(0, 200) : undefined,
             utmTerm: typeof utmTerm === 'string' ? utmTerm.slice(0, 200) : undefined,
-            landingPage: typeof landingPage === 'string' ? landingPage.slice(0, 500) : undefined,
-            referrer: typeof referrer === 'string' ? referrer.slice(0, 500) : undefined,
+            landingPage: orderAttribution.landingPage ?? undefined,
+            referrer: orderAttribution.referrer ?? undefined,
+            fbclid: orderAttribution.fbclid ?? undefined,
+            gclid: orderAttribution.gclid ?? undefined,
+            ga4ClientId: orderAttribution.ga4ClientId ?? undefined,
+            ga4SessionId: orderAttribution.ga4SessionId ?? undefined,
+            attributionData: (orderAttribution.attributionData ?? undefined) as InputJsonObject | undefined,
             items: {
               create: quote.items.map((p: any) => ({
                 productId: p.productId,
@@ -816,6 +856,13 @@ export async function POST(req: NextRequest) {
         console.warn("[Cart Conversion Guard Warning]:", cartConvErr);
       }
     }
+
+    // Link the checkout draft cookie (if any) to this order so abandonment suppression is token-based.
+    const { linkCheckoutDraftToOrder } = await import("@/lib/growth/abandoned-checkout");
+    await linkCheckoutDraftToOrder(req.cookies.get("aihaat_checkout_draft")?.value, generatedNumber);
+    // Renewal engine: link the /renew/[token] subscription to this order (status stays active until paid).
+    const { linkRenewalToOrder } = await import("@/lib/growth/subscriptions");
+    await linkRenewalToOrder(req.cookies.get("aihaat_renewal_token")?.value, generatedNumber);
 
     // 3.1 Affiliate Commission Attribution (non-blocking)
     try {

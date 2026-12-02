@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { loadCatalogFeedInputs } from "@/lib/seo/catalog-feed-shared";
 import { prisma } from "@/lib/prisma";
 import { resolveProductConfiguration } from "@/lib/commerce/resolver";
 import { loadProviderAvailabilityMap, resolveProductStockSummary } from "@/lib/commerce/provider-stock";
@@ -26,6 +27,8 @@ const g = globalThis as typeof globalThis & { __aihaatMetaFeedCache?: MetaFeedCa
 
 export function invalidateMetaCatalogCache(): void {
   g.__aihaatMetaFeedCache = null;
+  // Keep the Google Merchant feed in step with every catalog/price/stock change.
+  (globalThis as typeof globalThis & { __aihaatGoogleFeedCache?: unknown }).__aihaatGoogleFeedCache = null;
 }
 
 export function getMetaCatalogCacheStats(): Omit<MetaFeedCacheEntry, "xml" | "expiresAt"> | null {
@@ -121,33 +124,7 @@ export async function buildMetaCatalogFeed(options?: { forceRefresh?: boolean })
     return g.__aihaatMetaFeedCache;
   }
 
-  const [products, inactiveOrDraftCount, overrides, providerAvailability] = await Promise.all([
-    prisma.product.findMany({
-      where: {
-        status: "ACTIVE",
-        visibility: "PUBLIC",
-        archivedAt: null,
-        slug: { not: { startsWith: "test-" } },
-      },
-      include: {
-        variations: { orderBy: { sortOrder: "asc" } },
-        digitalStocks: { where: { status: "AVAILABLE" }, select: { variationId: true } },
-        productSuppliers: {
-          where: { isActive: true },
-          select: { variationId: true, supplierSku: true, notes: true, updatedAt: true, supplier: { select: { code: true } } },
-        },
-      },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    }),
-    prisma.product.count({
-      where: {
-        slug: { not: { startsWith: "test-" } },
-        OR: [{ status: { not: "ACTIVE" } }, { visibility: { not: "PUBLIC" } }, { archivedAt: { not: null } }],
-      },
-    }),
-    readAllMetaCatalogOverrides(),
-    loadProviderAvailabilityMap(),
-  ]);
+  const { products, draftCount: inactiveOrDraftCount, overrides, providerAvailability } = await loadCatalogFeedInputs();
 
   let excludedCount = 0;
   let skippedInvalidCount = 0;

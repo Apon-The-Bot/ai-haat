@@ -3,7 +3,9 @@ import { trackServerPurchase } from "@/lib/analytics/server";
 import { prisma } from "@/lib/prisma";
 import { updateOrderStatus } from "@/lib/orders-db";
 import { creditLocalWalletBalance, recordLocalTransaction } from "@/lib/wallet-db";
-import { tryAutoFulfillOrder } from "@/lib/commerce/inventory";
+import { runLockedFulfillment, recordWebhookEvent, markWebhookEvent } from "@/lib/payments/payment-confirmation";
+import { sendCriticalAlert } from "@/lib/monitoring/telegram-alert";
+import { webhookAlertKey } from "@/lib/payments/payment-confirmation-core";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +32,18 @@ export async function POST(req: NextRequest) {
 
     if (!transactionRef && !orderId) {
       return NextResponse.json({ success: false, error: "Missing transaction reference" }, { status: 400 });
+    }
+
+    // Idempotency log: a payment already marked processed is acknowledged without side effects.
+    const eventLog = await recordWebhookEvent({
+      provider: "piprapay",
+      externalEventId: transactionRef || orderId,
+      orderId: orderId || null,
+      rawBody: JSON.stringify(body),
+      parsed: body,
+    });
+    if (eventLog.decision === "duplicate") {
+      return NextResponse.json({ success: true, duplicate: true });
     }
 
     let isVerifiedSuccess = false;
@@ -86,6 +100,10 @@ export async function POST(req: NextRequest) {
           }
         } catch (fetchErr: any) {
           clearTimeout(timeout);
+          void sendCriticalAlert(webhookAlertKey("piprapay"), "Payment gateway verification failed", {
+            provider: "piprapay",
+            reason: fetchErr?.name === "AbortError" ? "timeout" : "network_error",
+          });
           if (fetchErr.name === "AbortError") {
             console.error("[PipraPay Webhook] Verification request timed out");
           } else {
@@ -221,6 +239,7 @@ export async function POST(req: NextRequest) {
           },
           data: {
             paymentStatus: "VERIFIED",
+            paymentVerifiedAt: new Date(),
             deliveryStatus: "PROCESSING",
             trxId: realTrxId || undefined,
           },
@@ -263,7 +282,8 @@ export async function POST(req: NextRequest) {
           }).catch(console.error);
 
           // Trigger Instant Auto-Fulfillment (non-critical, outside atomic path)
-          await tryAutoFulfillOrder(matchedOrderId);
+          await runLockedFulfillment(matchedOrderId);
+          await markWebhookEvent(eventLog.eventId, "processed");
 
           // Process Affiliate Commission if applicable (non-blocking)
           try {
