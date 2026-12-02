@@ -1,10 +1,17 @@
 <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="placeholderMarkGrad" x1="0" y1="0" x2="0" y2="599" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7600" />
+      <stop offset="55%" stop-color="#FE5A00" />
+      <stop offset="100%" stop-color="#F73C00" />
+    </linearGradient>
+  </defs>
   <rect width="400" height="400" rx="16" fill="#FFF9F5"/>
   <rect x="1" y="1" width="398" height="398" rx="15" stroke="#E8E8EE" stroke-width="2"/>
-  <g transform="translate(150, 130)">
-    <path d="M38 12L12 76H26L45 28L54 50H42L36 64H60L65 76H78L52 12H38Z" fill="#1A1D26"/>
-    <path d="M48 36H78V48H64V64H78V76H48V64H52V48H48V36Z" fill="#FC5C03"/>
-    <polygon points="36,64 48,36 60,64" fill="#FC5C03"/>
+  <g transform="translate(141, 138) scale(0.13)">
+    <polygon points="0,599 363.5,0 500.2,0 603.6,260.5 476.3,260.5 424.7,137.9 144.2,599" fill="url(#placeholderMarkGrad)"/>
+    <polygon points="266.5,599 387.8,399.1 492.4,599" fill="url(#placeholderMarkGrad)"/>
+    <polygon points="782.6,0 910,0 910,599 782.6,599 782.6,395.6 605.2,395.6 698,599 564,599 410,292.1 782.6,292.1" fill="url(#placeholderMarkGrad)"/>
   </g>
   <text x="200" y="250" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" fill="#1A1D26" text-anchor="middle">AI Haat</text>
   <text x="200" y="275" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#7A8190" text-anchor="middle">PREMIUM DIGITAL PRODUCT</text>

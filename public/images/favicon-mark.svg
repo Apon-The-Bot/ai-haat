@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 599" fill="none">
+  <defs>
+    <linearGradient id="aihaatMarkGrad" x1="0" y1="0" x2="0" y2="599" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7600" />
+      <stop offset="55%" stop-color="#FE5A00" />
+      <stop offset="100%" stop-color="#F73C00" />
+    </linearGradient>
+  </defs>
+  <polygon points="0,599 363.5,0 500.2,0 603.6,260.5 476.3,260.5 424.7,137.9 144.2,599" fill="url(#aihaatMarkGrad)" />
+  <polygon points="266.5,599 387.8,399.1 492.4,599" fill="url(#aihaatMarkGrad)" />
+  <polygon points="782.6,0 910,0 910,599 782.6,599 782.6,395.6 605.2,395.6 698,599 564,599 410,292.1 782.6,292.1" fill="url(#aihaatMarkGrad)" />
+</svg>

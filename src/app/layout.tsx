@@ -85,11 +85,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico?v=4", sizes: "16x16 32x32 48x48 64x64" },
-      { url: "/icons/icon-192.png?v=4", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=5", sizes: "16x16 32x32 48x48 64x64" },
+      { url: "/icons/icon-192.png?v=5", type: "image/png", sizes: "192x192" },
     ],
-    shortcut: ["/favicon.ico?v=4"],
-    apple: [{ url: "/apple-touch-icon.png?v=4", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon.ico?v=5"],
+    apple: [{ url: "/apple-touch-icon.png?v=5", sizes: "180x180", type: "image/png" }],
   },
 };
 

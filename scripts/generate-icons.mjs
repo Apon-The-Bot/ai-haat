@@ -1,15 +1,15 @@
-// Generates the PWA and favicon set from public/images/favicon-mark.png. Run: node scripts/generate-icons.mjs
+// Generates the PWA and favicon set from public/images/favicon-mark.svg. Run: node scripts/generate-icons.mjs
 import sharp from "sharp";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const SOURCE = path.resolve("public/images/favicon-mark.png");
+const SOURCE = path.resolve("public/images/favicon-mark.svg");
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 const WHITE = { r: 0xff, g: 0xff, b: 0xff, alpha: 1 };
 
 async function renderMonochromeIcon(size, background = TRANSPARENT, logoRatio = 1) {
   const inner = Math.max(1, Math.round(size * logoRatio));
-  const mark = await sharp(SOURCE)
+  const mark = await sharp(SOURCE, { density: 300 })
     .resize(inner, inner, { fit: "contain", background: TRANSPARENT, kernel: sharp.kernel.lanczos3 })
     .ensureAlpha()
     .png()

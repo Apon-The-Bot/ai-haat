@@ -9,6 +9,11 @@
       <stop offset="0%" stop-color="#FE7113" />
       <stop offset="100%" stop-color="#FC5C03" />
     </linearGradient>
+    <linearGradient id="ogMarkGrad" x1="0" y1="0" x2="0" y2="599" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7600" />
+      <stop offset="55%" stop-color="#FE5A00" />
+      <stop offset="100%" stop-color="#F73C00" />
+    </linearGradient>
     <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#232733" stop-opacity="0.8" />
       <stop offset="100%" stop-color="#1A1D26" stop-opacity="0.6" />
@@ -79,10 +84,12 @@
     <!-- Central Badge -->
     <rect x="0" y="0" width="240" height="240" rx="40" fill="url(#cardGrad)" stroke="#FC5C03" stroke-width="2"/>
     <circle cx="120" cy="120" r="85" fill="#FFFFFF" fill-opacity="0.05"/>
-    <!-- Stylized AH Monogram -->
-    <path d="M75 160L108 80H126L158 160H140L131 138H102L93 160H75Z" fill="#FFFFFF"/>
-    <path d="M117 102L127 125H106L117 102Z" fill="#15171E"/>
-    <path d="M125 118H165V132H145V160H130V132H125V118Z" fill="url(#primaryGrad)"/>
+    <!-- Official AI Haat Brand Mark -->
+    <g transform="translate(63, 78) scale(0.125)">
+      <polygon points="0,599 363.5,0 500.2,0 603.6,260.5 476.3,260.5 424.7,137.9 144.2,599" fill="url(#ogMarkGrad)"/>
+      <polygon points="266.5,599 387.8,399.1 492.4,599" fill="url(#ogMarkGrad)"/>
+      <polygon points="782.6,0 910,0 910,599 782.6,599 782.6,395.6 605.2,395.6 698,599 564,599 410,292.1 782.6,292.1" fill="url(#ogMarkGrad)"/>
+    </g>
     <text x="120" y="195" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="900" fill="#FE7113" letter-spacing="2">aihaat.shop</text>
   </g>
 </svg>
