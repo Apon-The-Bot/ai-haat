@@ -7,7 +7,7 @@ import {dispatch} from "./dispatch";
 import {observeGroupReceipts} from "./group-receipts";
 
 // One account per invocation. Socket lifetime is shorter than its 45s DB lease.
-export async function runDueBatch() {
+export async function runDueBatch(options?: { maxBatch?: number }) {
   const now=new Date();
   const requested=Number(process.env.WHATSAPP_CRON_SOCKET_MS ?? 25000);
   const budgetMs=Number.isFinite(requested)?Math.max(8000,Math.min(30000,requested)):25000;
@@ -70,7 +70,8 @@ export async function runDueBatch() {
       return {outcome:"connection-unavailable"};
     }
     connectionMs=Date.now()-now.getTime();
-    for(let i=0;i<3 && !closed && !storeFailed && Date.now()<deadline-7000;i++) {
+    const batchCap=Math.max(1,Math.min(10,Math.floor(options?.maxBatch ?? 3)));
+    for(let i=0;i<batchCap && !closed && !storeFailed && Date.now()<deadline-7000;i++) {
       if(!await Promise.race([dispatch(owner,client,()=>!closed && Date.now()<deadline),expired])) break;
       accepted++;
     }

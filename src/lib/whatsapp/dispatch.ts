@@ -64,7 +64,8 @@ export async function dispatch(owner:Owner,socket:WASocket,withinBudget=()=>true
     const since=new Date(Date.now()-3600000);
     const count=(contactOnly:boolean)=>tx.whatsappJob.count({where:{submittedAt:{gte:since},
       ...(contactOnly?{destination:jid}:{}),contact:{accountId:owner.accountId}}});
-    if(await count(false)>=60 || await count(true)>=6) {
+    const contactQuota = job.contact.actor === "admin-order-alerts" ? 60 : 6;
+    if(await count(false)>=60 || await count(true)>=contactQuota) {
       await tx.whatsappJob.updateMany({where:processing,data:{...release,status:"Scheduled",retryAt:new Date(Date.now()+60000),errorCode:"QUOTA_WAIT"}});
       return {count:0};
     }

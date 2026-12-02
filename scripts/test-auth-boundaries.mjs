@@ -136,6 +136,7 @@ const orders = loadModule("../src/app/api/orders/route.ts", {
   } },
   "@/lib/orders-db": { saveOrder: () => {} },
   "@/utils/telegram": { sendNewOrderTelegramAlert: async () => {} },
+  "@/lib/whatsapp/order-alerts": { sendNewOrderWhatsAppAlert: async () => {} },
   "@/lib/commerce/pricing": { calculateOrderQuote: async () => ({
     isValid: true, quote: { items: [], totalBDT: 100, subtotalBDT: 100, discountBDT: 0 },
   }) },
@@ -560,7 +561,7 @@ const pollDeps = {
 const listForPoll = loadModule("../src/app/api/orders/route.ts", {
   ...common, ...pollDeps,
   crypto: await import("node:crypto"),
-  "@/utils/telegram": {}, "@/lib/commerce/pricing": {}, "@/lib/audit-logger": {},
+  "@/utils/telegram": {}, "@/lib/whatsapp/order-alerts": {}, "@/lib/commerce/pricing": {}, "@/lib/audit-logger": {},
   "@/lib/gifting/product-gifting": {}, "@/lib/analytics/meta-consent": {}, "@/lib/analytics/server": {},
   "@/lib/analytics/order-attribution": { extractOrderAttribution: () => ({}) },
   "@/lib/commerce/abandoned-cart": { markCartConverted: async () => {} },

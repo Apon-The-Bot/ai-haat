@@ -241,6 +241,7 @@ export async function GET(req: NextRequest) {
 
           // Trigger Instant Auto-Fulfillment (non-critical, outside atomic path)
           await runLockedFulfillment(orderId);
+          await import("@/lib/whatsapp/order-alerts").then((m) => m.notifyPaymentVerifiedWhatsAppByOrderId(orderRecord.id, realTrxId || transactionRef)).catch(() => {});
 
           // Process Affiliate Commission if applicable (non-blocking)
           try {

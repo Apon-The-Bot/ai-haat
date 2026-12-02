@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Messages } from "./Messages";
+import { WhatsAppOrderAlertsPanel } from "@/components/admin/WhatsAppOrderAlertsPanel";
 import styles from "./whatsapp.module.css";
 
 type Account = {id:string; label:string; state:string; qr:string|null;pairing:string|null};
@@ -38,7 +39,8 @@ export default function WhatsAppAutomation() {
     } catch (e) { setError(e instanceof Error ? e.message : "Account action failed"); }
     finally { setBusy(false); }
   }
-  return <main className={styles.workspace}>
+  return <div className="max-w-[1440px] mx-auto space-y-6 pb-12">
+  <main className={styles.workspace} style={{ paddingBottom: 0 }}>
     <header><span className={styles.eyebrow}>COMMUNICATIONS HUB</span>
     <h1>WhatsApp Automation</h1>
     <p>Connect your accounts, manage recipients and organize your messages.</p></header>
@@ -77,5 +79,7 @@ export default function WhatsAppAutomation() {
     {accounts.length > 0 && <><label>Sending account <select value={selected || accounts[0].id}
       onChange={e=>setSelected(e.target.value)}>{accounts.map(a=><option key={a.id} value={a.id}>{a.label}</option>)}</select></label>
       <Messages key={selected || accounts[0].id} accountId={selected || accounts[0].id}/></>}
-  </main>;
+  </main>
+  <WhatsAppOrderAlertsPanel hideManageLink />
+  </div>;
 }

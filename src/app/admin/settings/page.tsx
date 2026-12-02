@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Settings, Globe, ShoppingBag, CreditCard, Bell, Shield, Save, Check, RefreshCw, Send, MessageSquare, Mail, Lock, Smartphone, Info } from "@/components/animated-icons/lucide";
+import { Settings, Globe, ShoppingBag, CreditCard, Bell, Shield, Save, Check, RefreshCw, Send, MessageSquare, Mail, Lock, Smartphone, Info, Star } from "@/components/animated-icons/lucide";
 import { useToast } from "@/context/ToastContext";
 import { SafeImage } from "@/components/SafeImage";
+import { WhatsAppOrderAlertsPanel } from "@/components/admin/WhatsAppOrderAlertsPanel";
+import { TrustpilotSettingsPanel } from "@/components/admin/TrustpilotSettingsPanel";
 
 export default function AdminSettingsPage() {
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<"GENERAL" | "COMMERCE" | "GATEWAYS" | "NOTIFICATIONS" | "SECURITY">("GENERAL");
+  const [activeTab, setActiveTab] = useState<"GENERAL" | "COMMERCE" | "GATEWAYS" | "NOTIFICATIONS" | "TRUSTPILOT" | "SECURITY">("GENERAL");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -207,7 +209,7 @@ export default function AdminSettingsPage() {
             Settings & Operations
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Configure site branding, commerce policies, payment gateways, instant Telegram alerts, and security guards.
+            Configure site branding, commerce policies, payment gateways, instant Telegram &amp; WhatsApp alerts, and security guards.
           </p>
         </div>
 
@@ -226,7 +228,8 @@ export default function AdminSettingsPage() {
           { id: "GENERAL", label: "General & Branding", icon: Globe },
           { id: "COMMERCE", label: "Commerce Defaults", icon: ShoppingBag },
           { id: "GATEWAYS", label: "Payment Gateways", icon: CreditCard },
-          { id: "NOTIFICATIONS", label: "Telegram Notifications", icon: Bell },
+          { id: "NOTIFICATIONS", label: "Alerts (Telegram & WhatsApp)", icon: Bell },
+          { id: "TRUSTPILOT", label: "Trustpilot Reviews", icon: Star },
           { id: "SECURITY", label: "Security & MFA", icon: Shield },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -472,8 +475,10 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      {/* TAB 4: TELEGRAM NOTIFICATIONS */}
+      {/* TAB 4: TELEGRAM & WHATSAPP NOTIFICATIONS */}
       {activeTab === "NOTIFICATIONS" && (
+        <div className="space-y-6">
+        <WhatsAppOrderAlertsPanel />
         <form onSubmit={handleSaveTelegram} className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
           <div className="border-b border-slate-100 pb-4">
             <h3 className="text-base font-black text-slate-900">Telegram Instant Bot Notifications</h3>
@@ -557,7 +562,11 @@ export default function AdminSettingsPage() {
             </button>
           </div>
         </form>
+        </div>
       )}
+
+      {/* TAB 4B: TRUSTPILOT */}
+      {activeTab === "TRUSTPILOT" && <TrustpilotSettingsPanel />}
 
       {/* TAB 5: SECURITY OVERVIEW */}
       {activeTab === "SECURITY" && (

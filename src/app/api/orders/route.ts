@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAllOrders, saveOrder, updateOrderStatus, findOrderByNumberOrPhone } from "@/lib/orders-db";
 import { sendNewOrderTelegramAlert } from "@/utils/telegram";
+import { sendNewOrderWhatsAppAlert } from "@/lib/whatsapp/order-alerts";
 import { calculateOrderQuote } from "@/lib/commerce/pricing";
 import { logAdminAudit } from "@/lib/audit-logger";
 import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
@@ -268,6 +269,14 @@ export async function GET(req: NextRequest) {
                       type: true,
                       batchRef: true,
                       costPriceBDT: true,
+                      notes: true,
+                      supplier: { select: { name: true, code: true, telegram: true } },
+                      batch: {
+                        select: {
+                          batchRef: true,
+                          supplier: { select: { name: true, code: true, telegram: true } },
+                        },
+                      },
                     },
                   }
                 : false,
@@ -916,7 +925,7 @@ export async function POST(req: NextRequest) {
       console.warn("[Order Created Notification Warning]:", notifErr);
     }
 
-    // 5. Dispatch Telegram Alert (if configured)
+    // 5. Dispatch Telegram & WhatsApp Order Alerts (if configured)
     try {
       await sendNewOrderTelegramAlert({
         orderNumber: generatedNumber,
@@ -932,6 +941,23 @@ export async function POST(req: NextRequest) {
       });
     } catch (teleErr) {
       console.warn("[Telegram Dispatch Warning]:", teleErr);
+    }
+
+    try {
+      await sendNewOrderWhatsAppAlert({
+        orderNumber: generatedNumber,
+        customerName,
+        customerPhone,
+        customerEmail: customerEmail || "customer@aihaat.shop",
+        items: quote.items || [],
+        totalBDT: quote.totalBDT,
+        paymentMethod: paymentMethod || "gateway",
+        senderNumber: senderNumber || undefined,
+        trxId: trxId || undefined,
+        notes,
+      });
+    } catch (waErr) {
+      console.warn("[WhatsApp Order Alert Warning]:", waErr);
     }
 
     return NextResponse.json({

@@ -11,6 +11,7 @@ import { Product } from "@/types";
 import { useToast } from "@/context/ToastContext";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { BulkActionBar, BulkActionItem } from "@/components/admin/BulkActionBar";
+import { ProductSuppliersCell } from "@/components/admin/ProductSuppliersCell";
 
 export default function AdminProductsPage() {
   const { showToast } = useToast();
@@ -20,6 +21,7 @@ export default function AdminProductsPage() {
   // Filters
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [supplierFilter, setSupplierFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [fulfillmentFilter, setFulfillmentFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
@@ -98,16 +100,41 @@ export default function AdminProductsPage() {
     return ["ALL", ...Array.from(cats)];
   }, [productList]);
 
+  // Unique suppliers for dropdown
+  const supplierOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const prod of productList) {
+      for (const sup of prod.suppliers ?? []) {
+        map.set(sup.id || sup.code, sup.name || sup.code);
+      }
+    }
+    return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+  }, [productList]);
+
   // Filtering logic
   const filtered = useMemo(() => {
     return productList.filter((p) => {
+      const q = search.toLowerCase();
       const matchSearch =
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.category.toLowerCase().includes(search.toLowerCase()) ||
-        p.slug.toLowerCase().includes(search.toLowerCase()) ||
-        (p.sku && p.sku.toLowerCase().includes(search.toLowerCase()));
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        (p.sku && p.sku.toLowerCase().includes(q)) ||
+        Boolean(
+          p.suppliers?.some(
+            (s) =>
+              s.name.toLowerCase().includes(q) ||
+              s.code.toLowerCase().includes(q) ||
+              (s.telegram && s.telegram.toLowerCase().includes(q))
+          )
+        );
 
       const matchCategory = categoryFilter === "ALL" || p.category === categoryFilter;
+      const matchSupplier =
+        supplierFilter === "ALL" ||
+        (supplierFilter === "NONE"
+          ? !p.suppliers || p.suppliers.length === 0
+          : Boolean(p.suppliers?.some((s) => (s.id || s.code) === supplierFilter)));
       const matchStatus = statusFilter === "ALL" || p.status === statusFilter;
       const matchFulfillment = fulfillmentFilter === "ALL" || 
         (fulfillmentFilter === "AUTO" && p.fulfillmentMode === "AUTO") ||
@@ -117,13 +144,14 @@ export default function AdminProductsPage() {
         (stockFilter === "IN_STOCK" && (p.digitalStock || 0) > 0) ||
         (stockFilter === "LOW_OUT" && (!p.inStock || (p.digitalStock ?? 0) <= 0));
 
-      return matchSearch && matchCategory && matchStatus && matchFulfillment && matchStock;
+      return matchSearch && matchCategory && matchSupplier && matchStatus && matchFulfillment && matchStock;
     });
-  }, [productList, search, categoryFilter, statusFilter, fulfillmentFilter, stockFilter]);
+  }, [productList, search, categoryFilter, supplierFilter, statusFilter, fulfillmentFilter, stockFilter]);
 
   const showProductMetric = (status: string, stock = "ALL") => {
     setSearch("");
     setCategoryFilter("ALL");
+    setSupplierFilter("ALL");
     setFulfillmentFilter("ALL");
     setStatusFilter(status);
     setStockFilter(stock);
@@ -463,7 +491,7 @@ export default function AdminProductsPage() {
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
                 type="text"
-                placeholder="Search Name, Slug, SKU, Category..."
+                placeholder="Search Name, Slug, SKU, Supplier..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-hidden focus:border-[#FC5C03] transition-all"
@@ -473,9 +501,21 @@ export default function AdminProductsPage() {
             <select 
                 value={categoryFilter} 
                 onChange={e => setCategoryFilter(e.target.value)}
-                className="w-full sm:w-48 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 outline-hidden"
+                className="w-full sm:w-44 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 outline-hidden"
             >
                 {categories.map(c => <option key={c as string} value={c as string}>{c === "ALL" ? "All Categories" : c as string}</option>)}
+            </select>
+
+            <select
+                value={supplierFilter}
+                onChange={(e) => setSupplierFilter(e.target.value)}
+                className="w-full sm:w-44 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 outline-hidden"
+            >
+                <option value="ALL">All Suppliers</option>
+                {supplierOptions.map(([id, name]) => (
+                  <option key={id} value={id}>{name}</option>
+                ))}
+                <option value="NONE">No Supplier</option>
             </select>
             
             <select 
@@ -610,7 +650,7 @@ export default function AdminProductsPage() {
       {/* Product Data Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-700 min-w-[800px]">
+          <table className="w-full text-left text-sm text-slate-700 min-w-[960px]">
             <thead className="bg-slate-50/70 text-slate-500 border-b border-slate-200/80 text-xs font-bold uppercase tracking-wider">
               <tr>
                 <th className="py-4 px-4 w-10">
@@ -627,6 +667,7 @@ export default function AdminProductsPage() {
                 <th className="py-4 px-2">Product Info</th>
                 <th className="py-4 px-2">Type & Stock</th>
                 <th className="py-4 px-2">Price</th>
+                <th className="py-4 px-2">Suppliers</th>
                 <th className="py-4 px-2 text-center">Status</th>
                 <th className="py-4 px-2 text-right">Actions</th>
               </tr>
@@ -721,6 +762,11 @@ export default function AdminProductsPage() {
                         </span>
                       )}
                     </div>
+                  </td>
+
+                  {/* Suppliers */}
+                  <td className="py-4 px-2">
+                    <ProductSuppliersCell suppliers={prod.suppliers} />
                   </td>
 
                   {/* Status */}

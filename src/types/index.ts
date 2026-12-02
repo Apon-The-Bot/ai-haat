@@ -34,6 +34,15 @@ export interface Review {
   createdAt?: string;
 }
 
+export interface ProductSupplierSummary {
+  id: string;
+  name: string;
+  code: string;
+  telegram?: string | null;
+  isPreferred?: boolean;
+  inStock?: boolean;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -77,6 +86,7 @@ export interface Product {
   digitalStock?: number;
   stockCount?: number;
   availableStockCount?: number;
+  suppliers?: ProductSupplierSummary[];
 }
 
 export interface CartItem {

@@ -9,6 +9,7 @@ import {
   recordLocalTransaction,
 } from "@/lib/wallet-db";
 import { sendTelegramMessage } from "@/utils/telegram";
+import { sendPaymentVerifiedWhatsAppAlert } from "@/lib/whatsapp/order-alerts";
 import { runLockedFulfillment } from "@/lib/payments/payment-confirmation";
 import { isSameOriginMutation } from "@/lib/security/csrf";
 import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
@@ -56,6 +57,14 @@ export async function POST(req: NextRequest) {
     // All financial checks and mutations must happen inside a single atomic transaction
     let remainingBalance = 0;
     let requiredAmount = 0;
+    let paidOrderSnapshot: {
+      id: string;
+      orderNumber: string;
+      customerName: string;
+      customerPhone: string;
+      notes: string | null;
+      items: Array<{ productName: string; variationName: string; quantity: number; priceBDT: number }>;
+    } | null = null;
 
     try {
       const txResult = await prisma.$transaction(async (tx) => {
@@ -66,6 +75,11 @@ export async function POST(req: NextRequest) {
               { orderNumber: cleanOrderId },
               { id: cleanOrderId },
             ],
+          },
+          include: {
+            items: {
+              select: { productName: true, variationName: true, quantity: true, priceBDT: true },
+            },
           },
         });
 
@@ -177,6 +191,7 @@ export async function POST(req: NextRequest) {
         return { requiredAmount, orderRecord };
       });
 
+      paidOrderSnapshot = txResult.orderRecord;
       // 2b. Attempt Instant Auto-Fulfillment (OUTSIDE transaction — non-critical)
       await trackServerPurchase(cleanOrderId);
       await runLockedFulfillment(cleanOrderId);
@@ -244,6 +259,25 @@ export async function POST(req: NextRequest) {
       `);
     } catch (tErr) {
       console.warn("[Telegram Dispatch Warning]:", tErr);
+    }
+
+    try {
+      if (paidOrderSnapshot) {
+        await sendPaymentVerifiedWhatsAppAlert({
+          eventKey: `payment_verified_${paidOrderSnapshot.id}`,
+          orderNumber: paidOrderSnapshot.orderNumber,
+          customerName: paidOrderSnapshot.customerName,
+          customerPhone: paidOrderSnapshot.customerPhone,
+          customerEmail,
+          items: paidOrderSnapshot.items,
+          totalBDT: requiredAmount,
+          paymentMethod: "WALLET BALANCE",
+          trxId: `WAL-${cleanOrderId}`,
+          notes: paidOrderSnapshot.notes,
+        });
+      }
+    } catch (waErr) {
+      console.warn("[WhatsApp Order Alert Warning]:", waErr);
     }
 
     return NextResponse.json({

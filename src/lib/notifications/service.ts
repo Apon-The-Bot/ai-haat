@@ -202,6 +202,9 @@ export async function dispatchNotificationEvent(event: NotificationEventInput): 
       }
     }
 
+    // 6b. Dispatch Admin WhatsApp Order/Stock Alerts (non-blocking side effect)
+    await dispatchWhatsAppAdminAlertForEvent(event).catch(() => {});
+
     // 7. Update Event Final Status
     if (allChannelsSucceeded) {
       await prisma.notificationEvent.update({
@@ -531,4 +534,40 @@ async function dispatchTelegramForEvent(event: NotificationEventInput) {
   }
 
   return dispatchTelegramAlert(textHtml.trim());
+}
+
+async function dispatchWhatsAppAdminAlertForEvent(event: NotificationEventInput) {
+  const p = event.payload;
+  if (event.eventType === NOTIFICATION_EVENTS.PAYMENT_VERIFIED) {
+    const { sendPaymentVerifiedWhatsAppAlert } = await import("@/lib/whatsapp/order-alerts");
+    await sendPaymentVerifiedWhatsAppAlert({
+      eventKey: `payment_verified_${p.orderId || p.orderNumber || event.entityId || event.dedupeKey}`,
+      orderNumber: String(p.orderNumber || p.orderId || event.entityId || "ORDER"),
+      customerName: p.customerName,
+      customerPhone: p.customerPhone,
+      customerEmail: p.customerEmail || event.recipientEmail,
+      items: Array.isArray(p.items) ? p.items : undefined,
+      totalBDT: Number(p.amountBDT ?? p.totalBDT ?? 0),
+      paymentMethod: p.paymentMethod || "GATEWAY",
+      trxId: p.trxId,
+    });
+  } else if (event.eventType === NOTIFICATION_EVENTS.LOW_STOCK) {
+    const { sendStockWhatsAppAlert } = await import("@/lib/whatsapp/order-alerts");
+    await sendStockWhatsAppAlert({
+      eventKey: event.dedupeKey,
+      title: "স্টক সতর্কতা (LOW STOCK)",
+      productName: String(p.productName || "Product"),
+      variationName: p.variationName,
+      details: `মজুদ: ${p.availableCount ?? "?"} টি (সীমা: ${p.threshold ?? "?"}) • সাপ্লায়ার: ${p.supplierName || "Default"}`,
+    });
+  } else if (event.eventType === NOTIFICATION_EVENTS.OUT_OF_STOCK) {
+    const { sendStockWhatsAppAlert } = await import("@/lib/whatsapp/order-alerts");
+    await sendStockWhatsAppAlert({
+      eventKey: event.dedupeKey,
+      title: "স্টক শেষ! (OUT OF STOCK AFTER PAYMENT)",
+      productName: String(p.productName || "Product"),
+      variationName: p.variationName,
+      details: `অর্ডার #${p.orderNumber || ""} (৳${p.paidAmountBDT ?? ""}) এর পেমেন্ট সম্পন্ন হলেও স্টক খালি!`,
+    });
+  }
 }

@@ -20,6 +20,8 @@ Preserve public URLs, API methods and payloads, auth/authorization checks, payme
 
 Do not deploy, change production environment variables, apply production migrations, register production cron jobs, or send live WhatsApp messages as part of a refactor unless that action is explicitly authorized in the current task.
 
+After completing and fully verifying any major feature or fix (passing `typecheck`, `architecture:check`, `lint`, `build`, `node scripts/check-secrets.mjs`, and `node scripts/test-auth-boundaries.mjs`), commit only the intended files cleanly and push to `origin/main` automatically unless explicitly told not to push.
+
 ## Conventions
 
 Use the existing `@/*` alias for imports from `src`. Keep feature-specific code near its route/domain and move code to shared locations only when ownership is genuinely cross-feature. Avoid broad barrel files and new circular dependencies. Keep server-only code out of client modules. Maintain readable files; manually maintained source files must be 300 physical lines or fewer. Existing oversized files are tracked as a baseline in `docs/refactoring/BASELINE.md`; new oversized files fail the checker. Generated, vendored, lock, build, and report artifacts are excluded by the checker.

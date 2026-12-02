@@ -1,11 +1,11 @@
 const cspHeader = `
   default-src 'self';
-  script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://accounts.google.com;
+  script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://accounts.google.com https://widget.trustpilot.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' blob: data: https: https://images.unsplash.com https://via.placeholder.com https://lh3.googleusercontent.com https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com;
   font-src 'self' data: https://fonts.gstatic.com;
-  connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com https://accounts.google.com https://piprapay.com https://api.piprapay.com https://api.telegram.org;
-  frame-src 'self' https://accounts.google.com https://www.youtube.com https://piprapay.com;
+  connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com https://accounts.google.com https://piprapay.com https://api.piprapay.com https://api.telegram.org https://widget.trustpilot.com;
+  frame-src 'self' https://accounts.google.com https://www.youtube.com https://piprapay.com https://widget.trustpilot.com;
   form-action 'self' https://accounts.google.com https://piprapay.com;
   frame-ancestors 'none';
   object-src 'none';

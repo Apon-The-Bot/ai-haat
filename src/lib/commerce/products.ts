@@ -5,6 +5,7 @@ import { logAdminAudit } from "@/lib/audit-logger";
 import { validateProductInvariants } from "@/lib/commerce/resolver";
 import { notifyWaitingCustomersForProduct } from "@/lib/commerce/stock-waitlist";
 import { loadProviderAvailabilityMap, resolveProductStockSummary } from "@/lib/commerce/provider-stock";
+import { summarizeAdminProductSuppliers } from "@/lib/commerce/product-supplier-summary";
 import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 
 export interface AdminProductCreateInput {
@@ -211,7 +212,12 @@ export async function getPublicProducts(filters: {
           },
           digitalStocks: {
             where: { status: "AVAILABLE" },
-            select: { variationId: true },
+            select: {
+              variationId: true,
+              ...(status === "ALL"
+                ? { supplier: { select: { id: true, code: true, name: true, telegram: true } } }
+                : {}),
+            },
           },
           productSuppliers: {
             where: { isActive: true },
@@ -220,7 +226,13 @@ export async function getPublicProducts(filters: {
               supplierSku: true,
               notes: true,
               updatedAt: true,
-              supplier: { select: { code: true } },
+              ...(status === "ALL" ? { isPreferred: true } : {}),
+              supplier: {
+                select:
+                  status === "ALL"
+                    ? { id: true, code: true, name: true, telegram: true }
+                    : { code: true },
+              },
             },
           },
         },
@@ -265,12 +277,20 @@ export async function getPublicProducts(filters: {
     });
 
     const isProdInStock = stockSummary.isProdInStock;
+    const suppliers =
+      status === "ALL"
+        ? summarizeAdminProductSuppliers(
+            p.productSuppliers as any,
+            p.digitalStocks as any,
+            providerAvailability
+          )
+        : undefined;
 
     return {
       id: p.id,
       name: p.name,
       slug: p.slug,
-      ...(status === "ALL" ? { status: p.status, visibility: p.visibility } : {}),
+      ...(status === "ALL" ? { status: p.status, visibility: p.visibility, suppliers } : {}),
       category: p.category,
       categories: categoriesList,
       image: p.image,
