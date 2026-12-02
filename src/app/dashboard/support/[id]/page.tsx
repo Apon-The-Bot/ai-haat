@@ -106,7 +106,8 @@ export default function TicketDetailsPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/dashboard/support"
-          className="w-8 h-8 flex items-center justify-center bg-white border border-[#E8E8EE] rounded-lg text-slate-600 hover:text-[#FC5C03] hover:border-[#FC5C03] transition-colors"
+          aria-label="Back to support"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-[#E8E8EE] rounded-xl text-slate-600 hover:text-[#FC5C03] hover:border-[#FC5C03] transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
@@ -198,9 +199,11 @@ export default function TicketDetailsPage() {
                   className="w-full bg-slate-50 border border-slate-200 text-sm rounded-2xl px-4 py-3 pr-14 outline-none focus:border-[#FC5C03] focus:ring-1 focus:ring-[#FC5C03]/20 transition-all resize-none min-h-[80px]"
                 />
                 <button
+                  type="button"
                   onClick={handleSendReply}
                   disabled={!reply.trim() || sending}
-                  className="absolute bottom-3 right-3 w-8 h-8 bg-[#FC5C03] hover:bg-[#EC4001] disabled:bg-gray-300 text-white rounded-xl flex items-center justify-center shadow-xs transition-colors"
+                  aria-label="Send reply"
+                  className="absolute bottom-2.5 right-2.5 w-11 h-11 min-w-[44px] min-h-[44px] bg-[#FC5C03] hover:bg-[#EC4001] disabled:bg-gray-300 text-white rounded-xl flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                 </button>

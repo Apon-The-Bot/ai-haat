@@ -7,6 +7,7 @@ import { LifeBuoy, RefreshCw, Search, Clock, AlertTriangle, CheckCircle2, ArrowR
 import { BulkHeaderCheckbox } from "@/components/admin/BulkSelectCheckbox";
 import { useBulkSelection } from "@/hooks/useBulkSelection";
 import { SupportBulkBar } from "./SupportBulkBar";
+import { AdminSupportMobileCards } from "@/components/admin/AdminSupportMobileCards";
 
 export default function AdminSupportQueuePage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -116,11 +117,11 @@ export default function AdminSupportQueuePage() {
             className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FC5C03]/20 focus:border-[#FC5C03] transition-all"
           />
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FC5C03]/20"
+            className="flex-1 min-w-[130px] px-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FC5C03]/20"
           >
             <option value="">All Categories</option>
             <option value="DELIVERY">Delivery</option>
@@ -174,7 +175,9 @@ export default function AdminSupportQueuePage() {
             No support tickets match the selected filters.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <AdminSupportMobileCards tickets={visibleTickets} selectedIds={bulk.selectedIds} onToggleRow={bulk.toggleRow} />
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
@@ -274,6 +277,7 @@ export default function AdminSupportQueuePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
       <SupportBulkBar selectedIds={bulk.selectedIds} totalCount={visibleTickets.length} onClearSelection={bulk.clearSelection} onComplete={fetchTickets} />

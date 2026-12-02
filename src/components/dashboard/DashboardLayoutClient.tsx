@@ -3,36 +3,14 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ShoppingBag, KeyRound, Wallet, Bell, LogOut, ShieldCheck, RotateCcw, ExternalLink, ChevronRight, Globe, Lock, LogIn, UserPlus, ArrowRight, Sparkles, Mail, Banknote, LifeBuoy, MoreHorizontal, X, Settings, Heart } from "@/components/animated-icons/lucide";
+import { LayoutDashboard, ShoppingBag, KeyRound, Wallet, Bell, LogOut, ShieldCheck, RotateCcw, ExternalLink, ChevronRight, Globe, Lock, LogIn, UserPlus, ArrowRight, Gift, Mail, Banknote, LifeBuoy, MoreHorizontal, Settings, Heart, Trophy } from "@/components/animated-icons/lucide";
 import { Share2 } from "@/components/animated-icons/lucide";
 import { useAuth } from "@/context/AuthContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { UserAvatar } from "@/components/admin/UserAvatar";
 import { UserVerificationBadge } from "@/components/UserVerificationBadge";
-import { Tooltip } from "@/components/ui/Tooltip";
-
-/**
- * Bottom navigation tab definition
- */
-interface BottomNavTab {
-  name: string;
-  nameBn: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  /** Match additional paths as active */
-  matchPaths?: string[];
-}
-
-/**
- * "More" menu item definition — items that live in the More bottom sheet
- */
-interface MoreMenuItem {
-  name: string;
-  nameBn: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
+import { DashboardMobileChrome, type NavEntry } from "@/components/dashboard/DashboardMobileChrome";
 
 export function DashboardLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -58,81 +36,34 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
   }, [isMoreOpen]);
 
   // ──── BOTTOM NAVIGATION TABS (5 primary tabs) ────
-  const bottomTabs: BottomNavTab[] = [
-    {
-      name: "Home",
-      nameBn: "হোম",
-      href: "/dashboard",
-      icon: LayoutDashboard,
-    },
-    {
-      name: "Orders",
-      nameBn: "অর্ডার",
-      href: "/dashboard/orders",
-      icon: ShoppingBag,
-    },
-    {
-      name: "Vault",
-      nameBn: "ভল্ট",
-      href: "/dashboard/keys",
-      icon: KeyRound,
-    },
-    {
-      name: "Wallet",
-      nameBn: "ওয়ালেট",
-      href: "/dashboard/wallet",
-      icon: Wallet,
-    },
-    {
-      name: "More",
-      nameBn: "আরও",
-      href: "#more",
-      icon: MoreHorizontal,
-    },
+  const bottomTabs: NavEntry[] = [
+    { name: "Home", nameBn: "হোম", href: "/dashboard", icon: LayoutDashboard },
+    { name: "Orders", nameBn: "অর্ডার", href: "/dashboard/orders", icon: ShoppingBag },
+    { name: "Vault", nameBn: "ভল্ট", href: "/dashboard/keys", icon: KeyRound },
+    { name: "Wallet", nameBn: "ওয়ালেট", href: "/dashboard/wallet", icon: Wallet },
+    { name: "More", nameBn: "আরও", href: "#more", icon: MoreHorizontal },
   ];
 
-  // ──── "MORE" MENU ITEMS ────
-  const moreItems: MoreMenuItem[] = [
+  // Full nav items for desktop sidebar & mobile drawer menu (all items combined)
+  const allNavItems: NavEntry[] = [
+    { name: "Overview", nameBn: "ওভারভিউ", href: "/dashboard", icon: LayoutDashboard },
+    { name: "My Orders", nameBn: "আমার অর্ডার", href: "/dashboard/orders", icon: ShoppingBag },
+    { name: "Digital Vault", nameBn: "ডিজিটাল ভল্ট", href: "/dashboard/keys", icon: KeyRound },
+    { name: "Wallet", nameBn: "ওয়ালেট", href: "/dashboard/wallet", icon: Wallet },
     { name: "Warranty Claims", nameBn: "ওয়ারেন্টি ক্লেইমস", href: "/dashboard/replacements", icon: RotateCcw },
     { name: "Refund Requests", nameBn: "রিফান্ড রিকোয়েস্ট", href: "/dashboard/refunds", icon: Banknote },
+    { name: "Support & Help", nameBn: "সাপোর্ট ও সহায়তা", href: "/dashboard/support", icon: LifeBuoy },
+    { name: "Rewards Club", nameBn: "রিওয়ার্ড ক্লাব", href: "/dashboard/rewards", icon: Trophy },
+    { name: "Refer & Earn", nameBn: "রেফার ও আয়", href: "/dashboard/referrals", icon: Gift },
+    { name: "Affiliate Program", nameBn: "অ্যাফিলিয়েট প্রোগ্রাম", href: "/dashboard/affiliate", icon: Share2 },
     { name: "Notifications", nameBn: "নোটিফিকেশন", href: "/dashboard/notifications", icon: Bell },
     { name: "Security", nameBn: "সিকিউরিটি", href: "/dashboard/security", icon: ShieldCheck },
     { name: "Profile settings", nameBn: "প্রোফাইল সেটিংস", href: "/dashboard/settings", icon: Settings },
     { name: "Wishlist", nameBn: "উইশলিস্ট", href: "/dashboard/wishlist", icon: Heart },
     { name: "Email Preferences", nameBn: "ইমেইল প্রেফারেন্স", href: "/dashboard/preferences", icon: Mail },
-    { name: "Support & Help", nameBn: "সাপোর্ট ও সহায়তা", href: "/dashboard/support", icon: LifeBuoy },
-    { name: "Affiliate Program", nameBn: "অ্যাফিলিয়েট প্রোগ্রাম", href: "/dashboard/affiliate", icon: Share2 },
-  ];
-
-  // Full nav items for desktop sidebar (all items combined)
-  const allNavItems = [
-    { name: isBn ? "ওভারভিউ" : "Overview", href: "/dashboard", icon: LayoutDashboard },
-    { name: isBn ? "আমার অর্ডার" : "My Orders", href: "/dashboard/orders", icon: ShoppingBag },
-    { name: isBn ? "ডিজিটাল ভল্ট" : "Digital Vault", href: "/dashboard/keys", icon: KeyRound },
-    { name: isBn ? "ওয়ারেন্টি ক্লেইমস" : "Warranty Claims", href: "/dashboard/replacements", icon: RotateCcw },
-    { name: isBn ? "রিফান্ড রিকোয়েস্ট" : "Refund Requests", href: "/dashboard/refunds", icon: Banknote },
-    { name: isBn ? "ওয়ালেট" : "Wallet", href: "/dashboard/wallet", icon: Wallet },
-    { name: isBn ? "নোটিফিকেশন" : "Notifications", href: "/dashboard/notifications", icon: Bell },
-    { name: isBn ? "সিকিউরিটি" : "Security", href: "/dashboard/security", icon: ShieldCheck },
-    { name: isBn ? "প্রোফাইল সেটিংস" : "Profile settings", href: "/dashboard/settings", icon: Settings },
-    { name: isBn ? "উইশলিস্ট" : "Wishlist", href: "/dashboard/wishlist", icon: Heart },
-    { name: isBn ? "ইমেইল প্রেফারেন্স" : "Email Preferences", href: "/dashboard/preferences", icon: Mail },
-    { name: isBn ? "সাপোর্ট ও সহায়তা" : "Support & Help", href: "/dashboard/support", icon: LifeBuoy },
-    { name: isBn ? "অ্যাফিলিয়েট প্রোগ্রাম" : "Affiliate Program", href: "/dashboard/affiliate", icon: Share2 },
   ];
 
   const isAdmin = user?.role === "ADMIN";
-
-  // Check if a tab is active (matches current path)
-  const isTabActive = (tab: BottomNavTab) => {
-    if (!pathname) return false;
-    if (tab.href === "#more") {
-      return moreItems.some((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
-    }
-    if (tab.href === "/dashboard" && pathname === "/dashboard") return true;
-    if (tab.href !== "/dashboard" && pathname.startsWith(tab.href)) return true;
-    return tab.matchPaths?.some((p) => pathname.startsWith(p)) || false;
-  };
 
   // ──── LOADING STATE ────
   if (!mounted) {
@@ -313,7 +244,7 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
                   >
                     <div className="flex items-center gap-2.5">
                       <Icon className={`w-4 h-4 ${isActive ? "text-[#FC5C03]" : "text-gray-400"}`} />
-                      <span>{item.name}</span>
+                      <span>{isBn ? item.nameBn : item.name}</span>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
                   </Link>
@@ -360,181 +291,26 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
               MAIN CONTENT AREA
               ═══════════════════════════════════════════ */}
           <main className="lg:col-span-8 xl:col-span-9 min-w-0">
+            <DashboardMobileChrome
+              pathname={pathname}
+              user={user}
+              isAdmin={isAdmin}
+              isBn={isBn}
+              language={language}
+              setLanguage={setLanguage}
+              formatPrice={formatPrice}
+              bottomTabs={bottomTabs}
+              allItems={allNavItems}
+              isMoreOpen={isMoreOpen}
+              setIsMoreOpen={setIsMoreOpen}
+              logout={logout}
+            />
             {children}
           </main>
 
         </div>
 
       </div>
-
-      {/* ═══════════════════════════════════════════════════════
-          MOBILE BOTTOM NAVIGATION (visible below lg breakpoint)
-          ═══════════════════════════════════════════════════════ */}
-      <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E8E8EE] shadow-up-md"
-        style={{ paddingBottom: "max(4px, env(safe-area-inset-bottom, 0px))" }}
-        role="navigation"
-        aria-label={isBn ? "প্রধান নেভিগেশন" : "Main navigation"}
-      >
-        <div className="flex items-center justify-around px-1 pt-1">
-          {bottomTabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = isTabActive(tab);
-            const isMore = tab.href === "#more";
-
-            return (
-              <button
-                key={tab.href}
-                type="button"
-                onClick={() => {
-                  if (isMore) {
-                    setIsMoreOpen(true);
-                  } else {
-                    window.location.href = tab.href;
-                  }
-                }}
-                className={`flex flex-col items-center justify-center gap-0.5 py-2 px-3 min-w-[56px] rounded-xl transition-colors cursor-pointer touch-action-manipulation ${
-                  active
-                    ? "text-[#FC5C03]"
-                    : "text-gray-400 active:text-gray-600"
-                }`}
-                aria-label={isBn ? tab.nameBn : tab.name}
-                aria-current={active && !isMore ? "page" : undefined}
-              >
-                <Icon className={`w-5 h-5 ${active ? "text-[#FC5C03]" : ""}`} />
-                <span className={`text-[10px] font-bold leading-none ${
-                  active ? "text-[#FC5C03]" : "text-gray-500"
-                }`}>
-                  {isBn ? tab.nameBn : tab.name}
-                </span>
-                {active && !isMore && (
-                  <span className="w-1 h-1 rounded-full bg-[#FC5C03] mt-0.5" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* ═══════════════════════════════════════════════════════
-          "MORE" BOTTOM SHEET (mobile only)
-          ═══════════════════════════════════════════════════════ */}
-      {isMoreOpen && (
-        <div className="lg:hidden fixed inset-0 z-50">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 sheet-backdrop animate-fade-in"
-            onClick={() => setIsMoreOpen(false)}
-          />
-          
-          {/* Sheet */}
-          <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl animate-slide-up shadow-up-md"
-            style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom, 0px))" }}
-            role="dialog"
-            aria-modal="true"
-            aria-label={isBn ? "আরও অপশন" : "More options"}
-          >
-            {/* Drag handle */}
-            <div className="flex justify-center pt-3 pb-2">
-              <div className="w-10 h-1 bg-gray-300 rounded-full" />
-            </div>
-
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 pb-3 border-b border-gray-100">
-              <h3 className="text-base font-black text-[#1A1D26]">
-                {isBn ? "আরও অপশন" : "More Options"}
-              </h3>
-              <Tooltip content={isBn ? "আরও অপশন বন্ধ করুন" : "Close more options"}>
-                <button onClick={() => setIsMoreOpen(false)} className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer" aria-label="Close more options"><X className="w-5 h-5" /></button>
-              </Tooltip>
-            </div>
-
-            {/* Menu Items */}
-            <div className="px-3 py-2 space-y-0.5">
-              {moreItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href || (pathname?.startsWith(item.href + "/") ?? false);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsMoreOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition-all min-h-touch ${
-                      isActive
-                        ? "bg-[#FFF2E8] text-[#FC5C03]"
-                        : "text-gray-700 active:bg-gray-50"
-                    }`}
-                  >
-                    <Icon className={`w-5 h-5 ${isActive ? "text-[#FC5C03]" : "text-gray-400"}`} />
-                    <span>{isBn ? item.nameBn : item.name}</span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Quick Links */}
-            <div className="px-3 pt-2 pb-1 border-t border-gray-100 space-y-0.5">
-              {/* Language Toggle */}
-              <div className="flex items-center justify-between px-3 py-2.5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-gray-500">
-                  <Globe className="w-4 h-4 text-[#FC5C03]" />
-                  <span>{isBn ? "ভাষা" : "Language"}</span>
-                </div>
-                <div className="flex items-center bg-gray-100 p-0.5 rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => setLanguage("en")}
-                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      language === "en" ? "bg-white text-[#FC5C03] shadow-2xs" : "text-gray-500"
-                    }`}
-                  >
-                    EN
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLanguage("bn")}
-                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      language === "bn" ? "bg-white text-[#FC5C03] shadow-2xs" : "text-gray-500"
-                    }`}
-                  >
-                    বাং
-                  </button>
-                </div>
-              </div>
-
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  prefetch={false}
-                  onClick={() => setIsMoreOpen(false)}
-                  className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold bg-slate-900 text-white min-h-touch"
-                >
-                  <ShieldCheck className="w-5 h-5 text-[#FC5C03]" />
-                  <span>{isBn ? "এডমিন প্যানেল" : "Admin Panel"}</span>
-                </Link>
-              )}
-
-              <Link
-                href="/shop"
-                onClick={() => setIsMoreOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-gray-500 hover:text-[#FC5C03]"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>{isBn ? "শপে ফিরে যান" : "Back to Store"}</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => { setIsMoreOpen(false); logout(); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 rounded-xl transition-colors text-left cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>{isBn ? "লগআউট" : "Sign Out"}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

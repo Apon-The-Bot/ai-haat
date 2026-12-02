@@ -105,7 +105,8 @@ function NewTicketForm() {
       <div className="flex items-center gap-3">
         <Link
           href="/dashboard/support"
-          className="w-8 h-8 flex items-center justify-center bg-white border border-[#E8E8EE] rounded-lg text-slate-600 hover:text-[#FC5C03] hover:border-[#FC5C03] transition-colors"
+          aria-label="Back to support"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-[#E8E8EE] rounded-xl text-slate-600 hover:text-[#FC5C03] hover:border-[#FC5C03] transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>

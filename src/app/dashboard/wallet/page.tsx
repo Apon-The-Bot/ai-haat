@@ -229,7 +229,8 @@ function WalletContent() {
               fetchTransactions();
               refreshUser();
             }}
-            className="p-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-colors cursor-pointer"
+            aria-label="Refresh wallet balance"
+            className="min-w-[44px] min-h-[44px] p-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-colors cursor-pointer flex items-center justify-center"
             title="Refresh balance"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -382,8 +383,10 @@ function WalletContent() {
                 </h3>
               </div>
               <button
+                type="button"
+                aria-label="Close top-up modal"
                 onClick={() => setIsRechargeModalOpen(false)}
-                className="text-slate-400 hover:text-black p-1 cursor-pointer"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-black hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

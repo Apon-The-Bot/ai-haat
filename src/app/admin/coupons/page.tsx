@@ -10,6 +10,7 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { BulkHeaderCheckbox } from "@/components/admin/BulkSelectCheckbox";
 import { useBulkSelection } from "@/hooks/useBulkSelection";
 import { CouponBulkSection } from "./CouponBulkSection";
+import { AdminCouponsMobileCards } from "@/components/admin/AdminCouponsMobileCards";
 
 export default function AdminCouponsPage() {
   const { showToast } = useToast();
@@ -278,7 +279,8 @@ export default function AdminCouponsPage() {
 
           <button
             onClick={fetchCouponsAndProducts}
-            className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all cursor-pointer"
+            aria-label="Refresh coupons"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all cursor-pointer"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -318,9 +320,21 @@ export default function AdminCouponsPage() {
         />
       </div>
 
-      {/* Coupons Table */}
+      {/* Coupons Table & Mobile Cards */}
       <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs">
-        <div className="overflow-x-auto">
+        <AdminCouponsMobileCards
+          coupons={filteredCoupons}
+          selectAllMatching={bulk.selectAllMatching}
+          selectedIds={bulk.selectedIds}
+          copiedCode={copiedCode}
+          onToggleRow={bulk.toggleRow}
+          onCopyCode={handleCopyCode}
+          onToggleActive={handleToggleActive}
+          onDuplicate={handleDuplicateCoupon}
+          onEdit={openEditModal}
+          onDelete={setDeletingCouponId}
+        />
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[11px] font-bold">
               <tr>

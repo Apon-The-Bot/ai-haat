@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck } from "@/components/animated-icons/lucide";
 import { Facebook } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -56,6 +57,8 @@ function FooterLinks({ title, links }: { title: string; links: readonly (readonl
 }
 
 export function Footer() {
+  const pathname = usePathname();
+  const isDashboardPage = pathname?.startsWith("/dashboard");
   const [email, setEmail] = useState("");
   const { showToast } = useToast();
   const { language } = useLanguage();
@@ -72,7 +75,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-gray-800 bg-[#15171E] text-gray-300" aria-label="Site footer">
+    <footer className={`border-t border-gray-800 bg-[#15171E] text-gray-300 ${isDashboardPage ? "pb-20 lg:pb-0" : ""}`} aria-label="Site footer">
       <div className="mx-auto w-[calc(100%-24px)] max-w-[1500px] sm:w-[calc(100%-32px)] md:w-[calc(100%-64px)]">
         <div className="grid grid-cols-2 gap-x-4 gap-y-4 py-4 sm:gap-7 sm:py-8 lg:grid-cols-[1.35fr_1fr_1fr_1.35fr] lg:gap-8 lg:py-9">
           <section className="col-span-2 sm:col-span-1 space-y-2 sm:space-y-3" aria-labelledby="footer-brand-heading">

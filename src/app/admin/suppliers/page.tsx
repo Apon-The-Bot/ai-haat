@@ -2,6 +2,7 @@
 
 import { SupplierSyncStatus, type SupplierSync } from "./SupplierSyncStatus";
 import Link from "next/link";
+import { AdminSuppliersMobileCards } from "@/components/admin/AdminSuppliersMobileCards";
 
 import { MetricCard } from "@/components/admin/MetricCard";
 
@@ -316,16 +317,30 @@ export default function AdminSuppliersPage() {
         </MetricCard>
       </div>
 
-      {/* Suppliers Table */}
+      {/* Suppliers Table & Mobile Cards */}
       <div id="supplier-list" className="scroll-mt-24 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-          <h2 className="font-bold text-gray-900 text-base">Registered Suppliers & Performance Indicators</h2>
-          <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+        <div className="p-4 sm:p-5 border-b border-gray-100 flex justify-between items-center gap-2 bg-gray-50/50">
+          <h2 className="font-bold text-gray-900 text-sm sm:text-base">Registered Suppliers & Performance Indicators</h2>
+          <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">
             {suppliers.length} Registered
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        <AdminSuppliersMobileCards
+          suppliers={suppliers}
+          loading={loading}
+          onOpenMapping={(supplier) => {
+            setSelectedSupplier(supplier);
+            setIsMappingModalOpen(true);
+          }}
+          onOpenApiKeys={(supplier) => {
+            setSelectedSupplier(supplier);
+            setIsApiModalOpen(true);
+          }}
+          onToggleStatus={handleToggleStatus}
+        />
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/75 text-xs uppercase font-semibold text-gray-500 tracking-wider">
               <tr>
@@ -455,7 +470,12 @@ export default function AdminSuppliersPage() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-gray-100 max-h-[90vh] overflow-y-auto">
             <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
               <h3 className="text-lg font-bold text-gray-900">Add New Supplier</h3>
-              <button onClick={() => setIsAddModalOpen(false)} className="text-gray-400 hover:text-gray-600">✕</button>
+              <button
+                type="button"
+                aria-label="Close Add Supplier modal"
+                onClick={() => setIsAddModalOpen(false)}
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >✕</button>
             </div>
             <form onSubmit={handleCreateSupplier} className="p-6 space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

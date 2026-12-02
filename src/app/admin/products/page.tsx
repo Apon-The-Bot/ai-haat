@@ -12,6 +12,7 @@ import { useToast } from "@/context/ToastContext";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { BulkActionBar, BulkActionItem } from "@/components/admin/BulkActionBar";
 import { ProductSuppliersCell } from "@/components/admin/ProductSuppliersCell";
+import { AdminProductsMobileCards } from "@/components/admin/AdminProductsMobileCards";
 
 export default function AdminProductsPage() {
   const { showToast } = useToast();
@@ -647,9 +648,19 @@ export default function AdminProductsPage() {
         ]}
       />
 
-      {/* Product Data Table */}
+      {/* Product Data Table & Mobile Cards */}
       <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
-        <div className="overflow-x-auto">
+        <AdminProductsMobileCards
+          products={filtered}
+          selectedIds={selectedProductIds}
+          onToggleSelect={toggleSelect}
+          onCopySlug={copySlug}
+          onToggleStock={toggleStock}
+          onToggleFeatured={toggleFeatured}
+          onDuplicate={handleDuplicateProduct}
+          onDelete={setDeletingProductId}
+        />
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm text-slate-700 min-w-[960px]">
             <thead className="bg-slate-50/70 text-slate-500 border-b border-slate-200/80 text-xs font-bold uppercase tracking-wider">
               <tr>

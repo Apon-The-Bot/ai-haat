@@ -515,10 +515,44 @@ export default function AffiliateDashboard() {
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {activeTab === "commissions" && (
             <div className="space-y-4">
-              <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              {/* Mobile Cards View */}
+              <div className="md:hidden space-y-3">
+                {commissions.map((item) => (
+                  <div key={item.id} className="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/40">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-xs font-black text-slate-900">#{item.orderNumber}</span>
+                        <span className="block text-[11px] text-slate-500">
+                          {new Date(item.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                        </span>
+                      </div>
+                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase border ${getStatusBadge(item.status)}`}>
+                        {item.status === "PENDING" ? (isBn ? "হোল্ডিং" : "HOLDING") : item.status}
+                      </span>
+                    </div>
+                    <p className="text-xs font-semibold text-slate-800 line-clamp-2">
+                      {item.productNames?.length > 0 ? item.productNames.join(", ") : "AI Subscription / Product"}
+                    </p>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70 text-xs">
+                      <div><span className="text-[10px] text-slate-400 block uppercase">Order</span><span className="font-bold text-slate-800">{formatPrice(item.orderTotalBDT)}</span></div>
+                      <div><span className="text-[10px] text-slate-400 block uppercase">Rate</span><span className="font-bold text-slate-700">{item.commissionRatePercent}%</span></div>
+                      <div className="text-right"><span className="text-[10px] text-slate-400 block uppercase">Earned</span><span className="font-black text-emerald-600">{formatPrice(item.commissionAmountBDT || item.amount)}</span></div>
+                    </div>
+                  </div>
+                ))}
+                {commissions.length === 0 && (
+                  <div className="p-8 text-center text-slate-500 space-y-2 rounded-2xl border border-slate-200">
+                    <Layers className="w-8 h-8 mx-auto text-slate-300" />
+                    <p className="font-bold text-sm">No commissions recorded yet</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                   <thead>
                     <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider font-black">
@@ -587,7 +621,40 @@ export default function AffiliateDashboard() {
 
           {activeTab === "payouts" && (
             <div className="space-y-4">
-              <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              {/* Mobile Cards View */}
+              <div className="md:hidden space-y-3">
+                {payouts.map((payout) => (
+                  <div key={payout.id} className="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/40">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-xs font-black text-slate-900">#{payout.id.slice(-8)}</span>
+                        <span className="block text-[11px] text-slate-500">
+                          {new Date(payout.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                        </span>
+                      </div>
+                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase border ${getStatusBadge(payout.status)}`}>
+                        {payout.status}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200/70">
+                      <div>
+                        <span className="font-bold text-slate-800">{payout.payoutMethod}</span>
+                        <span className="block font-mono text-[11px] text-slate-500">{payout.payoutPhone || payout.payoutBankDetails || "Internal Wallet"}</span>
+                      </div>
+                      <span className="text-sm font-black text-slate-900">{formatPrice(payout.amountBDT)}</span>
+                    </div>
+                  </div>
+                ))}
+                {payouts.length === 0 && (
+                  <div className="p-8 text-center text-slate-500 space-y-2 rounded-2xl border border-slate-200">
+                    <Wallet className="w-8 h-8 mx-auto text-slate-300" />
+                    <p className="font-bold text-sm">No payout requests submitted</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                   <thead>
                     <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider font-black">
@@ -656,14 +723,16 @@ export default function AffiliateDashboard() {
       {/* QR Code Modal */}
       {showQrModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden p-6 text-center space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-y-auto max-h-[90dvh] p-5 sm:p-6 text-center space-y-4 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-black text-slate-900">
                 {isBn ? "রেফারেল QR কোড" : "Referral QR Code"}
               </h3>
               <button
+                type="button"
+                aria-label="Close QR modal"
                 onClick={() => setShowQrModal(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-full"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 cursor-pointer"
               >
                 <XCircle className="w-6 h-6" />
               </button>
@@ -671,9 +740,9 @@ export default function AffiliateDashboard() {
 
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-center">
               {qrCodeUrl ? (
-                <img src={qrCodeUrl} alt="Affiliate QR Code" className="w-64 h-64 object-contain rounded-xl" />
+                <img src={qrCodeUrl} alt="Affiliate QR Code" className="w-48 h-48 sm:w-64 sm:h-64 object-contain rounded-xl" />
               ) : (
-                <div className="w-64 h-64 flex items-center justify-center text-slate-400">
+                <div className="w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center text-slate-400">
                   Generating QR...
                 </div>
               )}
@@ -709,7 +778,7 @@ export default function AffiliateDashboard() {
       {/* Payout Request Modal */}
       {showPayoutModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-y-auto max-h-[90dvh] animate-in zoom-in-95 duration-200">
             {payoutSuccess ? (
               <div className="p-8 text-center space-y-4">
                 <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -736,8 +805,10 @@ export default function AffiliateDashboard() {
                     </p>
                   </div>
                   <button
+                    type="button"
+                    aria-label="Close payout modal"
                     onClick={() => setShowPayoutModal(false)}
-                    className="p-1.5 text-slate-400 hover:text-slate-600 rounded-full"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 cursor-pointer shrink-0"
                   >
                     <XCircle className="w-6 h-6" />
                   </button>

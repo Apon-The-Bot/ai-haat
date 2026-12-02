@@ -3,10 +3,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, ShoppingBag, Menu, X, ChevronRight, Gift, ShieldCheck } from "@/components/animated-icons/lucide";
+import { Search, ShoppingBag, Menu, X, ChevronRight, Gift, ShieldCheck, LayoutDashboard } from "@/components/animated-icons/lucide";
 import { UserAvatar } from "@/components/admin/UserAvatar";
 import { UserVerificationBadge } from "@/components/UserVerificationBadge";
 import { Logo } from "@/components/Logo";
+import { MobileDrawerMenu } from "@/components/header/MobileDrawerMenu";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
@@ -21,7 +22,7 @@ export function Header() {
   const { language, setLanguage } = useLanguage();
   const isBn = language === "bn";
   const { totalItems, setIsCartOpen } = useCart();
-  const { user, openLoginModal, logout } = useAuth();
+  const { user, openLoginModal, openRegisterModal, logout } = useAuth();
   const { products } = useProducts();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -106,11 +107,11 @@ export function Header() {
         <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto h-full flex items-center justify-between gap-3">
           
           {/* Mobile: Hamburger Button on Left */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center md:hidden shrink-0">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
-              className="w-10 h-10 flex items-center justify-center text-[#1A1D26] hover:text-[#FC5C03] rounded-lg active:bg-gray-100 transition-colors"
+              className="w-10 h-11 min-h-[44px] flex items-center justify-center text-[#1A1D26] hover:text-[#FC5C03] rounded-lg active:bg-gray-100 transition-colors cursor-pointer"
               aria-label="Open Navigation Menu"
             >
               <Menu className="w-6 h-6" />
@@ -118,8 +119,8 @@ export function Header() {
           </div>
 
           {/* Left: AI Haat Logo */}
-          <div className="flex items-center shrink-0">
-            <Logo size="md" showSubtitle={false} />
+          <div className="flex items-center shrink-0 min-w-0">
+            <Logo size="md" showSubtitle={false} className="max-sm:[&>div:last-child>div]:text-xl max-sm:gap-1.5" />
           </div>
 
           {/* Center: Long Rounded Search Field (Desktop & Tablet) */}
@@ -206,14 +207,14 @@ export function Header() {
             )}
           </div>
 
-          {/* Right: Currency Toggle, Search (Mobile), Cart Icon, Login Button */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Right: Currency Toggle, Search (Mobile), Cart Icon, Login / Account */}
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             
             {/* Mobile Search Button */}
             <button
               type="button"
               onClick={() => setIsMobileSearchOpen(true)}
-              className="md:hidden w-10 h-10 flex items-center justify-center text-[#1A1D26] hover:text-[#FC5C03] rounded-lg active:bg-gray-100 transition-colors"
+              className="md:hidden w-9 h-11 min-h-[44px] flex items-center justify-center text-[#1A1D26] hover:text-[#FC5C03] rounded-lg active:bg-gray-100 transition-colors cursor-pointer"
               aria-label="Search"
             >
               <Search className="w-5 h-5" />
@@ -249,16 +250,51 @@ export function Header() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative w-10 h-10 flex items-center justify-center rounded-full text-[#1A1D26] hover:bg-[#FFF2E8] hover:text-[#FC5C03] transition-colors"
+              className="relative w-9 sm:w-10 h-11 sm:h-10 min-h-[44px] sm:min-h-0 flex items-center justify-center rounded-full text-[#1A1D26] hover:bg-[#FFF2E8] hover:text-[#FC5C03] transition-colors cursor-pointer"
               aria-label="Shopping Cart"
             >
               <ShoppingBag className="w-5 h-5" />
               {totalItems > 0 && (
-                <span className="absolute 1 top-0.5 right-0.5 bg-[#FC5C03] text-white text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center border-2 border-white">
+                <span className="absolute top-1.5 sm:top-0.5 right-0 sm:right-0.5 bg-[#FC5C03] text-white text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center border-2 border-white">
                   {totalItems}
                 </span>
               )}
             </button>
+
+            {/* Mobile Quick Account / Panel Actions (< 640px) */}
+            {user ? (
+              <div className="flex sm:hidden items-center gap-1">
+                {user.role === "ADMIN" && (
+                  <Link
+                    href="/admin"
+                    prefetch={false}
+                    aria-label="Admin Control Panel"
+                    title="Admin Control Panel"
+                    className="min-h-[44px] min-w-[38px] px-2 flex items-center justify-center gap-1 rounded-full bg-slate-900 text-white text-[11px] font-bold border border-slate-700 active:scale-95 transition-all"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-[#FC5C03]" />
+                    <span className="hidden min-[400px]:inline">Admin</span>
+                  </Link>
+                )}
+                <Link
+                  href="/dashboard"
+                  aria-label={isBn ? "কাস্টমার ড্যাশবোর্ড" : "Customer Dashboard"}
+                  title={isBn ? "কাস্টমার ড্যাশবোর্ড" : "Customer Dashboard"}
+                  className="min-h-[44px] min-w-[38px] px-1.5 flex items-center justify-center gap-1 rounded-full bg-[#1A1D26] text-white text-[11px] font-bold active:scale-95 transition-all"
+                >
+                  <UserAvatar name={user.name} email={user.email} image={user.avatar} size="xs" />
+                  <LayoutDashboard className="w-3.5 h-3.5 text-[#FC5C03] hidden min-[430px]:block" />
+                </Link>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={openLoginModal}
+                className="flex sm:hidden min-h-[40px] px-3 bg-gradient-to-r from-[#FE7113] to-[#FC5C03] text-white text-xs font-bold rounded-full shadow-xs items-center justify-center cursor-pointer active:scale-95 transition-all"
+              >
+                {isBn ? "লগইন" : "Login"}
+              </button>
+            )}
 
             {/* Desktop Login / Account Pill */}
             {user ? (
@@ -339,8 +375,10 @@ export function Header() {
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
               <h3 className="text-sm font-bold text-[#1A1D26]">Search Digital Products</h3>
               <button
+                type="button"
                 onClick={() => setIsMobileSearchOpen(false)}
-                className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-full bg-gray-100"
+                aria-label="Close search"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-gray-800 rounded-full bg-gray-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -381,115 +419,21 @@ export function Header() {
       )}
 
       {/* ================= MOBILE DRAWER MENU (Body Scroll Locked) ================= */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex animate-in fade-in duration-200">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-xs"
-            onClick={() => setIsMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="relative w-[85%] max-w-xs bg-white h-full shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-left duration-200">
-            
-            {/* Drawer Header */}
-            <div>
-              <div className="p-4 border-b border-[#E8E8EE] flex items-center justify-between">
-                <Logo size="sm" showSubtitle={false} />
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-[#1A1D26] rounded-full hover:bg-gray-100"
-                  aria-label="Close menu"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Navigation Links with Touch Targets >= 44px */}
-              <div className="p-3 space-y-1">
-                {navLinks.map((link) => {
-                  const isActive =
-                    link.href === "/"
-                      ? pathname === "/"
-                      : pathname === link.href || (pathname ? pathname.startsWith(link.href + "/") : false);
-
-                  return (
-                    <Link
-                      key={link.name}
-                      href={link.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-colors ${
-                        isActive
-                          ? "bg-[#FFF2E8] text-[#FC5C03]"
-                          : "text-[#1A1D26] hover:bg-[#FFF2E8] hover:text-[#FC5C03]"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">{link.highlight && <Gift className="h-4 w-4 shrink-0" aria-hidden="true" />}<span className="truncate">{link.name}</span></span>
-                      <ChevronRight className="w-4 h-4 text-gray-400" />
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Mobile Drawer Footer with Currency & Login */}
-            <div className="p-4 border-t border-gray-100 space-y-3 bg-gray-50/50">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-600">Currency</span>
-                <div className="flex items-center bg-gray-200/80 p-0.5 rounded-full">
-                  <button
-                    onClick={() => setCurrency("BDT")}
-                    className={`px-3 py-1 text-xs font-bold rounded-full ${
-                      currency === "BDT" ? "bg-white text-[#FC5C03] shadow-xs" : "text-gray-600"
-                    }`}
-                  >
-                    BDT ৳
-                  </button>
-                  <button
-                    onClick={() => setCurrency("USD")}
-                    className={`px-3 py-1 text-xs font-bold rounded-full ${
-                      currency === "USD" ? "bg-white text-[#FC5C03] shadow-xs" : "text-gray-600"
-                    }`}
-                  >
-                    USD $
-                  </button>
-                </div>
-              </div>
-
-              {user ? (
-                <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between gap-2">
-                  <UserAvatar name={user.name} email={user.email} image={user.avatar} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-[#1A1D26]">{user.name}</p>
-                    <p className="text-xs text-[#FC5C03] font-bold">
-                      Wallet: {formatPrice(user.walletBalanceBDT)}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      logout();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="text-xs font-bold text-red-600 hover:underline min-h-[44px] px-2 flex items-center"
-                  >
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => {
-                    openLoginModal();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full min-h-[44px] bg-gradient-to-r from-[#FE7113] to-[#FC5C03] text-white text-xs font-bold rounded-xl flex items-center justify-center shadow-md"
-                >
-                  Login / Register
-                </button>
-              )}
-            </div>
-
-          </div>
-        </div>
-      )}
+      <MobileDrawerMenu
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        pathname={pathname}
+        navLinks={navLinks}
+        user={user}
+        currency={currency}
+        setCurrency={setCurrency}
+        language={language}
+        setLanguage={setLanguage}
+        formatPrice={formatPrice}
+        openLoginModal={openLoginModal}
+        openRegisterModal={openRegisterModal}
+        logout={logout}
+      />
 
     </header>
   );

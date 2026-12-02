@@ -208,7 +208,7 @@ function OrdersContent() {
           />
         </div>
 
-        <div className="flex items-center gap-1.5 self-start sm:self-auto overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1.5 self-start sm:self-auto overflow-x-auto max-w-full pb-1 sm:pb-0 scrollbar-none">
           {[
             { id: "ALL", label: isBn ? "সকল" : "All Orders" },
             { id: "PROCESSING", label: isBn ? "চলমান" : "Processing" },
@@ -218,7 +218,7 @@ function OrdersContent() {
             <button
               key={tab.id}
               onClick={() => setFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 filter === tab.id
                   ? "bg-[#1A1D26] text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -391,7 +391,8 @@ function OrdersContent() {
             
             <button
               onClick={() => setSelectedOrder(null)}
-              className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 rounded-full bg-slate-50 hover:bg-slate-100 cursor-pointer"
+              aria-label="Close order details"
+              className="absolute top-3.5 right-3.5 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-full bg-slate-50 hover:bg-slate-100 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -526,19 +527,19 @@ function OrdersContent() {
                             ? `${window.location.origin}/gift/${selectedOrder.giftClaimToken}`
                             : `/gift/${selectedOrder.giftClaimToken}`
                         }
-                        className="flex-1 bg-white border border-purple-200 rounded-xl px-3 py-1.5 text-xs font-mono text-purple-900 select-all"
+                        className="min-w-0 flex-1 bg-white border border-purple-200 rounded-xl px-3 py-2 min-h-[44px] text-xs font-mono text-purple-900 select-all"
                       />
                       <button
                         type="button"
                         onClick={() => handleCopyGiftLink(selectedOrder.giftClaimToken!)}
-                        className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                        className="px-3.5 py-2 min-h-[44px] bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                       >
                         <Copy className="w-3.5 h-3.5" />
                         <span>কপি</span>
                       </button>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
                       <a
                         href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
                           `🎁 আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${
@@ -547,7 +548,7 @@ function OrdersContent() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center justify-center gap-1.5 transition-colors"
+                        className="flex-1 min-h-[44px] py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center justify-center gap-1.5 transition-colors"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
                         <span>WhatsApp-এ পাঠান</span>
@@ -555,7 +556,7 @@ function OrdersContent() {
                       <Link
                         href={`/gift/${selectedOrder.giftClaimToken}`}
                         target="_blank"
-                        className="py-2 px-3 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-xl font-bold flex items-center justify-center gap-1 transition-colors"
+                        className="min-h-[44px] py-2.5 px-3 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-xl font-bold flex items-center justify-center gap-1 transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>আনবক্স প্রিভিউ</span>

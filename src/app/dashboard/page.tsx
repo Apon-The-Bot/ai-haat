@@ -162,7 +162,7 @@ export default function DashboardOverviewPage() {
       </div>
 
       {/* 3. Stats Summary */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Link href="/dashboard/orders" className="bg-white border border-[#E8E8EE] rounded-xl p-3 shadow-2xs flex flex-col items-center sm:items-start text-center sm:text-left gap-1 transition-colors hover:shadow-cardHover active:bg-slate-50">
           <div className="text-slate-500 mb-1">
             <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 mx-auto sm:mx-0" />
@@ -228,7 +228,7 @@ export default function DashboardOverviewPage() {
               return (
                 <Link
                   key={order.id}
-                  href={`/dashboard/orders/${order.id}`}
+                  href={`/dashboard/orders?orderId=${encodeURIComponent(order.id)}`}
                   className="block bg-white rounded-2xl border border-[#E8E8EE] p-4 shadow-2xs transition-all hover:shadow-cardHover active:scale-[0.98]"
                 >
                   <div className="flex justify-between items-start mb-1.5">

@@ -40,6 +40,7 @@ const QUICK_CHIPS: QuickActionChip[] = [
 export function FloatingWhatsAppWidget() {
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith("/product/");
+  const isDashboardPage = pathname?.startsWith("/dashboard");
   const { language } = useLanguage();
   const isBn = language === "bn";
 
@@ -93,7 +94,7 @@ export function FloatingWhatsAppWidget() {
     <div
       ref={popupRef}
       className={`fixed ${
-        isProductPage ? "bottom-20" : "bottom-5 sm:bottom-6"
+        isProductPage || isDashboardPage ? "bottom-20 lg:bottom-6" : "bottom-5 sm:bottom-6"
       } right-4 sm:right-6 z-40 flex flex-col items-end pointer-events-none select-none font-sans`}
     >
       {/* ================= CHAT POPUP WINDOW ================= */}
