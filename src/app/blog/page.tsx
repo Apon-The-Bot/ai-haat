@@ -2,6 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 import { BlogListClient } from "@/components/blog/BlogListClient";
 import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import { getPublishedBlogs } from "@/lib/blog/posts";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tech Blog, Software Guides & AI Tutorials | AI Haat",
@@ -37,7 +40,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const blogs = await getPublishedBlogs();
   const blogListSchema = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -45,27 +49,19 @@ export default function BlogPage() {
     url: `${SITE_URL}/blog`,
     description:
       "Tech guides, software activation tutorials, and AI tool comparisons in Bangladesh.",
-    publisher: {
-      "@type": "Organization",
-      name: "AI Haat",
-      url: SITE_URL,
-      logo: `${SITE_URL}/images/logo.png`,
-    },
+    inLanguage: "bn-BD",
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    blogPost: blogs.slice(0, 20).map((b) => ({
+      "@type": "BlogPosting",
+      headline: b.title,
+      url: `${SITE_URL}/blog/${encodeURIComponent(b.slug)}`,
+      description: b.excerpt,
+    })),
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: SITE_URL,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Blog",
-          item: `${SITE_URL}/blog`,
-        },
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
       ],
     },
   };
@@ -74,11 +70,9 @@ export default function BlogPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: safeJsonLd(blogListSchema),
-        }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(blogListSchema) }}
       />
-      <BlogListClient />
+      <BlogListClient blogs={blogs} />
     </>
   );
 }

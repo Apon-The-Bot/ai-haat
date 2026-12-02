@@ -78,8 +78,10 @@ export async function getAllReviews(filters?: ReviewFilters): Promise<Review[]> 
       take: filters?.limit,
     });
 
-    if (dbReviews && dbReviews.length > 0) {
-      const verifiedAuthors = await getVerifiedAuthorNamesMap(dbReviews.map((r) => r.author));
+    if (dbReviews) {
+      const verifiedAuthors = dbReviews.length > 0
+        ? await getVerifiedAuthorNamesMap(dbReviews.map((r) => r.author))
+        : {};
       let mapped = dbReviews.map((r) => ({
         id: r.id,
         author: r.author,
@@ -228,6 +230,19 @@ export async function createReview(input: {
 
       if (dbReview?.product?.name) {
         newReview.productName = dbReview.product.name;
+      }
+
+      if (reviewStatus === "APPROVED") {
+        const stats = await prisma.review.aggregate({
+          where: { productId: matchedProductId, status: "APPROVED" },
+          _avg: { rating: true },
+          _count: { _all: true },
+        });
+        const avg = stats._avg.rating ? Number(stats._avg.rating.toFixed(1)) : 0;
+        await prisma.product.update({
+          where: { id: matchedProductId },
+          data: { rating: avg, ratingCount: stats._count._all },
+        });
       }
     }
   } catch (err) {

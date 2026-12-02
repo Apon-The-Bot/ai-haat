@@ -4,6 +4,7 @@ import { requireAdminMfa } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { logAdminAudit } from "@/lib/audit-logger";
 import { bulkUpdateProductPrice } from "@/lib/commerce/products";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 
 export const dynamic = "force-dynamic";
 
@@ -79,8 +80,14 @@ export async function POST(req: NextRequest) {
     const current = await preview(input);
     if (current.matched !== current.requested) return NextResponse.json({ success: false, error: "Some selected records no longer exist. Preview again.", preview: current }, { status: 409 });
     let affected = 0;
-    if (input.operation === "PRODUCT_STATUS") affected = (await prisma.product.updateMany({ where: { id: { in: input.ids } }, data: { status: input.body.status as any, ...(input.body.status === "ARCHIVED" ? { archivedAt: new Date() } : {}) } })).count;
-    if (input.operation === "PRODUCT_CATEGORY") affected = (await prisma.product.updateMany({ where: { id: { in: input.ids } }, data: { category: String(input.body.category).trim() } })).count;
+    if (input.operation === "PRODUCT_STATUS") {
+      affected = (await prisma.product.updateMany({ where: { id: { in: input.ids } }, data: { status: input.body.status as any, ...(input.body.status === "ARCHIVED" ? { archivedAt: new Date() } : {}) } })).count;
+      invalidateMetaCatalogCache();
+    }
+    if (input.operation === "PRODUCT_CATEGORY") {
+      affected = (await prisma.product.updateMany({ where: { id: { in: input.ids } }, data: { category: String(input.body.category).trim() } })).count;
+      invalidateMetaCatalogCache();
+    }
     if (input.operation === "PRODUCT_PRICE") { await bulkUpdateProductPrice(input.ids, input.body.adjustment as never, auth.user); affected = input.ids.length; }
     if (input.operation === "COUPON_ACTIVE") affected = (await prisma.coupon.updateMany({ where: { id: { in: input.ids } }, data: { isActive: input.body.isActive as boolean } })).count;
     if (input.operation === "CUSTOMER_TAG") {

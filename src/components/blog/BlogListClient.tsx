@@ -5,8 +5,9 @@ import Link from "next/link";
 import { BookOpen, Clock, ChevronRight } from "@/components/animated-icons/lucide";
 import { BLOGS } from "@/data/blogs";
 import { SafeImage } from "@/components/SafeImage";
+import type { BlogItem } from "@/types";
 
-export function BlogListClient() {
+export function BlogListClient({ blogs = BLOGS }: { blogs?: BlogItem[] }) {
   return (
     <div className="w-full bg-white py-8 sm:py-12 min-h-[75vh]">
       <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto">
@@ -27,7 +28,7 @@ export function BlogListClient() {
 
         {/* Blog Posts Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {BLOGS.map((blog) => (
+          {blogs.map((blog) => (
             <Link
               key={blog.id}
               href={`/blog/${blog.slug}`}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 import { requireAdminMfa } from "@/lib/auth-guard";
 import {
   calculateSellingPrice,
@@ -120,6 +121,7 @@ export async function POST(req: Request) {
     }
 
     await saveProviderProductLinks(links);
+    invalidateMetaCatalogCache();
 
     return NextResponse.json({
       ok: true,

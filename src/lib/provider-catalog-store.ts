@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 import { parseProviderAvailability } from "@/lib/commerce/provider-stock";
 import { fetchProviderCatalog, type Provider } from "@/lib/provider-catalog";
 import {
@@ -195,5 +196,6 @@ async function syncLinkedInventoryFromCatalog(providerId: Provider, products: Pr
 
   if (changed) {
     await saveProviderProductLinks(links);
+    invalidateMetaCatalogCache();
   }
 }

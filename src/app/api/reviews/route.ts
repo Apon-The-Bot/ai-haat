@@ -23,8 +23,8 @@ export async function GET(req: NextRequest) {
     const total = reviews.length;
     const averageRating =
       total > 0
-        ? Number((reviews.reduce((acc, r) => acc + (r.rating || 5), 0) / total).toFixed(1))
-        : 5.0;
+        ? Number((reviews.reduce((acc, r) => acc + (r.rating || 0), 0) / total).toFixed(1))
+        : 0;
 
     const ratingCounts = {
       5: reviews.filter((r) => r.rating === 5).length,

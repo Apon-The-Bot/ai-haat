@@ -78,6 +78,7 @@ export function trackViewItem(item: AnalyticsItem, value: number): void {
 
   trackMeta("ViewContent", {
     content_ids: [item.item_id],
+    contents: [{ id: item.item_id, quantity: 1, item_price: value }],
     content_name: item.item_name,
     content_category: item.item_category,
     content_type: "product",

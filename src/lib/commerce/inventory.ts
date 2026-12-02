@@ -9,6 +9,7 @@ import { notifyWaitingCustomersForProduct } from "@/lib/commerce/stock-waitlist"
 import crypto from "crypto";
 import { recordBuiltAutomationEvent } from "@/lib/whatsapp/automation-outbox";
 import { buildOrderDeliveredEvent } from "@/lib/whatsapp/order-adapter";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 
 export interface StockSummaryItem {
   productId: string;
@@ -94,6 +95,7 @@ export async function addStockItem(data: {
     console.error("[StockWaitlist] Auto-notify error on addStockItem:", err);
   });
 
+  invalidateMetaCatalogCache();
   return created;
 }
 
@@ -181,6 +183,7 @@ export async function bulkImportStock(data: {
   }
 
   if (importedCount > 0) {
+    invalidateMetaCatalogCache();
     notifyWaitingCustomersForProduct(data.productId, data.variationId).catch((err) => {
       console.error("[StockWaitlist] Auto-notify error on bulkImportStock:", err);
     });
@@ -654,6 +657,9 @@ export async function runInventoryExpiryCheck() {
     },
   });
   expiredCount = expiredResult.count;
+  if (expiredCount > 0) {
+    invalidateMetaCatalogCache();
+  }
 
   // 2. Mark AVAILABLE stock expiring in next 3 days
   const expiringSoonResult = await prisma.digitalStock.updateMany({

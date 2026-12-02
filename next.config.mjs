@@ -13,6 +13,42 @@ const cspHeader = `
   upgrade-insecure-requests;
 `.replace(/\s{2,}/g, ' ').trim();
 
+const NO_STORE_HEADER = {
+  key: "Cache-Control",
+  value: "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+};
+
+const NOINDEX_HEADER = {
+  key: "X-Robots-Tag",
+  value: "noindex, nofollow, noarchive",
+};
+
+const PRIVATE_NOINDEX_ROUTES = [
+  "/api/:path*",
+  "/admin/:path*",
+  "/dashboard/:path*",
+  "/staff/:path*",
+  "/checkout/:path*",
+  "/cart/:path*",
+  "/wallet/:path*",
+  "/auth/:path*",
+  "/login",
+  "/unsubscribe/:path*",
+  "/gift/:path*",
+  "/order-success",
+  "/payment/:path*",
+];
+
+const PRIVATE_NO_STORE_ROUTES = [
+  "/api/:path*",
+  "/admin/:path*",
+  "/dashboard/:path*",
+  "/staff/:path*",
+  "/checkout/:path*",
+  "/wallet/:path*",
+  "/auth/:path*",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Keep WebSocket optional native bindings outside webpack's module wrappers.
@@ -79,43 +115,15 @@ const nextConfig = {
           },
         ],
       },
-      // AUDIT-017: Scope no-store strictly to private, sensitive, and API routes
-      {
-        source: "/api/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-          },
-        ],
-      },
-      {
-        source: "/admin/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-          },
-        ],
-      },
-      {
-        source: "/dashboard/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-          },
-        ],
-      },
-      {
-        source: "/checkout/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-          },
-        ],
-      },
+      // Scope no-store and X-Robots-Tag strictly to private, transactional, and API routes
+      ...PRIVATE_NO_STORE_ROUTES.map((source) => ({
+        source,
+        headers: [NO_STORE_HEADER],
+      })),
+      ...PRIVATE_NOINDEX_ROUTES.map((source) => ({
+        source,
+        headers: [NOINDEX_HEADER],
+      })),
       ...(process.env.NODE_ENV === "production"
         ? [
             {
@@ -129,6 +137,15 @@ const nextConfig = {
             },
             {
               source: "/images/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=86400",
+                },
+              ],
+            },
+            {
+              source: "/brands/:path*",
               headers: [
                 {
                   key: "Cache-Control",

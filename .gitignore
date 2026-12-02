@@ -32,6 +32,8 @@
 !tsconfig.json
 !/.eslintrc.json
 !public/uploads/**/*.json
+!/src/app/feed.json/
+!/src/app/feed.json/**
 *Client ID Secret*.json
 client_secret*.json
 credentials*.json

@@ -4,6 +4,7 @@ import { logAdminAudit } from "@/lib/audit-logger";
 import { validateProductInvariants } from "@/lib/commerce/resolver";
 import { notifyWaitingCustomersForProduct } from "@/lib/commerce/stock-waitlist";
 import { loadProviderAvailabilityMap, resolveProductStockSummary } from "@/lib/commerce/provider-stock";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 
 export interface AdminProductCreateInput {
   name: string;
@@ -653,6 +654,9 @@ export async function createProduct(data: AdminProductCreateInput, adminUser: { 
         isBestProduct: data.isBestProduct ?? false,
         isBestSelling: data.isBestSelling ?? false,
         inStock: data.inStock ?? true,
+        rating: 0,
+        ratingCount: 0,
+        viewCount: 0,
         sortOrder: data.sortOrder ?? 0,
         seoTitle: data.seoTitle || data.name,
         seoDescription: data.seoDescription || data.shortDesc,
@@ -694,6 +698,7 @@ export async function createProduct(data: AdminProductCreateInput, adminUser: { 
     details: { name: product.name, slug: product.slug, category: product.category, status: product.status },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return product;
 }
 
@@ -838,6 +843,7 @@ export async function updateProduct(id: string, data: AdminProductUpdateInput, a
     });
   }
 
+  invalidateMetaCatalogCache();
   return updatedProduct;
 }
 
@@ -950,6 +956,7 @@ export async function archiveProduct(id: string, adminUser: { id: string; email:
     details: { id, name: archived.name, status: "ARCHIVED" },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return archived;
 }
 
@@ -979,6 +986,7 @@ export async function deleteProduct(id: string, adminUser: { id: string; email: 
     details: { id },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return { success: true };
 }
 
@@ -1006,6 +1014,7 @@ export async function bulkUpdateProductStatus(
     details: { count: result.count, status, productIds },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return { success: true, count: result.count };
 }
 
@@ -1028,6 +1037,7 @@ export async function bulkUpdateProductVisibility(
     details: { count: result.count, visibility, productIds },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return { success: true, count: result.count };
 }
 
@@ -1049,6 +1059,7 @@ export async function bulkArchiveProducts(
     details: { count: result.count, productIds },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return { success: true, count: result.count };
 }
 
@@ -1123,6 +1134,7 @@ export async function bulkDeleteProducts(
     details: { totalRequested: productIds.length, deletedCount, archivedCount, idsToDelete, idsToArchive },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return { success: true, deletedCount, archivedCount, total: productIds.length };
 }
 
@@ -1272,6 +1284,7 @@ export async function bulkUpdateProductPrice(
     details: { count: productIds.length, adjustment, productIds },
   }).catch((e) => console.error("Audit log error:", e));
 
+  invalidateMetaCatalogCache();
   return { success: true, count: productIds.length };
 }
 

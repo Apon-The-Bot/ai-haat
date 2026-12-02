@@ -36,8 +36,16 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: SITE_URL,
+    types: {
+      "application/rss+xml": [
+        { url: `${SITE_URL}/feed.xml`, title: "AI Haat RSS Feed" },
+      ],
+      "application/feed+json": [
+        { url: `${SITE_URL}/feed.json`, title: "AI Haat JSON Feed" },
+      ],
+    },
   },
+  manifest: "/manifest.webmanifest",
   openGraph: {
     title: "AI Haat — Premium Digital Products & AI Marketplace in Bangladesh",
     description:
@@ -71,6 +79,7 @@ export const metadata: Metadata = {
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
   icons: {

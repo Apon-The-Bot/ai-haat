@@ -4,6 +4,11 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { trackViewItem } from "@/lib/analytics/client";
+import {
+  getMetaCatalogItemId,
+  resolveVariationUnitPrice,
+  selectDefaultCatalogVariation,
+} from "@/lib/analytics/meta-catalog-id";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
 import { Star, ShieldCheck, Zap, Headphones, Copy, MessageCircle, CheckCircle, Minus, Plus, Lock, RotateCcw, ShoppingBag, Clock, Sparkles, ChevronDown, ChevronUp, Flame, CreditCard, BadgeCheck, Check, AlertCircle, Bell } from "@/components/animated-icons/lucide";
 import { Share2, HelpCircle } from "@/components/animated-icons/lucide";
@@ -56,31 +61,58 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<"description" | "features" | "info" | "faq">("description");
 
-  // Reviews state
+  // Reviews & live metrics state
   const [reviewsList, setReviewsList] = useState<Review[]>(product.reviews || []);
+  const [liveViewCount, setLiveViewCount] = useState<number>(product.viewCount ?? 0);
   const [newRating, setNewRating] = useState<number>(5);
   const [newAuthor, setNewAuthor] = useState<string>("");
   const [newComment, setNewComment] = useState<string>("");
   const [isSubmittingReview, setIsSubmittingReview] = useState<boolean>(false);
 
-  // Fetch reviews for this product
+  // Sync live viewCount & approved reviews from DB
   useEffect(() => {
-    async function loadReviews() {
+    setReviewsList(product.reviews || []);
+    setLiveViewCount(product.viewCount ?? 0);
+
+    async function loadReviewsAndRecordView() {
+      const id = product.id || product.slug;
       try {
-        const id = product.id || product.slug;
         const res = await fetch(`/api/reviews?productId=${encodeURIComponent(id)}`);
         if (res.ok) {
           const data = await res.json();
-          if (data.reviews && Array.isArray(data.reviews) && data.reviews.length > 0) {
+          if (Array.isArray(data.reviews)) {
             setReviewsList(data.reviews);
           }
         }
       } catch (err) {
         console.debug("Failed to fetch product reviews:", err);
       }
+
+      if (typeof window !== "undefined") {
+        const viewKey = `aihaat_viewed_p_${product.id}`;
+        try {
+          if (!sessionStorage.getItem(viewKey)) {
+            sessionStorage.setItem(viewKey, "1");
+            const vRes = await fetch("/api/products/view", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ productId: product.id }),
+            });
+            if (vRes.ok) {
+              const vData = await vRes.json();
+              if (typeof vData.viewCount === "number") {
+                setLiveViewCount(vData.viewCount);
+              }
+            }
+          }
+        } catch {
+          // Ignore transient analytics/view errors
+        }
+      }
     }
+
     if (product) {
-      loadReviews();
+      void loadReviewsAndRecordView();
     }
   }, [product]);
 
@@ -190,19 +222,18 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        const created = data.review || {
-          id: `rev-${Date.now()}`,
-          author: finalAuthor,
-          rating: newRating,
-          date: new Date().toISOString().split("T")[0],
-          comment: newComment.trim(),
-          isVerifiedPurchase: true,
-          productName: product.name,
-        };
-        setReviewsList((prev) => [created, ...prev]);
+        const created = data.review;
+        if (created && created.status === "APPROVED") {
+          setReviewsList((prev) => [created, ...prev]);
+        }
         setNewAuthor("");
         setNewComment("");
-        showToast("আপনার রিভিউ সফলভাবে জমা ও প্রকাশ হয়েছে। ধন্যবাদ!", "success");
+        showToast(
+          created?.status === "APPROVED"
+            ? "আপনার রিভিউ সফলভাবে জমা ও প্রকাশ হয়েছে। ধন্যবাদ!"
+            : "আপনার রিভিউ সফলভাবে জমা দেওয়া হয়েছে এবং অনুমোদনের পর প্রদর্শিত হবে।",
+          "success"
+        );
       } else {
         showToast(data.error || "রিভিউ জমা দিতে সমস্যা হয়েছে।", "error");
       }
@@ -245,21 +276,33 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     },
   ];
 
+  const realReviewCount = reviewsList.length > 0 ? reviewsList.length : (product.ratingCount ?? 0);
+  const verifiedReviewCount = reviewsList.filter((r) => r.isVerifiedPurchase).length;
+  const realRating =
+    reviewsList.length > 0
+      ? Number((reviewsList.reduce((acc, r) => acc + (r.rating || 0), 0) / reviewsList.length).toFixed(1))
+      : (product.ratingCount ?? 0) > 0 && (product.rating ?? 0) > 0
+      ? Number((product.rating || 0).toFixed(1))
+      : 0;
+
   const isProductOutOfStock = product.inStock === false || selectedVariation.inStock === false;
 
   const viewTrackedRef = useRef(false);
   useEffect(() => {
     if (viewTrackedRef.current) return;
     viewTrackedRef.current = true;
+    const defaultVariation = selectDefaultCatalogVariation(product.variations);
+    const catalogItemId = getMetaCatalogItemId(product.id, defaultVariation?.id);
+    const unitPrice = resolveVariationUnitPrice(defaultVariation, product.minPriceBDT);
     const item = sanitizeItem({
-      id: product.id,
+      id: catalogItemId,
       name: product.name,
       category: product.category,
-      variant: product.variations?.[0]?.name,
-      price: product.minPriceBDT,
+      variant: defaultVariation?.name,
+      price: unitPrice,
       quantity: 1,
     });
-    trackViewItem(item, product.minPriceBDT);
+    trackViewItem(item, unitPrice);
   }, [product]);
 
   return (
@@ -313,32 +356,43 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 {product.name}
               </h1>
 
-              {/* Rating & Views */}
+              {/* Rating & Views (100% Real DB Data) */}
               <div className="flex items-center gap-3 text-xs text-[#7A8190] pb-1 flex-wrap">
-                <div className="flex items-center gap-1 text-[#FC5C03] bg-[#FFF2E8] px-2.5 py-1 rounded-lg">
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-3.5 h-3.5 ${
-                          i < Math.floor(product.rating || 5)
-                            ? "fill-[#FC5C03] text-[#FC5C03]"
-                            : "fill-[#FC5C03]/25 text-[#FC5C03]/25"
-                        }`}
-                      />
-                    ))}
+                {realReviewCount > 0 ? (
+                  <>
+                    <div className="flex items-center gap-1 text-[#FC5C03] bg-[#FFF2E8] px-2.5 py-1 rounded-lg">
+                      <div className="flex items-center">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-3.5 h-3.5 ${
+                              i < Math.floor(realRating)
+                                ? "fill-[#FC5C03] text-[#FC5C03]"
+                                : "fill-[#FC5C03]/25 text-[#FC5C03]/25"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="font-black text-[#1A1D26] ml-1">
+                        {realRating.toFixed(1)}/5
+                      </span>
+                    </div>
+                    <span>•</span>
+                    <span className="text-[#1A1D26] font-semibold">
+                      {verifiedReviewCount > 0
+                        ? `${verifiedReviewCount} টি ভেরিফাইড রিভিউ`
+                        : `${realReviewCount} টি রিভিউ`}
+                    </span>
+                  </>
+                ) : (
+                  <div className="flex items-center gap-1.5 text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    <Star className="w-3.5 h-3.5 text-amber-500" />
+                    <span className="font-semibold">এখনো কোনো রিভিউ নেই</span>
                   </div>
-                  <span className="font-black text-[#1A1D26] ml-1">
-                    {(product.rating || 5.0).toFixed(1)}/5
-                  </span>
-                </div>
-                <span>•</span>
-                <span className="text-[#1A1D26] font-semibold">
-                  {product.ratingCount || 18} টি ভেরিফাইড রিভিউ
-                </span>
+                )}
                 <span>•</span>
                 <span className="text-gray-500">
-                  {product.viewCount || 540}+ ভিউ
+                  {liveViewCount} ভিউ
                 </span>
               </div>
             </div>
@@ -832,7 +886,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
             <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#FC5C03] bg-[#FFF2E8] px-3.5 py-1.5 rounded-full border border-orange-100">
               <Star className="w-4 h-4 fill-current" />
-              <span>{(product.rating || 5.0).toFixed(1)} / 5.0 ({reviewsList.length} রিভিউ)</span>
+              <span>
+                {realReviewCount > 0
+                  ? `${realRating.toFixed(1)} / 5.0 (${realReviewCount} রিভিউ)`
+                  : "0 রিভিউ"}
+              </span>
             </div>
           </div>
 

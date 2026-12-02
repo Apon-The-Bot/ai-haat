@@ -1,37 +1,48 @@
 import React from "react";
 import type { Metadata } from "next";
 import { AboutClient } from "@/components/about/AboutClient";
-import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
+
+const canonicalUrl = `${SITE_URL}/about`;
 
 export const metadata: Metadata = {
-  title: "About Us — Bangladesh's Trusted Digital Marketplace | AI Haat",
+  title: "About Us — Digital Software & AI Marketplace | AI Haat",
   description:
     "Learn about AI Haat's mission, authentic digital product sourcing, fast automated delivery, and 24/7 customer support in Bangladesh.",
   alternates: {
-    canonical: `${SITE_URL}/about`,
+    canonical: canonicalUrl,
   },
   openGraph: {
-    title: "About AI Haat — Premium Digital Products Marketplace",
-    description: "Bangladesh's leading platform for AI subscriptions, software licenses & digital tools.",
-    url: `${SITE_URL}/about`,
+    title: "About AI Haat — Digital Products & Software Marketplace",
+    description:
+      "AI Haat's platform for AI subscriptions, software licenses, and digital tools in Bangladesh.",
+    url: canonicalUrl,
     siteName: "AI Haat",
+    images: [{ url: "/images/og-image.png", width: 1200, height: 630, alt: "About AI Haat" }],
+    locale: "bn_BD",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About AI Haat | Digital Products Marketplace BD",
+    description: "Learn about AI Haat's mission, fast digital delivery, and customer support in Bangladesh.",
+    images: ["/images/og-image.png"],
+    creator: "@aihaat_bd",
   },
 };
 
 export default function AboutPage() {
-  const aboutSchema = {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
+  const aboutSchema = buildWebPageJsonLd({
+    type: "AboutPage",
     name: "About AI Haat",
-    url: `${SITE_URL}/about`,
-    description: "Learn about AI Haat's mission, authentic digital products, fast automated delivery, and support.",
-    publisher: {
-      "@type": "Organization",
-      name: "AI Haat",
-      url: SITE_URL,
-    },
-  };
+    url: canonicalUrl,
+    description:
+      "Learn about AI Haat's mission, authentic digital products, fast automated delivery, and support.",
+    breadcrumbs: [
+      { name: "Home", url: SITE_URL },
+      { name: "About", url: canonicalUrl },
+    ],
+  });
 
   return (
     <>

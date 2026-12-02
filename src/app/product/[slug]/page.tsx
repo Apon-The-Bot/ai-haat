@@ -5,9 +5,14 @@ import { getProductBySlug, getAllProducts } from "@/lib/products-db";
 import { PRODUCTS } from "@/data/products";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
 import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import {
+  buildProductJsonLdOffers,
+  getDefaultProductMetaCatalogId,
+} from "@/lib/analytics/meta-catalog-id";
 import { buildProductFaqJsonLd, getProductAeoMeta } from "@/lib/aeo-faq";
 
 const getProductForRender = cache(getProductBySlug);
+const getAeoMetaForRender = cache(getProductAeoMeta);
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -41,6 +46,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       robots: { index: false, follow: false },
     };
   }
+
+  const aeoMeta = await getAeoMetaForRender(product.slug);
+  const imageAlt = aeoMeta.imageAlt?.trim() || product.name;
 
   const imageUrl = product.image?.startsWith("http")
     ? product.image
@@ -80,7 +88,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
           url: imageUrl,
           width: 800,
           height: 800,
-          alt: product.name,
+          alt: imageAlt,
         },
       ],
       type: "website",
@@ -114,6 +122,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const aeoMeta = await getAeoMetaForRender(product.slug);
+
   const imageUrl = product.image?.startsWith("http")
     ? product.image
     : `${SITE_URL}${product.image?.startsWith("/") ? "" : "/"}${product.image || "images/logo.png"}`;
@@ -125,34 +135,33 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const hasRealRating = typeof product.rating === "number" && product.rating > 0 && typeof product.ratingCount === "number" && product.ratingCount > 0;
   const hasRealReviews = Array.isArray(product.reviews) && product.reviews.length > 0;
 
+  const defaultCatalogId = getDefaultProductMetaCatalogId(product);
   const productJsonLd: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
+    url: canonicalUrl,
     image: [imageUrl],
     description: product.shortDesc || product.descriptionBangla || product.name,
-    sku: product.id,
+    sku: defaultCatalogId,
+    productID: defaultCatalogId,
     mpn: product.slug,
+    inLanguage: "bn-BD",
     brand: {
       "@type": "Brand",
       name: "AI Haat",
     },
     category: product.category,
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "BDT",
-      lowPrice: product.minPriceBDT || 99,
-      highPrice: product.maxPriceBDT || product.minPriceBDT || 99,
-      offerCount: product.variations?.length || 1,
-      priceValidUntil: "2027-12-31",
-      itemCondition: "https://schema.org/NewCondition",
-      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      seller: {
-        "@type": "Organization",
-        name: "AI Haat",
-        url: SITE_URL,
-      },
-    },
+    offers: buildProductJsonLdOffers({
+      productId: product.id,
+      productName: product.name,
+      canonicalUrl,
+      siteUrl: SITE_URL,
+      inStock,
+      minPriceBDT: product.minPriceBDT,
+      maxPriceBDT: product.maxPriceBDT,
+      variations: product.variations,
+    }),
   };
 
   // Only emit aggregateRating if genuine reviews/ratings exist
@@ -211,7 +220,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     ],
   };
 
-  const aeoMeta = await getProductAeoMeta(product.slug);
   const faqJsonLd = buildProductFaqJsonLd({
     name: product.name,
     warranty: product.info?.warranty,

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { sanitizeCsvValue } from "@/lib/analytics/business-intelligence";
 import { handleProviderOrderFulfillment } from "@/lib/provider-fulfillment";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 
 export function exportOrdersToCsv(
   orders: Array<{
@@ -82,6 +83,7 @@ export async function bulkAssignProductCategory(productIds: string[], category: 
       },
     })
   );
+  invalidateMetaCatalogCache();
   return { count: res.count, category: cleanCategory };
 }
 

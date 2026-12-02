@@ -1,3 +1,5 @@
+import type { Product } from "@/types";
+
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXTAUTH_URL ||
@@ -6,7 +8,7 @@ export const SITE_URL = (
 
 /**
  * Safely serialize data into JSON-LD script payload.
- * Escapes `<` and `>` to prevent `</script>` breakout and XSS vulnerabilities.
+ * Escapes `<`, `>`, and `&` to prevent `</script>` breakout and XSS vulnerabilities.
  */
 export function safeJsonLd(data: unknown): string {
   return JSON.stringify(data)
@@ -20,7 +22,6 @@ export function safeJsonLd(data: unknown): string {
  */
 export function getCanonicalUrl(pathname: string = ""): string {
   const cleanPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  // Strip any query parameters or trailing slashes (except root)
   const urlWithoutQuery = cleanPath.split("?")[0].split("#")[0];
   if (urlWithoutQuery === "/" || urlWithoutQuery === "") {
     return SITE_URL;
@@ -28,22 +29,28 @@ export function getCanonicalUrl(pathname: string = ""): string {
   return `${SITE_URL}${urlWithoutQuery.replace(/\/$/, "")}`;
 }
 
-/**
- * Factual Schema.org Organization for AI Haat
- */
+export function resolveAbsoluteAssetUrl(assetPath?: string | null): string {
+  if (!assetPath) return `${SITE_URL}/images/og-image.png`;
+  if (assetPath.startsWith("http://") || assetPath.startsWith("https://")) return assetPath;
+  return `${SITE_URL}${assetPath.startsWith("/") ? "" : "/"}${assetPath}`;
+}
+
 export const ORGANIZATION_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
   name: "AI Haat",
   alternateName: "এআই হাট",
   url: SITE_URL,
   logo: `${SITE_URL}/images/logo.png`,
+  email: "support@aihaat.shop",
   description:
     "AI Haat is a Bangladesh-focused marketplace for AI tools, software subscriptions, VPNs and digital products.",
   contactPoint: [
     {
       "@type": "ContactPoint",
       telephone: "+8801712345678",
+      email: "support@aihaat.shop",
       contactType: "customer service",
       availableLanguage: ["Bengali", "English"],
       areaServed: "BD",
@@ -54,22 +61,34 @@ export const ORGANIZATION_SCHEMA = {
     addressLocality: "Dhaka",
     addressCountry: "BD",
   },
+  areaServed: {
+    "@type": "Country",
+    name: "Bangladesh",
+  },
+  knowsAbout: [
+    "AI Tools",
+    "Software Subscriptions",
+    "Digital License Keys",
+    "VPN Services",
+    "bKash and Nagad Digital Commerce",
+  ],
   sameAs: [
     "https://facebook.com/aihaat",
     "https://wa.me/8801712345678",
   ],
 };
 
-/**
- * Factual Schema.org WebSite for AI Haat
- */
 export const WEBSITE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
   name: "AI Haat",
   alternateName: "AI Haat Bangladesh",
   url: SITE_URL,
   inLanguage: ["bn-BD", "en-US"],
+  publisher: {
+    "@id": `${SITE_URL}/#organization`,
+  },
   description:
     "Find AI tools, software subscriptions, VPNs and digital products in Bangladesh with local BDT payment options.",
   potentialAction: {
@@ -81,3 +100,94 @@ export const WEBSITE_SCHEMA = {
     "query-input": "required name=search_term_string",
   },
 };
+
+export function buildBreadcrumbJsonLd(items: Array<{ name: string; url: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+export function buildWebPageJsonLd(opts: {
+  type?: string;
+  name: string;
+  url: string;
+  description: string;
+  breadcrumbs?: Array<{ name: string; url: string }>;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": opts.type || "WebPage",
+    name: opts.name,
+    url: opts.url,
+    description: opts.description,
+    inLanguage: ["bn-BD", "en-US"],
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    ...(opts.breadcrumbs ? { breadcrumb: buildBreadcrumbJsonLd(opts.breadcrumbs) } : {}),
+  };
+}
+
+export function buildProductListJsonLd(
+  products: Product[],
+  name: string,
+  url: string,
+  limit: number = 24
+) {
+  const items = products
+    .filter((p) => p.slug && !p.slug.startsWith("test-"))
+    .slice(0, limit);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    url,
+    numberOfItems: items.length,
+    itemListElement: items.map((p, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      url: `${SITE_URL}/product/${encodeURIComponent(p.slug)}`,
+      name: p.name,
+    })),
+  };
+}
+
+export function buildHowToOrderJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "AI Haat থেকে ডিজিটাল প্রোডাক্ট অর্ডার করার সহজ নিয়ম",
+    description: "AI Haat-এ bKash, Nagad বা Rocket দিয়ে ৩টি সহজ ধাপে ডিজিটাল সাবস্ক্রিপশন ও সফটওয়্যার অর্ডার করুন।",
+    inLanguage: "bn-BD",
+    totalTime: "PT15M",
+    step: [
+      {
+        "@type": "HowToStep",
+        position: 1,
+        name: "পণ্য ও প্যাকেজ নির্বাচন",
+        text: "পছন্দের সাবস্ক্রিপশন, সফটওয়্যার বা গেম টপ-আপ নির্বাচন করুন।",
+        url: `${SITE_URL}/shop`,
+      },
+      {
+        "@type": "HowToStep",
+        position: 2,
+        name: "সহজ পেমেন্ট",
+        text: "বিকাশ, নগদ বা রকেটে কোনো অতিরিক্ত চার্জ ছাড়াই দ্রুত পেমেন্ট করুন।",
+        url: `${SITE_URL}/shop`,
+      },
+      {
+        "@type": "HowToStep",
+        position: 3,
+        name: "ইনস্ট্যান্ট ডেলিভারি",
+        text: "পেমেন্টের ৫-১৫ মিনিটের মধ্যে হোয়াটসঅ্যাপ ও ইমেইলে ডেলিভারি বুঝে নিন।",
+        url: `${SITE_URL}/order-tracking`,
+      },
+    ],
+  };
+}

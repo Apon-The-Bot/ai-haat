@@ -1,37 +1,46 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ProofsClient } from "@/components/proofs/ProofsClient";
-import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
+
+const canonicalUrl = `${SITE_URL}/proofs`;
 
 export const metadata: Metadata = {
   title: "Verified Customer Delivery Proofs & Reviews | AI Haat",
   description:
-    "Explore 100% verified customer delivery proofs, transaction screenshots, and real reviews for AI subscriptions, software licenses & digital accounts in Bangladesh.",
+    "Explore verified customer delivery proofs, transaction records, and real reviews for AI subscriptions, software licenses & digital accounts in Bangladesh.",
   alternates: {
-    canonical: `${SITE_URL}/proofs`,
+    canonical: canonicalUrl,
   },
   openGraph: {
     title: "Customer Delivery Proofs & Reviews | AI Haat",
-    description: "Verified customer delivery proofs and real reviews of AI subscriptions and software licenses in Bangladesh.",
-    url: `${SITE_URL}/proofs`,
+    description:
+      "Verified customer delivery proofs and real reviews of AI subscriptions and software licenses in Bangladesh.",
+    url: canonicalUrl,
     siteName: "AI Haat",
+    images: [{ url: "/images/og-image.png", width: 1200, height: 630, alt: "AI Haat Delivery Proofs" }],
+    locale: "bn_BD",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Customer Delivery Proofs & Reviews | AI Haat",
+    description: "Verified delivery proofs and customer reviews on AI Haat Bangladesh.",
+    images: ["/images/og-image.png"],
+    creator: "@aihaat_bd",
   },
 };
 
 export default function ProofsPage() {
-  const proofsSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
+  const proofsSchema = buildWebPageJsonLd({
     name: "AI Haat Delivery Proofs and Customer Reviews",
-    url: `${SITE_URL}/proofs`,
+    url: canonicalUrl,
     description: "Verified customer delivery proofs and real reviews for AI Haat digital products.",
-    isPartOf: {
-      "@type": "WebSite",
-      name: "AI Haat",
-      url: SITE_URL,
-    },
-  };
+    breadcrumbs: [
+      { name: "Home", url: SITE_URL },
+      { name: "Delivery Proofs", url: canonicalUrl },
+    ],
+  });
 
   return (
     <>

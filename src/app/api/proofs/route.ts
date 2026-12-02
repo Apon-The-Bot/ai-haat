@@ -65,11 +65,44 @@ export async function GET(req: NextRequest) {
     const limit = searchParams.get("limit") ? Number(searchParams.get("limit")) : undefined;
 
     let proofs: ProofItem[] = [];
+    let dbStats = {
+      deliveredOrdersCount: 0,
+      verifiedOrdersCount: 0,
+      activeProductsCount: 0,
+    };
 
     try {
-      const dbProofs = await prisma.proof.findMany({
-        orderBy: { createdAt: "desc" },
-      });
+      const [dbProofs, deliveredOrdersCount, verifiedOrdersCount, activeProductsCount] = await Promise.all([
+        prisma.proof.findMany({
+          orderBy: { createdAt: "desc" },
+        }),
+        prisma.order.count({
+          where: {
+            paymentStatus: "VERIFIED",
+            deliveryStatus: "DELIVERED",
+            orderNumber: { not: { startsWith: "TEST-" } },
+          },
+        }),
+        prisma.order.count({
+          where: {
+            paymentStatus: "VERIFIED",
+            orderNumber: { not: { startsWith: "TEST-" } },
+          },
+        }),
+        prisma.product.count({
+          where: {
+            status: "ACTIVE",
+            visibility: "PUBLIC",
+            slug: { not: { startsWith: "test-" } },
+          },
+        }),
+      ]);
+
+      dbStats = {
+        deliveredOrdersCount,
+        verifiedOrdersCount,
+        activeProductsCount,
+      };
 
       if (dbProofs && dbProofs.length > 0) {
         proofs = dbProofs.map((p) => {
@@ -93,26 +126,11 @@ export async function GET(req: NextRequest) {
         });
       }
     } catch (err) {
-      console.warn("[Prisma Proofs GET fallback to seed]:", err);
-    }
-
-    // Combine or fallback to seed proofs
-    if (proofs.length === 0) {
+      console.warn("[Prisma Proofs GET fallback]:", err);
       proofs = seedProofs.map((p) => ({
         ...p,
         category: p.category || inferCategory(p.productName, p.type),
       }));
-    } else {
-      // Ensure seed proofs are included if DB has only a few records
-      const existingIds = new Set(proofs.map((p) => p.orderId));
-      for (const sp of seedProofs) {
-        if (!existingIds.has(sp.orderId)) {
-          proofs.push({
-            ...sp,
-            category: sp.category || inferCategory(sp.productName, sp.type),
-          });
-        }
-      }
     }
 
     // 1. Filter by Category
@@ -156,12 +174,13 @@ export async function GET(req: NextRequest) {
       success: true,
       proofs,
       total: proofs.length,
+      stats: dbStats,
       categories: ["All", "AI Tools", "Subscriptions", "Windows & Office", "VPNs"],
     });
   } catch (error: any) {
     console.error("[Proofs API GET Error]:", error);
     return NextResponse.json(
-      { success: false, error: "Failed to fetch proofs", proofs: seedProofs },
+      { success: false, error: "Failed to fetch proofs", proofs: [] },
       { status: 500 }
     );
   }

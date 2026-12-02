@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { Product, Variation, CartItem } from "@/types";
 import { useToast } from "@/context/ToastContext";
 import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics/client";
+import { getMetaCatalogItemId } from "@/lib/analytics/meta-catalog-id";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
 
 interface CartContextType {
@@ -78,7 +79,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const analyticsItem = sanitizeItem({
-        id: variation.id === "default" ? product.id : `${product.id}:${variation.id}`,
+        id: getMetaCatalogItemId(product.id, variation.id),
         name: product.name,
         category: product.category,
         variant: variation.name,
@@ -94,7 +95,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const removedItem = items.find(i => i.id === itemId);
       if (removedItem) {
         const analyticsItem = sanitizeItem({
-          id: removedItem.selectedVariation.id === "default" ? removedItem.product.id : `${removedItem.product.id}:${removedItem.selectedVariation.id}`,
+          id: getMetaCatalogItemId(removedItem.product.id, removedItem.selectedVariation.id),
           name: removedItem.product.name,
           category: removedItem.product.category,
           variant: removedItem.selectedVariation.name,

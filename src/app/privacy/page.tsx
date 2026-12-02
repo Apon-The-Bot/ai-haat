@@ -2,27 +2,52 @@ import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { ShieldCheck, Lock, ArrowLeft } from "@/components/animated-icons/lucide";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
+
+const canonicalUrl = `${SITE_URL}/privacy`;
 
 export const metadata: Metadata = {
   title: "Privacy Policy | AI Haat",
   description:
     "Privacy and data protection policy for AI Haat digital commerce platform in Bangladesh. 100% encrypted and secure.",
   alternates: {
-    canonical: `${SITE_URL}/privacy`,
+    canonical: canonicalUrl,
   },
   openGraph: {
     title: "Privacy Policy | AI Haat",
     description: "Privacy and data protection policy for AI Haat digital commerce platform.",
-    url: `${SITE_URL}/privacy`,
+    url: canonicalUrl,
     siteName: "AI Haat",
+    images: [{ url: "/images/og-image.png", width: 1200, height: 630, alt: "AI Haat Privacy Policy" }],
+    locale: "bn_BD",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy | AI Haat",
+    description: "Privacy and data protection policy for AI Haat digital commerce platform.",
+    images: ["/images/og-image.png"],
+    creator: "@aihaat_bd",
   },
 };
 
 export default function PrivacyPage() {
+  const schema = buildWebPageJsonLd({
+    name: "Privacy Policy — AI Haat",
+    url: canonicalUrl,
+    description: "Privacy and data protection policy for AI Haat digital commerce platform.",
+    breadcrumbs: [
+      { name: "Home", url: SITE_URL },
+      { name: "Privacy Policy", url: canonicalUrl },
+    ],
+  });
+
   return (
     <div className="w-full bg-white py-10 sm:py-16 min-h-[75vh]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
+      />
       <div className="max-w-4xl w-[calc(100%-24px)] md:w-[calc(100%-40px)] mx-auto space-y-8">
         
         <Link

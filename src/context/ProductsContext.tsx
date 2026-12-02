@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { Product } from "@/types";
 import { PRODUCTS as fallbackProducts } from "@/data/products";
 import { requestCatalog } from "@/lib/commerce/catalog-request";
+import { filterProductsByCategory, selectFeaturedProducts } from "@/lib/commerce/category-filter";
 
 interface ProductsContextType {
   products: Product[];
@@ -54,34 +55,14 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
   );
 
   const getProductsByCategory = useCallback(
-    (category: string) => {
-      if (category === "All") return products;
-
-      if (category === "Best Product") {
-        const best = products.filter(
-          (p) => p.isBestProduct || p.badge === "Best Product" || (p.categories && p.categories.includes("Best Product"))
-        );
-        return best.length > 0 ? best : products.slice(0, 8);
-      }
-
-      if (category === "Best Selling") {
-        const bestSelling = products.filter(
-          (p) => p.isBestSelling || p.badge === "Best Selling" || (p.categories && p.categories.includes("Best Selling"))
-        );
-        return bestSelling.length > 0 ? bestSelling : products.slice(0, 8);
-      }
-
-      return products.filter(
-        (p) => p.category === category || (p.categories && p.categories.includes(category))
-      );
-    },
+    (category: string) => filterProductsByCategory(products, category),
     [products]
   );
 
-  const getFeaturedProducts = useCallback(() => {
-    const featured = products.filter((p) => p.isFeatured);
-    return featured.length > 0 ? featured : products.slice(0, 6);
-  }, [products]);
+  const getFeaturedProducts = useCallback(
+    () => selectFeaturedProducts(products),
+    [products]
+  );
 
   const getBestProducts = useCallback(() => {
     const best = products.filter(

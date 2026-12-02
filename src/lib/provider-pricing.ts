@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 
 export interface ProviderPricingRule {
   usdToBdt: number;
@@ -152,6 +153,7 @@ export async function saveProviderPricingSettings(settings: ProviderPricingSetti
     create: { key: PRICING_SETTINGS_KEY, value: JSON.stringify(sanitized) },
     update: { value: JSON.stringify(sanitized) },
   });
+  invalidateMetaCatalogCache();
   return sanitized;
 }
 

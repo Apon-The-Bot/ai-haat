@@ -1,5 +1,6 @@
 import { requireAdminMfa } from "@/lib/auth-guard";
 import { NextRequest, NextResponse } from "next/server";
+import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
 import { prisma } from "@/lib/prisma";
 import { requestAdminApproval } from "@/lib/admin-approvals";
 import { stockVersion } from "@/lib/admin-stock-export";
@@ -67,6 +68,8 @@ export async function POST(req: NextRequest) {
         },
       }).catch(console.error);
 
+      invalidateMetaCatalogCache();
+
       return NextResponse.json({
         success: true,
         message: `Successfully updated ${updateResult.count} stock item(s) to ${status}.`,
@@ -96,6 +99,8 @@ export async function POST(req: NextRequest) {
           }),
         },
       }).catch(console.error);
+
+      invalidateMetaCatalogCache();
 
       return NextResponse.json({
         success: true,

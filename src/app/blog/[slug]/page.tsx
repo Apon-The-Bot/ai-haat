@@ -2,27 +2,34 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { BLOGS } from "@/data/blogs";
 import { SafeImage } from "@/components/SafeImage";
 import { BookOpen, Clock, Calendar, ArrowLeft, Check, ShoppingBag, Sparkles, ChevronRight } from "@/components/animated-icons/lucide";
 import { Share2 } from "@/components/animated-icons/lucide";
 
-import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import { SITE_URL, safeJsonLd, resolveAbsoluteAssetUrl } from "@/lib/seo";
 import { BlogMarkdownContent } from "@/components/blog/safe-markdown";
+import {
+  getPublishedBlogBySlug,
+  getPublishedBlogs,
+  resolveBlogIsoTimestamp,
+} from "@/lib/blog/posts";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return BLOGS.map((blog) => ({
+  const blogs = await getPublishedBlogs();
+  return blogs.map((blog) => ({
     slug: blog.slug,
   }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const blog = BLOGS.find((b) => b.slug === slug);
+  const blog = await getPublishedBlogBySlug(slug);
   if (!blog) {
     return {
       title: "Blog Not Found | AI Haat",
@@ -30,14 +37,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const canonicalUrl = `${SITE_URL}/blog/${blog.slug}`;
-  const imageUrl = blog.image?.startsWith("http")
-    ? blog.image
-    : `${SITE_URL}${blog.image.startsWith("/") ? "" : "/"}${blog.image}`;
+  const canonicalUrl = `${SITE_URL}/blog/${encodeURIComponent(blog.slug)}`;
+  const imageUrl = resolveAbsoluteAssetUrl(blog.image);
+  const publishedIso = resolveBlogIsoTimestamp(blog.createdAt, blog.date);
+  const modifiedIso = resolveBlogIsoTimestamp(blog.updatedAt || blog.createdAt, blog.date);
 
   return {
     title: `${blog.title} — AI Haat Blog`,
     description: blog.excerpt,
+    keywords: [blog.title, blog.category, "AI Haat Blog", "AI Tools Bangladesh"],
     alternates: {
       canonical: canonicalUrl,
     },
@@ -55,8 +63,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         },
       ],
       type: "article",
-      publishedTime: "2026-08-01T08:00:00+06:00",
-      modifiedTime: "2026-08-28T08:00:00+06:00",
+      locale: "bn_BD",
+      publishedTime: publishedIso,
+      modifiedTime: modifiedIso,
       authors: ["AI Haat Editorial Team"],
     },
     twitter: {
@@ -66,30 +75,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [imageUrl],
       creator: "@aihaat_bd",
     },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
   };
 }
 
 export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
-  const blog = BLOGS.find((b) => b.slug === slug);
+  const [blog, allBlogs] = await Promise.all([
+    getPublishedBlogBySlug(slug),
+    getPublishedBlogs(),
+  ]);
 
   if (!blog) {
     notFound();
   }
 
-  const relatedBlogs = BLOGS.filter((b) => b.slug !== blog.slug).slice(0, 2);
-  const canonicalUrl = `${SITE_URL}/blog/${blog.slug}`;
-  const imageUrl = blog.image?.startsWith("http")
-    ? blog.image
-    : `${SITE_URL}${blog.image.startsWith("/") ? "" : "/"}${blog.image}`;
+  const relatedBlogs = allBlogs.filter((b) => b.slug !== blog.slug).slice(0, 2);
+  const canonicalUrl = `${SITE_URL}/blog/${encodeURIComponent(blog.slug)}`;
+  const imageUrl = resolveAbsoluteAssetUrl(blog.image);
+  const publishedIso = resolveBlogIsoTimestamp(blog.createdAt, blog.date);
+  const modifiedIso = resolveBlogIsoTimestamp(blog.updatedAt || blog.createdAt, blog.date);
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: blog.title,
     image: [imageUrl],
-    datePublished: "2026-08-01T08:00:00+06:00",
-    dateModified: "2026-08-28T08:00:00+06:00",
+    datePublished: publishedIso,
+    dateModified: modifiedIso,
+    inLanguage: "bn-BD",
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": canonicalUrl,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { isPublicReadOnlyCrawlerRequest } from "@/lib/seo/crawlers";
 
 interface RateLimitEntry {
   timestamps: number[];
@@ -145,6 +146,23 @@ export function checkRateLimit(
     // Fail-closed for high-abuse endpoints
     return { allowed: false, retryAfterMs: 60000, remaining: 0 };
   }
+}
+
+/**
+ * Rate limiter helper for public read-only routes (GET/HEAD) that never throttles
+ * whitelisted Search, AI/GEO, and social preview crawlers.
+ */
+export function checkPublicReadRateLimit(
+  req: Request | NextRequest,
+  key: string,
+  maxAttempts: number,
+  windowMs: number,
+  options?: { failOpen?: boolean }
+): { allowed: boolean; retryAfterMs: number; remaining: number } {
+  if (isPublicReadOnlyCrawlerRequest(req)) {
+    return { allowed: true, retryAfterMs: 0, remaining: maxAttempts };
+  }
+  return checkRateLimit(key, maxAttempts, windowMs, options);
 }
 
 /**

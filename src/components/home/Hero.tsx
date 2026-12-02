@@ -7,11 +7,19 @@ import { Logo } from "@/components/Logo";
 import { SafeImage } from "@/components/SafeImage";
 import { useProducts } from "@/context/ProductsContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import { selectFeaturedProducts } from "@/lib/commerce/category-filter";
+import type { Product } from "@/types";
 
-export function Hero() {
-  const { getFeaturedProducts } = useProducts();
+export function Hero({ initialProducts }: { initialProducts?: Product[] }) {
+  const { products, isLoading } = useProducts();
   const { formatPrice } = useCurrency();
-  const featuredProducts = getFeaturedProducts().slice(0, 6);
+  const sourceProducts =
+    !isLoading && products.length > 0
+      ? products
+      : initialProducts && initialProducts.length > 0
+      ? initialProducts
+      : products;
+  const featuredProducts = selectFeaturedProducts(sourceProducts).slice(0, 6);
 
   return (
     <section className="relative w-full bg-gradient-to-b from-white via-[#FFF9F5]/70 to-[#FFF2E8]/30 border-b border-[#E8E8EE] overflow-hidden">

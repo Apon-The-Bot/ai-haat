@@ -6,7 +6,12 @@ import {
   safeJsonLd,
   ORGANIZATION_SCHEMA,
   WEBSITE_SCHEMA,
+  buildProductListJsonLd,
+  buildHowToOrderJsonLd,
 } from "@/lib/seo";
+import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "AI Haat — AI Tools, Software & Digital Products in Bangladesh",
@@ -16,9 +21,9 @@ export const metadata: Metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-        title: "AI Haat — Find Your Next Digital Upgrade",
-        description:
-          "AI tools, software subscriptions and digital products for Bangladesh-based creators, students, developers and teams.",
+    title: "AI Haat — Find Your Next Digital Upgrade",
+    description:
+      "AI tools, software subscriptions and digital products for Bangladesh-based creators, students, developers and teams.",
     url: SITE_URL,
     siteName: "AI Haat",
     images: [
@@ -42,28 +47,36 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { products } = await loadSeoCatalogSnapshot();
+  const productListSchema = buildProductListJsonLd(
+    products,
+    "AI Haat Featured Digital Products",
+    SITE_URL,
+    24
+  );
+  const howToSchema = buildHowToOrderJsonLd();
+
   return (
     <>
-      {/* Schema.org Organization Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: safeJsonLd(ORGANIZATION_SCHEMA),
-        }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(ORGANIZATION_SCHEMA) }}
       />
-
-      {/* Schema.org WebSite Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: safeJsonLd(WEBSITE_SCHEMA),
-        }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(WEBSITE_SCHEMA) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(productListSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
       />
 
-      {/* Main Interactive Homepage */}
-      <HomePageClient />
+      <HomePageClient initialProducts={products} />
     </>
   );
 }
-

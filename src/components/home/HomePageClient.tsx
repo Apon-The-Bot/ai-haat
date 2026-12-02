@@ -8,19 +8,27 @@ import { Partners } from "@/components/home/Partners";
 import { HOMEPAGE_SECTIONS } from "@/data/products";
 import { useProducts } from "@/context/ProductsContext";
 import { RecentPurchasePopup } from "@/components/cro/RecentPurchasePopup";
+import { filterProductsByCategory } from "@/lib/commerce/category-filter";
+import type { Product } from "@/types";
 
-export function HomePageClient() {
-  const { getProductsByCategory } = useProducts();
+export function HomePageClient({ initialProducts }: { initialProducts?: Product[] }) {
+  const { products, isLoading } = useProducts();
+  const activeProducts =
+    !isLoading && products.length > 0
+      ? products
+      : initialProducts && initialProducts.length > 0
+      ? initialProducts
+      : products;
 
   return (
     <div className="w-full bg-white">
       {/* 1. HOMEPAGE HERO */}
-      <Hero />
+      <Hero initialProducts={activeProducts} />
 
       {/* 2. HOMEPAGE PRODUCT SECTIONS */}
       <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto py-8 sm:py-10 space-y-6 sm:space-y-8">
         {HOMEPAGE_SECTIONS.map((section) => {
-          const sectionProducts = getProductsByCategory(section.categoryKey);
+          const sectionProducts = filterProductsByCategory(activeProducts, section.categoryKey);
           if (!sectionProducts || sectionProducts.length === 0) return null;
           return (
             <ProductSection

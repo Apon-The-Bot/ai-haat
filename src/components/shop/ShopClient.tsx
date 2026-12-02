@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, Suspense } from "react";
+import React, { useState, useMemo, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, ArrowUpDown, RefreshCw, X, Sparkles, Zap, Check, Flame, Star, ChevronDown } from "@/components/animated-icons/lucide";
+import { Search, SlidersHorizontal, ArrowUpDown, RefreshCw, X, Sparkles, ChevronDown } from "@/components/animated-icons/lucide";
 import { ProductCard } from "@/components/ProductCard";
 import { PRODUCTS, CATEGORIES } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
 import { trackViewItemList, trackSearch } from "@/lib/analytics/client";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
 import { requestCatalog } from "@/lib/commerce/catalog-request";
+import type { Product } from "@/types";
 
 const PRICE_PRESETS = [
   { label: "All Prices", min: 0, max: Infinity },
@@ -18,16 +19,36 @@ const PRICE_PRESETS = [
   { label: "৳1,500+", min: 1500, max: Infinity },
 ];
 
-function ShopContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialCategory = searchParams?.get("category") || "All";
-  const initialQuery = searchParams?.get("q") || "";
+interface ShopClientProps {
+  initialProducts?: Product[];
+  initialCategory?: string;
+  initialQuery?: string;
+}
 
+function ShopSearchParamsSync({
+  onSync,
+}: {
+  onSync: (category: string | null, query: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    onSync(searchParams?.get("category") ?? null, searchParams?.get("q") ?? null);
+  }, [searchParams, onSync]);
+  return null;
+}
+
+function ShopContent({
+  initialProducts,
+  initialCategory = "All",
+  initialQuery = "",
+}: ShopClientProps) {
+  const router = useRouter();
   const { formatPrice } = useCurrency();
-  const [products, setProducts] = useState(PRODUCTS);
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
-  const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
+  const [products, setProducts] = useState<Product[]>(
+    initialProducts && initialProducts.length > 0 ? initialProducts : PRODUCTS
+  );
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || "All");
+  const [searchQuery, setSearchQuery] = useState<string>(initialQuery || "");
   const [sortBy, setSortBy] = useState<string>("popular");
   const [displayCount, setDisplayCount] = useState<number>(24);
 
@@ -50,13 +71,10 @@ function ShopContent() {
       .catch(() => {});
   }, []);
 
-  // Sync category & search params if URL changes
-  useEffect(() => {
-    const cat = searchParams?.get("category");
+  const handleUrlSync = useCallback((cat: string | null, q: string | null) => {
     if (cat) setSelectedCategory(cat);
-    const q = searchParams?.get("q");
-    if (q !== undefined && q !== null) setSearchQuery(q);
-  }, [searchParams]);
+    if (q !== null) setSearchQuery(q);
+  }, []);
 
   // Compute category counts
   const categoryCounts = useMemo(() => {
@@ -192,6 +210,9 @@ function ShopContent() {
 
   return (
     <div className="w-full bg-[#F8FAFC] min-h-screen pb-20">
+      <Suspense fallback={null}>
+        <ShopSearchParamsSync onSync={handleUrlSync} />
+      </Suspense>
       
       {/* 1. HERO BANNER & INSTANT SEARCH HEADER */}
       <div className="w-full bg-gradient-to-b from-[#FFF2E8] via-[#FFF9F5] to-[#F8FAFC] border-b border-[#E8E8EE] pt-8 sm:pt-12 pb-8 sm:pb-10">
@@ -505,6 +526,6 @@ function ShopContent() {
   );
 }
 
-export function ShopClient() {
-  return <ShopContent />;
+export function ShopClient(props: ShopClientProps) {
+  return <ShopContent {...props} />;
 }

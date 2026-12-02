@@ -8,7 +8,9 @@ export function buildCapiPurchaseData(order: {
   items: Array<{ productId?: string | null; variationId?: string | null; priceBDT: number; quantity: number }>;
 }) {
   const contents = order.items.filter((item) => item.productId).map((item) => ({
-    id: item.variationId ? `${item.productId}:${item.variationId}` : String(item.productId),
+    id: item.variationId && item.variationId !== "default"
+      ? `${item.productId}:${item.variationId}`
+      : String(item.productId),
     quantity: item.quantity,
     item_price: item.priceBDT,
   }));

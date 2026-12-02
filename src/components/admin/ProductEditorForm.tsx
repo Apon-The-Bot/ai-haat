@@ -8,6 +8,10 @@ import GalleryImageUploader from "@/components/admin/GalleryImageUploader";
 import { AiGhostField } from "@/components/admin/AiGhostField";
 import { AiPolishControl } from "@/components/admin/AiPolishControl";
 import { AiFaqPanel, type ProductFaqItem } from "@/components/admin/AiFaqPanel";
+import {
+  ProductMetaCatalogPanel,
+  type ProductMetaCatalogValue,
+} from "@/components/admin/ProductMetaCatalogPanel";
 import { AiQuickButton, AiLangSyncBar } from "@/components/admin/ProductAiToolbar";
 
 export default function ProductEditorForm({
@@ -28,6 +32,11 @@ export default function ProductEditorForm({
   const [autoSyncOnPolish, setAutoSyncOnPolish] = useState(false);
   const [faqs, setFaqs] = useState<ProductFaqItem[]>([]);
   const [imageAlt, setImageAlt] = useState("");
+  const [metaCatalog, setMetaCatalog] = useState<ProductMetaCatalogValue>({
+    excludeFromMetaFeed: false,
+    metaTitle: "",
+    metaDescription: "",
+  });
   const [warrantyNotes, setWarrantyNotes] = useState("");
 
   const [formData, setFormData] = useState({
@@ -74,18 +83,35 @@ export default function ProductEditorForm({
       .then((res) => res.json())
       .then((data) => setCategories(data.categories || data))
       .catch((err) => console.error("Failed to load categories", err));
-    if (isEdit && initialData?.slug) {
-      fetch(`/api/admin/products/aeo-meta?slug=${encodeURIComponent(initialData.slug)}`)
+    if (isEdit && (initialData?.id || initialData?.slug)) {
+      if (initialData?.slug) {
+        fetch(`/api/admin/products/aeo-meta?slug=${encodeURIComponent(initialData.slug)}`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.ok && d.meta) {
+              if (Array.isArray(d.meta.faqs)) setFaqs(d.meta.faqs);
+              if (typeof d.meta.imageAlt === "string") setImageAlt(d.meta.imageAlt);
+            }
+          })
+          .catch(() => {});
+      }
+      fetch(
+        `/api/admin/integrations/meta/catalog?id=${encodeURIComponent(initialData?.id || "")}&slug=${encodeURIComponent(initialData?.slug || "")}`
+      )
         .then((r) => r.json())
         .then((d) => {
-          if (d.ok && d.meta) {
-            if (Array.isArray(d.meta.faqs)) setFaqs(d.meta.faqs);
-            if (typeof d.meta.imageAlt === "string") setImageAlt(d.meta.imageAlt);
+          if (d?.ok && d.override) {
+            setMetaCatalog({
+              excludeFromMetaFeed: Boolean(d.override.excludeFromMetaFeed),
+              metaTitle: typeof d.override.metaTitle === "string" ? d.override.metaTitle : "",
+              metaDescription:
+                typeof d.override.metaDescription === "string" ? d.override.metaDescription : "",
+            });
           }
         })
         .catch(() => {});
     }
-  }, [isEdit, initialData?.slug]);
+  }, [isEdit, initialData?.id, initialData?.slug]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -256,8 +282,8 @@ export default function ProductEditorForm({
         body: JSON.stringify(payload),
       });
 
+      const d = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const d = await res.json();
         throw new Error(d.error || "Failed to save product");
       }
 
@@ -268,6 +294,22 @@ export default function ProductEditorForm({
           body: JSON.stringify({
             slug: formData.slug,
             meta: { faqs, imageAlt },
+          }),
+        }).catch(() => {});
+      }
+
+      const savedProductId = initialData?.id || d?.product?.id || d?.id || "";
+      if (savedProductId || formData.slug) {
+        await fetch("/api/admin/integrations/meta/catalog", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "save_override",
+            productId: savedProductId,
+            slug: formData.slug,
+            excludeFromMetaFeed: metaCatalog.excludeFromMetaFeed,
+            metaTitle: metaCatalog.metaTitle,
+            metaDescription: metaCatalog.metaDescription,
           }),
         }).catch(() => {});
       }
@@ -1079,6 +1121,14 @@ export default function ProductEditorForm({
                   descriptionEnglish: formData.descriptionEnglish,
                   warrantyDays: Number(formData.warrantyDays),
                 }}
+              />
+              <ProductMetaCatalogPanel
+                value={metaCatalog}
+                onChange={(next) => {
+                  setMetaCatalog(next);
+                  setHasUnsavedChanges(true);
+                }}
+                defaultTitle={formData.title}
               />
             </div>
           )}

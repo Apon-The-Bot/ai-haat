@@ -1,7 +1,10 @@
-import React, { Suspense } from "react";
+import React from "react";
 import type { Metadata } from "next";
 import { ShopClient } from "@/components/shop/ShopClient";
-import { SITE_URL, safeJsonLd } from "@/lib/seo";
+import { SITE_URL, safeJsonLd, buildProductListJsonLd } from "@/lib/seo";
+import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shop Digital Products, AI Tools & Software Subscriptions | AI Haat",
@@ -37,7 +40,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ShopPage() {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string }>;
+}) {
+  const resolvedParams = await searchParams;
+  const initialCategory = typeof resolvedParams?.category === "string" ? resolvedParams.category : "All";
+  const initialQuery = typeof resolvedParams?.q === "string" ? resolvedParams.q : "";
+  const { products } = await loadSeoCatalogSnapshot();
+
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -45,26 +57,18 @@ export default function ShopPage() {
     url: `${SITE_URL}/shop`,
     description:
       "Explore genuine AI tools, Windows keys, VPNs & developer subscriptions in Bangladesh.",
-    isPartOf: {
-      "@type": "WebSite",
-      name: "AI Haat",
-      url: SITE_URL,
-    },
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    mainEntity: buildProductListJsonLd(
+      products,
+      "AI Haat Catalog",
+      `${SITE_URL}/shop`,
+      products.length
+    ),
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: SITE_URL,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Shop",
-          item: `${SITE_URL}/shop`,
-        },
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/shop` },
       ],
     },
   };
@@ -73,20 +77,13 @@ export default function ShopPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: safeJsonLd(collectionSchema),
-        }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionSchema) }}
       />
-      <Suspense
-        fallback={
-          <div className="py-24 text-center text-xs text-gray-500 flex flex-col items-center justify-center gap-2">
-            <div className="w-6 h-6 border-2 border-[#FC5C03] border-t-transparent rounded-full animate-spin" />
-            <span>প্রোডাক্ট লোড হচ্ছে...</span>
-          </div>
-        }
-      >
-        <ShopClient />
-      </Suspense>
+      <ShopClient
+        initialProducts={products}
+        initialCategory={initialCategory}
+        initialQuery={initialQuery}
+      />
     </>
   );
 }
