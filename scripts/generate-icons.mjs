@@ -1,34 +1,26 @@
-// Generates the PWA and favicon set from public/images/logo.png. Run: node scripts/generate-icons.mjs
+// Generates the PWA and favicon set from public/images/favicon-mark.png. Run: node scripts/generate-icons.mjs
 import sharp from "sharp";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const SOURCE = path.resolve("public/images/logo.png");
+const SOURCE = path.resolve("public/images/favicon-mark.png");
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
-const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
+const DARK_SLATE = { r: 0x1a, g: 0x1d, b: 0x26, alpha: 1 };
 
-async function renderCircularLogo(size) {
-  // Mask out the black corners outside the circular emblem so favicons fill 100% edge-to-edge cleanly.
-  const radius = (size / 2) * 0.992;
-  const mask = Buffer.from(
-    `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg"><circle cx="${size / 2}" cy="${size / 2}" r="${radius.toFixed(2)}" fill="#ffffff"/></svg>`
-  );
-  return sharp(SOURCE)
-    .resize(size, size, { fit: "cover", position: "centre", kernel: sharp.kernel.lanczos3 })
-    .ensureAlpha()
-    .composite([{ input: mask, blend: "dest-in" }])
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-}
-
-async function square(size, background = TRANSPARENT, logoRatio = 1) {
-  if (logoRatio >= 0.99 && background.alpha === 0) {
-    return renderCircularLogo(size);
-  }
+async function renderMonochromeIcon(size, background = TRANSPARENT, logoRatio = 1) {
   const inner = Math.max(1, Math.round(size * logoRatio));
-  const logo = await renderCircularLogo(inner);
+  const mark = await sharp(SOURCE)
+    .resize(inner, inner, { fit: "contain", background: TRANSPARENT, kernel: sharp.kernel.lanczos3 })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+
+  if (logoRatio >= 0.99 && background.alpha === 0) {
+    return sharp(mark).png({ compressionLevel: 9 }).toBuffer();
+  }
+
   return sharp({ create: { width: size, height: size, channels: 4, background } })
-    .composite([{ input: logo, gravity: "centre" }])
+    .composite([{ input: mark, gravity: "centre" }])
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
@@ -59,14 +51,16 @@ function buildIco(entries) {
 }
 
 const out = {
-  "public/icons/icon-192.png": await square(192, TRANSPARENT, 1),
-  "public/icons/icon-512.png": await square(512, TRANSPARENT, 1),
-  // Maskable: the circular logo sits inside the safe zone on clean white.
-  "public/icons/icon-maskable-512.png": await square(512, WHITE, 0.78),
-  "public/apple-touch-icon.png": await square(180, WHITE, 0.92),
+  "public/icons/icon-192.png": await renderMonochromeIcon(192, TRANSPARENT, 1),
+  "public/icons/icon-512.png": await renderMonochromeIcon(512, TRANSPARENT, 1),
+  // Maskable & Apple Touch icons require opaque backgrounds on iOS/Android launchers.
+  "public/icons/icon-maskable-512.png": await renderMonochromeIcon(512, DARK_SLATE, 0.72),
+  "public/apple-touch-icon.png": await renderMonochromeIcon(180, DARK_SLATE, 0.84),
 };
 for (const [file, buf] of Object.entries(out)) await writeFile(file, buf);
 
-const ico = buildIco(await Promise.all([16, 32, 48, 64].map(async (size) => ({ size, png: await square(size, TRANSPARENT, 1) }))));
+const ico = buildIco(
+  await Promise.all([16, 32, 48, 64].map(async (size) => ({ size, png: await renderMonochromeIcon(size, TRANSPARENT, 1) })))
+);
 await writeFile("public/favicon.ico", ico);
 console.log("generated", [...Object.keys(out), "public/favicon.ico"].join(", "));
