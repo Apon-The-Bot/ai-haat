@@ -5,7 +5,7 @@ import path from "node:path";
 
 const SOURCE = path.resolve("public/images/favicon-mark.png");
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
-const DARK_SLATE = { r: 0x1a, g: 0x1d, b: 0x26, alpha: 1 };
+const WHITE = { r: 0xff, g: 0xff, b: 0xff, alpha: 1 };
 
 async function renderMonochromeIcon(size, background = TRANSPARENT, logoRatio = 1) {
   const inner = Math.max(1, Math.round(size * logoRatio));
@@ -54,8 +54,8 @@ const out = {
   "public/icons/icon-192.png": await renderMonochromeIcon(192, TRANSPARENT, 1),
   "public/icons/icon-512.png": await renderMonochromeIcon(512, TRANSPARENT, 1),
   // Maskable & Apple Touch icons require opaque backgrounds on iOS/Android launchers.
-  "public/icons/icon-maskable-512.png": await renderMonochromeIcon(512, DARK_SLATE, 0.72),
-  "public/apple-touch-icon.png": await renderMonochromeIcon(180, DARK_SLATE, 0.84),
+  "public/icons/icon-maskable-512.png": await renderMonochromeIcon(512, WHITE, 0.72),
+  "public/apple-touch-icon.png": await renderMonochromeIcon(180, WHITE, 0.84),
 };
 for (const [file, buf] of Object.entries(out)) await writeFile(file, buf);
 
