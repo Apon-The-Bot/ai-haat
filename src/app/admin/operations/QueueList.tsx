@@ -48,7 +48,7 @@ export function QueueList({ queue, page, assignment }: { queue: Queue; page: num
         <p className="text-sm text-slate-600">
           {ageLabels[queue]}
         </p>
-        <button type="button" onClick={refresh} className="text-sm font-semibold text-slate-700 underline">Refresh</button>
+        <button type="button" onClick={refresh} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-[#FC5C03] hover:text-[#FC5C03] cursor-pointer">Refresh</button>
       </div>
       {error && <p role="alert" className="text-sm text-rose-700">Could not refresh this queue.</p>}
       {!data && !error && <p role="status" className="text-sm text-slate-600">Loading queue…</p>}
@@ -72,7 +72,7 @@ export function QueueList({ queue, page, assignment }: { queue: Queue; page: num
                     {age(entry.since)}
                   </time>
                 )}
-                <Link href={entry.href} aria-label={`Open workspace for ${entry.reference}`} className="font-semibold text-slate-800 underline">
+                <Link href={entry.href} aria-label={`Open workspace for ${entry.reference}`} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#FC5C03] transition hover:border-[#FC5C03] hover:bg-[#FFF2E8]">
                   {actionLabels[queue]}
                 </Link>
               </div>

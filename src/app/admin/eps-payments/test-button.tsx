@@ -21,11 +21,16 @@ export function EpsTestButton() {
   }
 
   return (
-    <div className="space-y-1">
-      <button type="button" onClick={testConnection} disabled={busy} className="rounded border px-3 py-1 disabled:opacity-60">
-        {busy ? "Testing…" : "Test EPS authentication"}
+    <div className="space-y-1.5 text-right">
+      <button
+        type="button"
+        onClick={testConnection}
+        disabled={busy}
+        className="rounded-xl bg-[#FC5C03] hover:bg-[#EC4001] px-4 py-2 text-xs font-bold text-white shadow-xs transition disabled:opacity-60 cursor-pointer"
+      >
+        {busy ? "Testing…" : "Test EPS Authentication"}
       </button>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status" className="text-xs font-semibold text-slate-600">{message}</p>}
     </div>
   );
 }

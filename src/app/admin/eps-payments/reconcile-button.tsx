@@ -37,11 +37,16 @@ export function ReconcileButton({ id }: { id: string }) {
   }
 
   return (
-    <>
-      <button type="button" disabled={busy} onClick={reconcile} className="rounded border px-3 py-1 disabled:opacity-60">
+    <div className="space-y-1.5">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={reconcile}
+        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#FC5C03] hover:text-[#FC5C03] disabled:opacity-60 cursor-pointer"
+      >
         {busy ? "Checking…" : "Check EPS"}
       </button>
-      {message && <p role="status" className="mt-1">{message}</p>}
-    </>
+      {message && <p role="status" className="text-xs font-semibold text-slate-600">{message}</p>}
+    </div>
   );
 }

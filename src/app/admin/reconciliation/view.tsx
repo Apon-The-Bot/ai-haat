@@ -10,7 +10,13 @@ export async function requireFinanceAccess() {
   if (auth.status === 401) redirect("/admin");
   const body = await auth.json() as { code?: string };
   if (body.code === "MFA_ENROLLMENT_REQUIRED") redirect("/admin/mfa-setup");
-  return <p role="alert">Admin access and MFA verification are required to view financial records.</p>;
+  return (
+    <div className="dashboard-page py-8">
+      <p role="alert" className="max-w-lg rounded-2xl border border-red-200 bg-white p-5 text-sm font-semibold text-red-700 shadow-2xs">
+        Admin access and MFA verification are required to view financial records.
+      </p>
+    </div>
+  );
 }
 
 export function recordUrl(path: string, query: Query, overrides: Query = {}) {
@@ -26,7 +32,7 @@ export const money = (value: number | null) => value === null ? "Unrecorded" : b
 export const timestamp = (value: Date | null) => value ? value.toISOString().replace("T", " ").slice(0, 19) : "—";
 export const orderUrl = (order: string) => recordUrl("/admin/reconciliation", { q: order });
 export const walletUrl = (id: string) => recordUrl("/admin/reconciliation", { view: "wallet", q: id });
-export const linkStyle = "font-medium text-blue-700 underline underline-offset-2";
+export const linkStyle = "font-semibold text-[#FC5C03] hover:underline underline-offset-2";
 
 export function RecordTable({ headings, rows }: { headings: string[]; rows: ReactNode[][] }) {
   if (!rows.length) return <p className="dashboard-surface p-5 text-sm text-slate-600">No matching records on this page.</p>;

@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
       totpEnabled,
       mfaRequired,
       isMfaVerified,
+      mfaVerifiedAt: isMfaVerified && mfaSession?.verifiedAt ? mfaSession.verifiedAt.toISOString() : null,
       recoveryCodesRemaining,
       trustedDeviceCount,
       activeSessions,

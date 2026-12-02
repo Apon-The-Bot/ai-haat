@@ -27,6 +27,7 @@ const NOINDEX_HEADER = {
 
 const PRIVATE_NOINDEX_ROUTES = [
   "/api/:path*",
+  "/admin",
   "/admin/:path*",
   "/dashboard/:path*",
   "/staff/:path*",
@@ -43,6 +44,7 @@ const PRIVATE_NOINDEX_ROUTES = [
 
 const PRIVATE_NO_STORE_ROUTES = [
   "/api/:path*",
+  "/admin",
   "/admin/:path*",
   "/dashboard/:path*",
   "/staff/:path*",

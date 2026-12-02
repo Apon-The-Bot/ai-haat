@@ -17,8 +17,8 @@ type Settings = Record<keyof typeof controls, boolean> & {
 };
 type Diagnostic = { id: string; eventName: string; status: string; attempts: number; lastError: string | null; createdAt: string; sentAt: string | null };
 const endpoint = "/api/admin/integrations/meta";
-const panel = "space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6";
-const field = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2";
+const panel = "space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs";
+const field = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition focus:border-[#FC5C03] focus:ring-2 focus:ring-[#FC5C03]/15";
 
 export default function MetaIntegrationPage() {
   const [settings, setSettings] = useState<Settings>();
@@ -80,10 +80,17 @@ export default function MetaIntegrationPage() {
       ? "Connection test failed" : "Validation pending";
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 text-sm text-slate-800">
-      <header><h1 className="text-2xl font-bold">Meta Pixel &amp; Conversions API</h1>
-        <p className="mt-1 text-slate-600">Manage advertising events for the storefront and verified purchases.</p></header>
-      {feedback && <p role="status" className="rounded-xl bg-slate-100 p-3">{feedback}</p>}
+    <main className="dashboard-page space-y-6 pb-12 text-sm text-slate-800">
+      <header className="dashboard-page-header border-b border-slate-200 pb-5">
+        <div>
+          <span className="inline-flex items-center rounded-full border border-[#FFD9C2] bg-[#FFF2E8] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#FC5C03]">
+            Analytics &amp; Feeds
+          </span>
+          <h1 className="dashboard-page-title mt-2">Meta Pixel &amp; Conversions API</h1>
+          <p className="dashboard-page-description">Manage advertising events, verified server purchases, and Commerce product feeds.</p>
+        </div>
+      </header>
+      {feedback && <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 shadow-2xs">{feedback}</p>}
       {!settings ? <p>Meta settings are unavailable until the integration loads.</p> : <>
         <form className="space-y-5" onSubmit={(e) => void submit("save", e)}>
           <section className={panel}>

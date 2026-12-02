@@ -35,7 +35,7 @@ export default function EditProductPage() {
   if (loading) {
     return (
       <div className="p-6 flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FC5C03]"></div>
       </div>
     );
   }

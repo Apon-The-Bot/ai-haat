@@ -42,9 +42,9 @@ export function SavedOrderFilters({ accountId, filters, onApply }: {
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800">
-      <label className="flex items-center gap-2">
-        Saved order filters
-        <select className="rounded border border-slate-200 p-2" value={selected} onChange={(event) => {
+      <label className="flex items-center gap-2 font-bold text-slate-600">
+        Saved Filters
+        <select className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#FC5C03]" value={selected} onChange={(event) => {
           const value = event.target.value;
           setSelected(value);
           const preset = presets.find((item) => item.name === value);
@@ -71,10 +71,10 @@ export function SavedOrderFilters({ accountId, filters, onApply }: {
           setName("");
         }
       }}>
-        <input aria-label="Filter name" placeholder="Filter name" className="rounded border border-slate-200 p-2" value={name} maxLength={50} onChange={(event) => setName(event.target.value)} />
-        <button className="rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-50" disabled={!name.trim()}>Save current statuses</button>
+        <input aria-label="Filter name" placeholder="Filter name" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#FC5C03]" value={name} maxLength={50} onChange={(event) => setName(event.target.value)} />
+        <button className="rounded-xl bg-[#FC5C03] hover:bg-[#EC4001] px-3.5 py-2 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer" disabled={!name.trim()}>Save current statuses</button>
       </form>
-      <button type="button" className="px-2 py-2 underline disabled:opacity-50" disabled={!selected} onClick={() => {
+      <button type="button" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-red-300 hover:text-red-600 disabled:opacity-50 cursor-pointer" disabled={!selected} onClick={() => {
         if (persist(presets.filter((entry) => entry.name !== selected), "Filter removed.")) setSelected("");
       }}>Remove saved filter</button>
       {message && <span role="status">{message}</span>}

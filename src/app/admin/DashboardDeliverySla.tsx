@@ -49,7 +49,7 @@ export function DashboardDeliverySla() {
       {failed ? (
         <div role="alert" className="text-sm text-slate-600">
           Delivery metrics are unavailable.{" "}
-          <button type="button" className="font-semibold text-indigo-700 underline" onClick={() => {
+          <button type="button" className="font-semibold text-[#FC5C03] underline" onClick={() => {
             setFailed(false);
             setAttempt((current) => current + 1);
           }}>Retry</button>
@@ -79,7 +79,7 @@ export function DashboardDeliverySla() {
             <ul aria-label="Oldest overdue orders" className="divide-y divide-slate-100 text-sm">
               {data.overdueOrders.map(({ orderNumber, deadline }) => (
                 <li key={orderNumber} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <Link className="font-semibold text-indigo-700 hover:underline"
+                  <Link className="font-semibold text-[#FC5C03] hover:underline"
                     href={`/admin/orders?orderId=${encodeURIComponent(orderNumber)}`}>{orderNumber}</Link>
                   <time dateTime={new Date(deadline).toISOString()} className="text-slate-600">
                     Due {deadlineFormat.format(deadline)} (Dhaka)

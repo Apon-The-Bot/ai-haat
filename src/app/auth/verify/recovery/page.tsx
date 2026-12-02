@@ -1,18 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { AlertCircle, AlertTriangle } from "@/components/animated-icons/lucide";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { safeAuthReturn } from "@/lib/security/auth-return";
 
 export default function RecoveryPage() {
-  const router = useRouter();
   const { showToast } = useToast();
   const searchParams = useSearchParams();
-  const callbackUrl = (searchParams?.get("callbackUrl") as string) || "/dashboard";
+  const callbackUrl = safeAuthReturn(searchParams?.get("callbackUrl"), "/dashboard");
 
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
@@ -40,7 +40,7 @@ export default function RecoveryPage() {
 
       if (res.ok) {
         showToast("TOTP disabled. Please re-enroll from settings.", "success");
-        router.push(callbackUrl);
+        window.location.assign(callbackUrl);
       } else {
         setError(data.error || "Invalid recovery code");
         setCode("");

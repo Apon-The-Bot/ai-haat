@@ -346,6 +346,20 @@ button,
   100% { background-position: 0 50%; }
 }
 
+@keyframes otpShake {
+  0%, 100% { transform: translateX(0); }
+  14% { transform: translateX(-10px); }
+  28% { transform: translateX(9px); }
+  42% { transform: translateX(-7px); }
+  56% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  85% { transform: translateX(2px); }
+}
+
+.animate-otp-shake {
+  animation: otpShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
 /* Mobile table → card transition utility */
 @media (max-width: 767px) {
   .desktop-table-only {
@@ -371,7 +385,8 @@ button,
 
   .page-enter,
   .mobile-card-interactive,
-  .skeleton {
+  .skeleton,
+  .animate-otp-shake {
     animation: none !important;
     transition: none !important;
   }

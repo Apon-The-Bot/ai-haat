@@ -303,7 +303,7 @@ export default function AdminMfaSetupPage() {
                   </label>
                   
                   <button
-                    onClick={() => router.push("/admin")}
+                    onClick={() => window.location.assign("/admin")}
                     disabled={!savedCodes}
                     className="w-full py-3 bg-[#FC5C03] hover:bg-[#EC4001] text-white font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >

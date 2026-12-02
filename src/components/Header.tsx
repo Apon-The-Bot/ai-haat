@@ -279,6 +279,7 @@ export function Header() {
                 {user.role === "ADMIN" && (
                   <Link
                     href="/admin"
+                    prefetch={false}
                     className="flex items-center gap-1.5 h-8 px-3.5 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-black hover:to-slate-900 text-white text-xs font-bold rounded-full transition-all border border-slate-700 shadow-xs"
                     title="Admin Control Panel"
                   >

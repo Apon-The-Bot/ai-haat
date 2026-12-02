@@ -23,8 +23,12 @@ export async function POST(req: NextRequest) {
   const ip = getIp(req);
 
   try {
-    const { token } = await req.json();
-    if (!token) return NextResponse.json({ error: 'Token required' }, { status: 400 });
+    const body = await req.json();
+    const rawToken = typeof body?.token === 'string' ? body.token : '';
+    const token = rawToken.replace(/\D/g, '');
+    if (token.length !== 6) {
+      return NextResponse.json({ error: 'Please enter a valid 6-digit code' }, { status: 400 });
+    }
 
     const rateLimit = checkRateLimit(`totp-verify:${user.id}`, 5, 5 * 60 * 1000);
     if (!rateLimit.allowed) return rateLimitResponse(rateLimit.retryAfterMs);

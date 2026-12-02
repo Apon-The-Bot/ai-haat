@@ -31,7 +31,7 @@ export function VariationStockTable({ rows, onSelect }: {
             {rows.map((row) => (
               <tr key={JSON.stringify([row.productId, row.variationId])}>
                 <td className="px-3 py-2">
-                  <button type="button" className="font-semibold text-indigo-700 hover:underline" onClick={() => onSelect(row)}>
+                  <button type="button" className="font-semibold text-[#FC5C03] hover:underline" onClick={() => onSelect(row)}>
                     {row.productName} · {row.variationName}
                   </button>
                 </td>

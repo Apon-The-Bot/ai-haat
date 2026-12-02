@@ -53,22 +53,39 @@ export function WalletPaymentStatus({ reference }: { reference?: string }) {
 
   return (
     <div className="space-y-4">
-      <p role="status">{validReference ? message : "পেমেন্ট রেফারেন্সটি সঠিক নয়।"}</p>
+      <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
+        {validReference ? message : "পেমেন্ট রেফারেন্সটি সঠিক নয়।"}
+      </p>
       {validReference && state !== "done" && state !== "login" && state !== "review" && (
-        <button type="button" disabled={state === "loading"} onClick={checkPayment}
-          className="rounded-lg bg-[var(--primary-orange)] px-4 py-2 text-white disabled:opacity-60">
+        <button
+          type="button"
+          disabled={state === "loading"}
+          onClick={checkPayment}
+          className="w-full rounded-xl bg-[#FC5C03] hover:bg-[#EC4001] px-5 py-3 text-sm font-bold text-white shadow-xs transition disabled:opacity-60 cursor-pointer"
+        >
           পেমেন্ট যাচাই করুন
         </button>
       )}
-      <div>
+      <div className="pt-1">
         {state === "login" ? (
-          <Link href={`/login?callbackUrl=${encodeURIComponent(`/payment/eps/wallet?merchantTransactionId=${reference}`)}`}>
+          <Link
+            href={`/login?callbackUrl=${encodeURIComponent(`/payment/eps/wallet?merchantTransactionId=${reference}`)}`}
+            className="inline-flex w-full items-center justify-center rounded-xl bg-[#FC5C03] hover:bg-[#EC4001] px-5 py-3 text-sm font-bold text-white shadow-xs transition"
+          >
             সাইন ইন করুন
           </Link>
         ) : (
-          <div className="flex flex-wrap gap-4">
-            {purpose !== "WALLET_TOPUP" && <Link href="/dashboard/orders">অর্ডার দেখুন</Link>}
-            {purpose !== "ORDER" && <Link href="/dashboard/wallet">ওয়ালেটে যান</Link>}
+          <div className="flex flex-wrap justify-center gap-2.5">
+            {purpose !== "WALLET_TOPUP" && (
+              <Link href="/dashboard/orders" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-[#FC5C03] hover:text-[#FC5C03]">
+                অর্ডার দেখুন
+              </Link>
+            )}
+            {purpose !== "ORDER" && (
+              <Link href="/dashboard/wallet" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-[#FC5C03] hover:text-[#FC5C03]">
+                ওয়ালেটে যান
+              </Link>
+            )}
           </div>
         )}
       </div>

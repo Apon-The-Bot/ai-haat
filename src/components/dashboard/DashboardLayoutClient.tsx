@@ -233,6 +233,7 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
                 <div className="pt-2 border-t border-gray-100">
                   <Link
                     href="/admin"
+                    prefetch={false}
                     className="w-full py-2.5 px-3 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-black hover:to-slate-900 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-between shadow-xs group"
                   >
                     <div className="flex items-center gap-2">
@@ -323,6 +324,7 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
                 {isAdmin && (
                   <Link
                     href="/admin"
+                    prefetch={false}
                     className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
@@ -503,6 +505,7 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
               {isAdmin && (
                 <Link
                   href="/admin"
+                  prefetch={false}
                   onClick={() => setIsMoreOpen(false)}
                   className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold bg-slate-900 text-white min-h-touch"
                 >
