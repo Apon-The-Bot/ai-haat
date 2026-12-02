@@ -30,5 +30,8 @@ Use the existing `@/*` alias for imports from `src`. Keep feature-specific code 
 - `npm run lint` (the installed Next version may require migration if this command is unavailable)
 - `npm run build`
 - `npm run architecture:check`
+- `node scripts/check-secrets.mjs`
+- `node scripts/test-auth-boundaries.mjs` (CI `.github/workflows/security.yml` gate: whenever adding static or dynamic imports to boundary-tested routes such as `orders`, `admin/deliver`, `payment/*`, `gift/*`, update the mock dependency table in `scripts/test-auth-boundaries.mjs` before pushing)
+- `npm audit --omit=dev --audit-level=high` (CI `.github/workflows/security.yml` gate)
 
 Run targeted scripts under `scripts/` only with safe fixtures and never against production payment or customer data. Read `docs/PROJECT_MAP.md` and the relevant feature README before making a cross-cutting change.

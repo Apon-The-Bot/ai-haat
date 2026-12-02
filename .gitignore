@@ -26,6 +26,8 @@
 !public/images/**/*.jpeg
 !public/images/**/*.webp
 !public/images/**/*.svg
+!public/icons/*.png
+!public/apple-touch-icon.png
 *.json
 !package.json
 !package-lock.json

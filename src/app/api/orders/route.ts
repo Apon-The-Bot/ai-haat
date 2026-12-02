@@ -859,10 +859,10 @@ export async function POST(req: NextRequest) {
 
     // Link the checkout draft cookie (if any) to this order so abandonment suppression is token-based.
     const { linkCheckoutDraftToOrder } = await import("@/lib/growth/abandoned-checkout");
-    await linkCheckoutDraftToOrder(req.cookies.get("aihaat_checkout_draft")?.value, generatedNumber);
+    await linkCheckoutDraftToOrder(req.cookies?.get("aihaat_checkout_draft")?.value, generatedNumber);
     // Renewal engine: link the /renew/[token] subscription to this order (status stays active until paid).
     const { linkRenewalToOrder } = await import("@/lib/growth/subscriptions");
-    await linkRenewalToOrder(req.cookies.get("aihaat_renewal_token")?.value, generatedNumber);
+    await linkRenewalToOrder(req.cookies?.get("aihaat_renewal_token")?.value, generatedNumber);
 
     // 3.1 Affiliate Commission Attribution (non-blocking)
     try {

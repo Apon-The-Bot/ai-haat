@@ -142,8 +142,14 @@ const orders = loadModule("../src/app/api/orders/route.ts", {
   "@/lib/audit-logger": {},
   "@/lib/gifting/product-gifting": {},
   "@/lib/analytics/meta-consent": { consentId: () => null },
+  "@/lib/analytics/order-attribution": { extractOrderAttribution: () => ({}) },
   "@/lib/analytics/server": {},
   "@/lib/commerce/abandoned-cart": { markCartConverted: async () => {} },
+  "@/lib/commerce/affiliates": { attributeOrderToAffiliate: async () => {} },
+  "@/lib/commerce/order-sourcing": { resolveOrderItemsSourcing: async () => new Map() },
+  "@/lib/growth/abandoned-checkout": { linkCheckoutDraftToOrder: async () => {} },
+  "@/lib/growth/subscriptions": { linkRenewalToOrder: async () => {} },
+  "@/lib/loyalty/coins": { awardCoinsForOrder: async () => {} },
   "@/lib/notifications": { NOTIFICATION_EVENTS: {}, dispatchNotificationEvent: async () => {} },
 });
 const gifts = loadModule("../src/app/api/gift/claim/[token]/route.ts", {
@@ -151,6 +157,7 @@ const gifts = loadModule("../src/app/api/gift/claim/[token]/route.ts", {
 });
 const delivery = loadModule("../src/app/api/admin/deliver/route.ts", {
   ...common, "@/utils/email": {}, "@/lib/prisma": { prisma: forbiddenDb }, "@/lib/mfa/crypto": {},
+  "@/lib/growth/subscriptions": { syncDeliveredSubscriptionsForOrder: async () => {} },
 });
 const checkout = loadModule("../src/app/checkout/page.tsx", {
   ...common,
@@ -412,7 +419,7 @@ const epsTimeline = [];
 const epsOrderFinalizer = loadModule("../src/lib/payments/eps/finalize-order.ts", {
   "@prisma/client": { Prisma },
   "@/lib/analytics/server": { trackServerPurchase: async () => {} },
-  "@/lib/commerce/inventory": { tryAutoFulfillOrder: async () => { orderFulfillments++; } },
+  "@/lib/payments/payment-confirmation": { runLockedFulfillment: async () => { orderFulfillments++; } },
   "@/lib/commerce/affiliates": { processPaidOrderCommission: async () => {} },
   "@/lib/loyalty/coins": { awardCoinsForOrder: async () => {} },
   "@/lib/notifications": { NOTIFICATION_EVENTS: {}, dispatchNotificationEvent: () => {
@@ -472,6 +479,14 @@ let fulfillmentCalls = 0;
 const webhook = loadModule("../src/app/api/payment/webhook/route.ts", {
   ...common,
   "@/lib/analytics/server": { trackServerPurchase: async () => {} },
+  "@/lib/payments/payment-confirmation": {
+    runLockedFulfillment: async () => { fulfillmentCalls++; },
+    recordWebhookEvent: async () => ({ decision: "new", eventId: "evt-fixture" }),
+    markWebhookEvent: async () => {},
+  },
+  "@/lib/payments/payment-confirmation-core": { webhookAlertKey: (p, id) => `${p}:${id}` },
+  "@/lib/monitoring/telegram-alert": { sendCriticalAlert: async () => {} },
+  "@/lib/rate-limit": { checkRateLimit: () => ({ allowed: true }) },
   "@/lib/prisma": { prisma: {
     order: {
       findFirst: async ({ where }) => where.id?.not ? null : order,
@@ -544,8 +559,13 @@ const pollDeps = {
 };
 const listForPoll = loadModule("../src/app/api/orders/route.ts", {
   ...common, ...pollDeps,
+  crypto: await import("node:crypto"),
   "@/utils/telegram": {}, "@/lib/commerce/pricing": {}, "@/lib/audit-logger": {},
   "@/lib/gifting/product-gifting": {}, "@/lib/analytics/meta-consent": {}, "@/lib/analytics/server": {},
+  "@/lib/analytics/order-attribution": { extractOrderAttribution: () => ({}) },
+  "@/lib/commerce/abandoned-cart": { markCartConverted: async () => {} },
+  "@/lib/commerce/order-sourcing": { resolveOrderItemsSourcing: async () => new Map() },
+  "@/lib/notifications": { NOTIFICATION_EVENTS: {}, dispatchNotificationEvent: async () => {} },
 });
 const pollService = loadModule("../src/lib/commerce/order-notification-feed.ts", pollDeps);
 const pollFeed = loadModule("../src/app/api/orders/notification-feed/route.ts", {
