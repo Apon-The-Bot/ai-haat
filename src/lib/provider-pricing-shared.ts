@@ -112,6 +112,62 @@ export function makeProviderLinkKey(providerId: string, providerProductId: strin
   return `${providerId}:${providerProductId}`;
 }
 
+export const PROVIDER_BOT_HANDLES: Record<string, string> = {
+  QAMIFY: "Qamify_bot",
+  SUBEXPRESS: "Subexpressshope_bot",
+  PREMIKEY: "PremiKeyBot",
+  SHOP_CRON191: "shop_cron191_en_bot",
+  FATBUNNY_HUB: "FatBunny_Hub_bot",
+  CHEAP_LUXURY_AI: "CheapLuxuryAI_bot",
+  ALDORADO_SALES: "Aldorado_sales_bot",
+  AISHOPZ: "aishopzbot",
+  QORIX3: "QORIX3_bot",
+  LOJINHABR: "lojinhabr_bot",
+  PA_STORE: "p_a_store_bot",
+  FLOW_SELLER: "flow_seller_bot",
+  DIGITAL_ASSET: "digital_assetbot",
+  PDEAL: "pdealbot",
+  PRODSELLER: "ProdSellerBot",
+  DANTEHUB: "dantehubbot",
+  EKLASSTORE: "eklasstorebot",
+  GEMINIPROSUB: "geminiprosub_bot",
+  SHOPCLAUDE: "shopclaude_bot",
+  LOJA_GPT_PLUS: "loja_gpt_plus_bot",
+  STOREBATMAN: "storeBatmanBot",
+  VEXORIX_STORE: "VEXORIX_STORE_BOT",
+  ACCZONE_STORE: "Acczone_Store_bot",
+  ZFOURSTORE: "zfourstorebot",
+  POWELL_DIGITAL_BLUEPRINTS: "PowellDigitalBlueprints_bot",
+  AIDIGITALTOOLS: "aidigitaltools_bot",
+  INSTM00N: "instm00nbot",
+  GGSOMA: "Ggsomabot",
+  SILENT_STORE: "Silent_Store_bot",
+  SHOPEELABS: "ShopeeLabs_bot",
+  TRIALSPACEHUB: "TrialSpaceHub_bot",
+  BITE_STORE: "Bite_storee_bot",
+  AITOOLIFY: "aitoolify_bot",
+  CUPPON: "Cupponbot",
+  BUNNYTOOLS: "bunnytoolss_bot",
+  WARZONE_SHOP: "WarzoneShopbot",
+};
+
+const USD_NULL_CURRENCY_PROVIDERS = new Set(["PRODSELLER", "ACCZONE_STORE", "PDEAL", "SHOPEELABS"]);
+
+export function resolveProviderCostUsd(params: {
+  providerId: string;
+  currency?: string | null;
+  original?: string | number | null;
+}): number | null {
+  const num = params.original !== null && params.original !== undefined ? Number(params.original) : NaN;
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const cur = (params.currency || "").trim().toUpperCase();
+  if (cur === "USD" || cur === "USDT") return num;
+  if (!cur && USD_NULL_CURRENCY_PROVIDERS.has(params.providerId.trim().toUpperCase())) {
+    return num;
+  }
+  return null;
+}
+
 export const PROVIDER_ID_LIST = [
   "QAMIFY", "SUBEXPRESS", "PREMIKEY", "SHOP_CRON191", "FATBUNNY_HUB",
   "CHEAP_LUXURY_AI", "ALDORADO_SALES", "AISHOPZ", "QORIX3", "LOJINHABR",

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
+export { resolveProviderCostUsd } from "@/lib/provider-pricing-shared";
 
 export interface ProviderPricingRule {
   usdToBdt: number;

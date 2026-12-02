@@ -35,7 +35,9 @@ function saveLocalProducts(products: Product[]) {
 
 export async function getAllProducts(includeHidden = false): Promise<Product[]> {
   try {
-    const whereClause = includeHidden ? { status: "ACTIVE" } : { status: "ACTIVE", visibility: "PUBLIC" };
+    const whereClause = includeHidden
+      ? { status: "ACTIVE", archivedAt: null }
+      : { status: "ACTIVE", visibility: "PUBLIC", archivedAt: null };
     const [dbProducts, providerAvailability] = await Promise.all([
       prisma.product.findMany({
         where: whereClause as any,

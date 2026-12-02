@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { getProviderProductLinks } from "@/lib/provider-pricing";
+import { getProviderPricingSettings, getProviderProductLinks } from "@/lib/provider-pricing";
+import { loadProviderAvailabilityMap } from "@/lib/commerce/provider-stock";
+import { loadSnapshotPriceMap, rankSupplierCandidates } from "@/lib/commerce/supplier-sourcing";
 
 export interface FulfillmentFallbackResult {
   mode: "auto" | "manual";
@@ -9,16 +11,55 @@ export interface FulfillmentFallbackResult {
 
 /**
  * Executes provider fulfillment for a paid order item.
- * - Manual mode: keeps order in Pending queue for admin fulfillment.
- * - Auto mode: attempts provider API fulfillment; on any failure (timeout,
- *   insufficient balance, out-of-stock), safely falls back to Manual mode
- *   with Pending status and an internal admin note without failing the order.
+ * Resolves the cheapest currently in-stock supplier mapping when multiple
+ * upstream sellers exist, and logs exact pickup source details on manual fallback.
  */
 export async function handleProviderOrderFulfillment(params: {
   orderId: string;
   productId: string;
+  variationId?: string | null;
 }): Promise<FulfillmentFallbackResult> {
-  const { orderId, productId } = params;
+  const { orderId, productId, variationId } = params;
+  const mappings = await prisma.productSupplier.findMany({
+    where: {
+      productId,
+      isActive: true,
+      ...(variationId ? { OR: [{ variationId }, { variationId: null }] } : {}),
+    },
+    include: { supplier: { select: { id: true, code: true, name: true, telegram: true } } },
+  });
+
+  if (mappings.length > 0) {
+    const [snapshotMap, snapshotPriceMap, settings] = await Promise.all([
+      loadProviderAvailabilityMap(),
+      loadSnapshotPriceMap(),
+      getProviderPricingSettings(),
+    ]);
+    const varSpecific = variationId ? mappings.filter((m) => m.variationId === variationId) : [];
+    const { winning } = rankSupplierCandidates({
+      mappings: varSpecific.length > 0 ? varSpecific : mappings,
+      snapshotMap,
+      settings,
+      snapshotPriceMap,
+    });
+    if (winning) {
+      if (winning.deliveryMode === "manual") {
+        return { mode: "manual", status: "PENDING" };
+      }
+      const reason = `Provider ${winning.supplierCode} (${winning.telegram || winning.supplierName}) SKU ${winning.supplierSku} ($${winning.costUsd ?? "?"}) auto-fulfillment requires manual pickup/verification.`;
+      await prisma.order
+        .update({
+          where: { id: orderId },
+          data: {
+            deliveryStatus: "ORDER_PLACED",
+            notes: `[Auto-Delivery Fallback -> Manual] ${reason}`,
+          },
+        })
+        .catch(() => {});
+      return { mode: "manual", status: "PENDING", fallbackReason: reason };
+    }
+  }
+
   const links = await getProviderProductLinks();
   const link = Object.values(links).find((l) => l.productId === productId);
 
@@ -26,28 +67,20 @@ export async function handleProviderOrderFulfillment(params: {
     return { mode: "manual", status: "PENDING" };
   }
 
-  try {
-    // Provider order placement hook: if live order API is not yet configured
-    // for this provider or fails, fall through to the safe manual fallback.
-    throw new Error(
-      `Provider ${link.providerId} (${link.providerProductId}) auto-fulfillment requires manual verification.`
-    );
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : "Provider API execution failed.";
-    await prisma.order
-      .update({
-        where: { id: orderId },
-        data: {
-          deliveryStatus: "ORDER_PLACED",
-          notes: `[Auto-Delivery Fallback -> Manual] ${reason}`,
-        },
-      })
-      .catch(() => {});
+  const reason = `Provider ${link.providerId} (${link.providerProductId}) auto-fulfillment requires manual verification.`;
+  await prisma.order
+    .update({
+      where: { id: orderId },
+      data: {
+        deliveryStatus: "ORDER_PLACED",
+        notes: `[Auto-Delivery Fallback -> Manual] ${reason}`,
+      },
+    })
+    .catch(() => {});
 
-    return {
-      mode: "manual",
-      status: "PENDING",
-      fallbackReason: reason,
-    };
-  }
+  return {
+    mode: "manual",
+    status: "PENDING",
+    fallbackReason: reason,
+  };
 }
