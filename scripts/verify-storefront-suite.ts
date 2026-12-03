@@ -1,6 +1,6 @@
 import { prisma } from "../src/lib/prisma";
 import sitemap from "../src/app/sitemap";
-import robots from "../src/app/robots";
+import { GET as robotsTxt } from "../src/app/robots.txt/route";
 
 async function runStorefrontSuite() {
   console.log("=================================================");
@@ -127,9 +127,9 @@ async function runStorefrontSuite() {
     assert(sm.some((s) => s.url.includes("/proofs")), "Sitemap contains /proofs social proof URL");
     assert(sm.some((s) => s.url.includes("/product-request")), "Sitemap contains /product-request URL");
 
-    const rb = robots();
-    assert(Boolean(rb.rules), "Dynamic robots.txt returns rules structure");
-    assert(Boolean(rb.sitemap), "Robots.txt references sitemap XML");
+    const rb = await robotsTxt().text();
+    assert(rb.includes("User-agent:"), "Dynamic robots.txt returns rules structure");
+    assert(rb.includes("Sitemap:"), "Robots.txt references sitemap XML");
 
     // 5. CLEANUP
     console.log("\n--- Cleanup ---");

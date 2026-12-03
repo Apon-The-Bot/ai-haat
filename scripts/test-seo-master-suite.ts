@@ -10,7 +10,7 @@ import { PRODUCTS } from '../src/data/products';
 import { BLOGS } from '../src/data/blogs';
 import { SITE_URL, safeJsonLd, getCanonicalUrl, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from '../src/lib/seo';
 import sitemap from '../src/app/sitemap';
-import robots from '../src/app/robots';
+import { GET as robotsTxt } from '../src/app/robots.txt/route';
 import { generateMetadata as generateProductMetadata } from '../src/app/product/[slug]/page';
 import { generateMetadata as generateBlogMetadata } from '../src/app/blog/[slug]/page';
 
@@ -104,11 +104,11 @@ async function runMasterSeoSuite() {
 
   // TEST 6 — Robots.txt Rules & Directives
   console.log('\n📌 TEST 6: Robots.txt Rules & Search Engine Guidance');
-  const robotsConfig = robots();
-  const disallowList = (robotsConfig.rules as any)[0].disallow;
+  const robotsBody = await robotsTxt().text();
+  const disallowList = robotsBody.split('\n').filter((l) => l.startsWith('Disallow: ')).map((l) => l.slice(10));
 
-  assert(robotsConfig.sitemap === `${SITE_URL}/sitemap.xml`, 'Robots specifies correct sitemap XML URL');
-  assert(robotsConfig.host === SITE_URL, 'Robots specifies canonical host');
+  assert(robotsBody.includes(`Sitemap: ${SITE_URL}/sitemap.xml`), 'Robots specifies correct sitemap XML URL');
+  assert(robotsBody.includes('Content-Signal: search=yes, ai-input=yes, ai-train=no'), 'Robots declares AI usage preferences');
   assert(disallowList.includes('/admin') || disallowList.includes('/admin/'), 'Robots disallows /admin');
   assert(disallowList.includes('/dashboard') || disallowList.includes('/dashboard/'), 'Robots disallows /dashboard');
   assert(disallowList.includes('/api/'), 'Robots disallows /api/');
