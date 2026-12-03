@@ -61,6 +61,16 @@ function ShopContent({
   const [maxPrice, setMaxPrice] = useState<number>(5000);
   const [isPriceFilterOpen, setIsPriceFilterOpen] = useState<boolean>(false);
 
+  // Shelf links such as /shop?max=199 open the shop already filtered to that max price.
+  useEffect(() => {
+    const max = Number(new URLSearchParams(window.location.search).get("max"));
+    if (Number.isFinite(max) && max > 0) {
+      setSelectedPresetIndex(0);
+      setMinPrice(0);
+      setMaxPrice(max);
+    }
+  }, []);
+
   // Determine highest price in catalog
   const catalogMaxPrice = useMemo(() => {
     return products.reduce((max, p) => Math.max(max, p.maxPriceBDT, p.minPriceBDT), 3000);

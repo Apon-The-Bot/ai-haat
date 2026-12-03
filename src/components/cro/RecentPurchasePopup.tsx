@@ -7,7 +7,6 @@ import { X, ShieldCheck } from "@/components/animated-icons/lucide";
 import { CartoonAvatar } from "@/components/ui/CartoonAvatar";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { PRODUCTS } from "@/data/products";
 
 export interface PurchaseNotification {
   id: string;
@@ -23,220 +22,6 @@ export interface PurchaseNotification {
   priceBDT: number;
 }
 
-const PURCHASE_POOL_RAW: PurchaseNotification[] = [
-  {
-    id: "p1",
-    customerName: "Tanvir H.",
-    gender: "male",
-    city: "Dhaka",
-    area: "Dhanmondi",
-    productName: "ChatGPT Plus (GPT-4o & Canvas Access)",
-    slug: "chatgpt-plus",
-    image: "/images/products/chatgpt-plus.svg",
-    timeAgoEn: "2 mins ago",
-    timeAgoBn: "২ মিনিট আগে",
-    priceBDT: 290,
-  },
-  {
-    id: "p2",
-    customerName: "Sakib A.",
-    gender: "male",
-    city: "Chittagong",
-    area: "GEC Circle",
-    productName: "Windows 11 Pro Retail Key",
-    slug: "windows-11-pro-retail-key",
-    image: "/images/products/windows-11.svg",
-    timeAgoEn: "4 mins ago",
-    timeAgoBn: "৪ মিনিট আগে",
-    priceBDT: 450,
-  },
-  {
-    id: "p3",
-    customerName: "Nusrat J.",
-    gender: "female",
-    city: "Sylhet",
-    area: "Zindabazar",
-    productName: "Canva Pro Subscription (Brand Kit & AI)",
-    slug: "canva-pro",
-    image: "/images/products/canva-pro.svg",
-    timeAgoEn: "6 mins ago",
-    timeAgoBn: "৬ মিনিট আগে",
-    priceBDT: 99,
-  },
-  {
-    id: "p4",
-    customerName: "Farhan M.",
-    gender: "male",
-    city: "Rajshahi",
-    area: "Shaheb Bazar",
-    productName: "CapCut Pro PC & Mobile (VIP Auto Captions)",
-    slug: "capcut-pro",
-    image: "/images/products/capcut-pro.svg",
-    timeAgoEn: "9 mins ago",
-    timeAgoBn: "৯ মিনিট আগে",
-    priceBDT: 150,
-  },
-  {
-    id: "p5",
-    customerName: "Mahmud R.",
-    gender: "male",
-    city: "Dhaka",
-    area: "Uttara",
-    productName: "Google Gemini Advanced (2TB Storage)",
-    slug: "google-gemini-advanced",
-    image: "/images/products/gemini-advanced.svg",
-    timeAgoEn: "3 mins ago",
-    timeAgoBn: "৩ মিনিট আগে",
-    priceBDT: 350,
-  },
-  {
-    id: "p6",
-    customerName: "Ahsan K.",
-    gender: "male",
-    city: "Khulna",
-    area: "Sonadanga",
-    productName: "NordVPN Complete Security (2-Year)",
-    slug: "nordvpn-complete-security",
-    image: "/images/products/nordvpn.svg",
-    timeAgoEn: "11 mins ago",
-    timeAgoBn: "১১ মিনিট আগে",
-    priceBDT: 450,
-  },
-  {
-    id: "p7",
-    customerName: "Rafiul I.",
-    gender: "male",
-    city: "Comilla",
-    area: "Kandirpar",
-    productName: "Midjourney v6 Fast GPU Credits",
-    slug: "midjourney-v6-fast-gpu-credits",
-    image: "/images/products/chatgpt-plus.svg",
-    timeAgoEn: "5 mins ago",
-    timeAgoBn: "৫ মিনিট আগে",
-    priceBDT: 550,
-  },
-  {
-    id: "p8",
-    customerName: "Tasnim R.",
-    gender: "female",
-    city: "Dhaka",
-    area: "Banani",
-    productName: "Microsoft 365 Family Seat + 1TB OneDrive",
-    slug: "microsoft-365-family-seat",
-    image: "/images/products/microsoft-365.svg",
-    timeAgoEn: "8 mins ago",
-    timeAgoBn: "৮ মিনিট আগে",
-    priceBDT: 299,
-  },
-  {
-    id: "p9",
-    customerName: "Sabbir N.",
-    gender: "male",
-    city: "Barisal",
-    area: "Sadar Road",
-    productName: "Telegram Premium Gift Subscription",
-    slug: "telegram-premium-gift",
-    image: "/images/products/telegram-premium.svg",
-    timeAgoEn: "13 mins ago",
-    timeAgoBn: "১৩ মিনিট আগে",
-    priceBDT: 390,
-  },
-  {
-    id: "p10",
-    customerName: "Nafisa T.",
-    gender: "female",
-    city: "Mymensingh",
-    area: "Town Hall",
-    productName: "YouTube Premium Family Seat (Ad-Free)",
-    slug: "youtube-premium-family-seat",
-    image: "/images/products/youtube-premium.svg",
-    timeAgoEn: "7 mins ago",
-    timeAgoBn: "৭ মিনিট আগে",
-    priceBDT: 130,
-  },
-  {
-    id: "p11",
-    customerName: "Zubair E.",
-    gender: "male",
-    city: "Rangpur",
-    area: "Dhap",
-    productName: "Cursor AI Pro (Developer Assistant)",
-    slug: "cursor-ai-pro-subscription",
-    image: "/images/products/cursor.svg",
-    timeAgoEn: "15 mins ago",
-    timeAgoBn: "১৫ মিনিট আগে",
-    priceBDT: 380,
-  },
-  {
-    id: "p12",
-    customerName: "Sadia A.",
-    gender: "female",
-    city: "Chittagong",
-    area: "Agrabad",
-    productName: "Netflix Premium 4K UHD Private Profile",
-    slug: "netflix-premium-4k-uhd",
-    image: "/images/products/netflix.svg",
-    timeAgoEn: "1 min ago",
-    timeAgoBn: "১ মিনিট আগে",
-    priceBDT: 280,
-  },
-  {
-    id: "p13",
-    customerName: "Anika B.",
-    gender: "female",
-    city: "Gazipur",
-    area: "Chowrasta",
-    productName: "Canva Pro Subscription (Brand Kit & AI)",
-    slug: "canva-pro",
-    image: "/images/products/canva-pro.svg",
-    timeAgoEn: "10 mins ago",
-    timeAgoBn: "১০ মিনিট আগে",
-    priceBDT: 99,
-  },
-  {
-    id: "p14",
-    customerName: "Arif H.",
-    gender: "male",
-    city: "Dhaka",
-    area: "Gulshan-2",
-    productName: "Discord Nitro + 2 Server Boosts",
-    slug: "discord-nitro",
-    image: "/images/products/discord-nitro.svg",
-    timeAgoEn: "12 mins ago",
-    timeAgoBn: "১২ মিনিট আগে",
-    priceBDT: 650,
-  },
-  {
-    id: "p15",
-    customerName: "Sumaiya K.",
-    gender: "female",
-    city: "Sylhet",
-    area: "Amberkhana",
-    productName: "Google One 2TB Cloud Storage",
-    slug: "google-one-cloud-storage",
-    image: "/images/products/google-one.svg",
-    timeAgoEn: "14 mins ago",
-    timeAgoBn: "১৪ মিনিট আগে",
-    priceBDT: 420,
-  },
-  {
-    id: "p16",
-    customerName: "Mehedi H.",
-    gender: "male",
-    city: "Dhaka",
-    area: "Mirpur-10",
-    productName: "ElevenLabs Creator Voice AI",
-    slug: "elevenlabs-creator",
-    image: "/images/products/elevenlabs.svg",
-    timeAgoEn: "18 mins ago",
-    timeAgoBn: "১৮ মিনিট আগে",
-    priceBDT: 490,
-  },
-];
-
-// Only show purchases for products that still exist, so the popup never links to a 404.
-const LIVE_SLUGS = new Set(PRODUCTS.map((p) => p.slug));
-const PURCHASE_POOL = PURCHASE_POOL_RAW.filter((n) => LIVE_SLUGS.has(n.slug));
 
 const LOCAL_STORAGE_KEY = "aihaat_cro_popup_muted_until";
 const DISPLAY_DURATION_MS = 6000; // Toast visible for 6 seconds
@@ -254,17 +39,19 @@ export function RecentPurchasePopup() {
   const [isVisible, setIsVisible] = useState(false);
 
   const lastIndexRef = useRef<number>(-1);
+  const poolRef = useRef<PurchaseNotification[]>([]);
   const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const nextTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Pick random next item not equal to the last one
   const getRandomNotification = useCallback((): PurchaseNotification => {
-    let nextIndex = Math.floor(Math.random() * PURCHASE_POOL.length);
-    if (PURCHASE_POOL.length > 1 && nextIndex === lastIndexRef.current) {
-      nextIndex = (nextIndex + 1) % PURCHASE_POOL.length;
+    const pool = poolRef.current;
+    let nextIndex = Math.floor(Math.random() * pool.length);
+    if (pool.length > 1 && nextIndex === lastIndexRef.current) {
+      nextIndex = (nextIndex + 1) % pool.length;
     }
     lastIndexRef.current = nextIndex;
-    return PURCHASE_POOL[nextIndex];
+    return pool[nextIndex];
   }, []);
 
   const clearAllTimers = () => {
@@ -307,9 +94,29 @@ export function RecentPurchasePopup() {
   useEffect(() => {
     setMounted(true);
 
+    // Load real, anonymised recent sales. If none exist the popup stays hidden (no fake sales).
+    fetch("/api/social-proof/recent-orders")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.sales) return;
+        poolRef.current = data.sales.map((sale: any, index: number) => ({
+          id: `${sale.slug}-${index}`,
+          customerName: sale.customerName,
+          city: "",
+          productName: sale.productName,
+          slug: sale.slug,
+          image: sale.image,
+          timeAgoEn: `${sale.minutesAgo} mins ago`,
+          timeAgoBn: `${sale.minutesAgo} মিনিট আগে`,
+          priceBDT: sale.priceBDT,
+        }));
+      })
+      .catch(() => {});
+
     // Initial warm-up delay before showing the very first popup (4-7 seconds)
     const initialDelay = Math.floor(Math.random() * 3000 + 4000);
     const initialTimer = setTimeout(() => {
+      if (poolRef.current.length === 0) return;
       // Check mute
       try {
         const mutedUntil = localStorage.getItem(LOCAL_STORAGE_KEY);
