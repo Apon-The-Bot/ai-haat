@@ -9,6 +9,8 @@ import { trackViewItemList } from "@/lib/analytics/client";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
 import { useLanguage } from "@/context/LanguageContext";
 
+const HOME_SECTION_CARD_LIMIT = 12;
+
 interface ProductSectionProps {
   id?: string;
   title: string;
@@ -81,7 +83,8 @@ export function ProductSection({
 
       {/* RESPONSIVE CSS GRID: 6 col (>=1440px), 5 col (~1280px), 4 col (~1024px), 3 col (~768px), 2 col (360-767px) */}
       <div className="grid grid-cols-2 min-[330px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5 sm:gap-3.5 lg:gap-4 justify-start">
-        {products.map((product) => (
+        {/* Cap rendered cards per section for mobile speed; "See All" links to the full catalog. */}
+        {products.slice(0, HOME_SECTION_CARD_LIMIT).map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
