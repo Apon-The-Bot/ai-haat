@@ -36,8 +36,11 @@ export async function POST(request: NextRequest) {
       });
       if (!claimed.count) continue;
       summary.checked++;
-      const finalize = attempt.purpose === "ORDER" ? finalizeEpsOrder : finalizeEpsWallet;
-      if (await finalize(attempt.merchantTransactionId, attempt.userId)) summary.finalized++;
+      if (attempt.purpose !== "ORDER" && attempt.userId === null) continue;
+      const finalized = attempt.purpose === "ORDER"
+        ? await finalizeEpsOrder(attempt.merchantTransactionId, attempt.userId)
+        : attempt.userId !== null && await finalizeEpsWallet(attempt.merchantTransactionId, attempt.userId);
+      if (finalized) summary.finalized++;
     } catch {
       summary.errors++;
     }

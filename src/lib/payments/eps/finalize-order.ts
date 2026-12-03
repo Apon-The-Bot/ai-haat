@@ -7,7 +7,7 @@ import { dispatchNotificationEvent, NOTIFICATION_EVENTS } from "@/lib/notificati
 import { prisma } from "@/lib/prisma";
 import { verifyEpsAttempt } from "./verify-attempt";
 
-export async function finalizeEpsOrder(merchantTransactionId: string, userId: string) {
+export async function finalizeEpsOrder(merchantTransactionId: string, userId: string | null) {
   const verified = await verifyEpsAttempt(merchantTransactionId, userId);
   if (!verified || verified.attempt.purpose !== "ORDER") return false;
 
@@ -57,7 +57,7 @@ export async function finalizeEpsOrder(merchantTransactionId: string, userId: st
       eventType: NOTIFICATION_EVENTS.PAYMENT_VERIFIED,
       entityType: "ORDER",
       entityId: order.id,
-      userId,
+      userId: userId ?? undefined,
       recipientEmail: order.customerEmail,
       dedupeKey: `payment_verified_${order.id}`,
       payload: {

@@ -29,7 +29,7 @@ export function matchEpsVerification(attempt: VerificationTarget, result: Record
   return { providerId: providerId ?? null, settlementId, amountBDT: attempt.amountBDT };
 }
 
-export async function verifyEpsAttempt(merchantTransactionId: string, userId: string) {
+export async function verifyEpsAttempt(merchantTransactionId: string, userId: string | null) {
   if (!/^\d{10,40}$/.test(merchantTransactionId)) return null;
   const attempt = await prisma.epsPaymentAttempt.findUnique({ where: { merchantTransactionId } });
   if (!attempt || attempt.userId !== userId || attempt.mode !== process.env.EPS_MODE ||

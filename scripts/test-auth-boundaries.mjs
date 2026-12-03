@@ -268,7 +268,9 @@ const verifyRequest = (origin = "https://aihaat.shop") => new Request(
 );
 const originalSession = session;
 session = undefined;
-assert.equal((await epsVerification.POST(verifyRequest())).status, 401);
+// Guests cannot verify an attempt that belongs to an account: it looks like "not found".
+assert.equal((await epsVerification.POST(verifyRequest())).status, 404);
+assert.equal(epsFinalizeCalls, 0);
 session = originalSession;
 assert.equal((await epsVerification.POST(verifyRequest("https://evil.test"))).status, 403);
 epsAttempt.userId = "another-user";

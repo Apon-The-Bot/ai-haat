@@ -91,9 +91,6 @@ export async function POST(req: Request) {
     if (!user && isTopup) {
       return NextResponse.json({ success: false, message: "Please sign in to top up your wallet." }, { status: 401 });
     }
-    if (!user && epsEnabled) {
-      return NextResponse.json({ success: false, message: "Please sign in to pay with EPS." }, { status: 401 });
-    }
 
     if (!isTopup) {
       const entitlement = user
@@ -168,10 +165,9 @@ export async function POST(req: Request) {
       if (!storeId?.trim() || !merchantId?.trim() || transactionTypeId !== 1) {
         return NextResponse.json({ success: false, message: "EPS payments are unavailable." }, { status: 503 });
       }
-      if (!user) return NextResponse.json({ success: false, message: "Please sign in to pay with EPS." }, { status: 401 });
       const result = await initializeEpsAttempt({
         reference: currentOrderId,
-        userId: user.id,
+        userId: user?.id ?? null,
         purpose: isTopup ? "WALLET_TOPUP" : "ORDER",
         returnUrl: (id) => new URL(`/payment/eps/wallet?merchantTransactionId=${id}`, siteUrl).href,
         payment: {

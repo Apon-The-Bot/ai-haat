@@ -5,7 +5,7 @@ import { createEpsTransactions, type EpsInitialization } from "./transactions";
 
 type AttemptInput = {
   reference: string;
-  userId: string;
+  userId: string | null; // null = guest ORDER attempt
   purpose: "ORDER" | "WALLET_TOPUP";
   payment: Omit<EpsInitialization, "CustomerOrderId" | "successUrl" | "failUrl" | "cancelUrl">;
   returnUrl: (merchantTransactionId: string) => string;

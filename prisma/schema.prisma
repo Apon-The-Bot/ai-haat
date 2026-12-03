@@ -776,7 +776,7 @@ model EpsPaymentAttempt {
   checkoutUrl           String?  @db.Text
   initializationCode    String?  @db.VarChar(16)
   reference             String
-  userId                String
+  userId                String?
   purpose               String    @db.VarChar(24)
   mode                  String    @db.VarChar(8)
   storeId               String

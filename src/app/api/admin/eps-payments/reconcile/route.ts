@@ -32,7 +32,9 @@ export async function POST(request: Request) {
     if (attempt.purpose !== "ORDER" && attempt.purpose !== "WALLET_TOPUP") {
       return NextResponse.json({ error: "Unsupported payment purpose." }, { status: 409 });
     }
-    const finalize = attempt.purpose === "ORDER" ? finalizeEpsOrder : finalizeEpsWallet;
+    if (attempt.purpose !== "ORDER" && attempt.userId === null) {
+      return NextResponse.json({ error: "Attempt has no owner." }, { status: 409 });
+    }
     await logAdminAudit({
       actorId: admin.user.id,
       actorEmail: admin.user.email,
@@ -40,7 +42,9 @@ export async function POST(request: Request) {
       targetType: "EPS_PAYMENT_ATTEMPT",
       targetId: id,
     });
-    const finalized = await finalize(id, attempt.userId);
+    const finalized = attempt.purpose === "ORDER"
+      ? await finalizeEpsOrder(id, attempt.userId)
+      : attempt.userId !== null && await finalizeEpsWallet(id, attempt.userId);
     if (finalized) return NextResponse.json({ status: "FINALIZED" });
     const current = await prisma.epsPaymentAttempt.findUnique({
       where: { merchantTransactionId: id },
