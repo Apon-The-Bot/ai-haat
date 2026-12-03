@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { supportWhatsAppUrl } from "@/lib/contact";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, MessageSquare, Lock, Send, User, Phone, Mail, ShieldCheck, ShoppingBag, Package, Key, RotateCcw, Undo2, ExternalLink, Calendar, CreditCard, Truck } from "@/components/animated-icons/lucide";
 import { useParams } from "next/navigation";
@@ -314,7 +315,7 @@ export default function AdminTicketWorkspacePage() {
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-black" />
               </Link>
               <a
-                href="https://wa.me/8801712345678"
+                href={supportWhatsAppUrl()}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full flex items-center justify-between p-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-all group mt-4"

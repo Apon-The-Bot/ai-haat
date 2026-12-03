@@ -11,10 +11,11 @@ import {
 } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
 
-export const dynamic = "force-dynamic";
+// ISR: served from cache, catalog snapshot refreshed every 5 minutes.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "AI Haat — AI Tools, Software & Digital Products in Bangladesh",
+  title: "AI Haat (এআই হাট) — AI Tools, Software & Digital Products in Bangladesh",
   description:
     "Find AI tools, software subscriptions, VPNs and digital products for work, learning and creating in Bangladesh. Pay in BDT and access your order from your account.",
   alternates: {

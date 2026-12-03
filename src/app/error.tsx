@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { supportWhatsAppUrl } from "@/lib/contact";
 import Link from "next/link";
 import { AlertTriangle, RefreshCw, Home, MessageSquare } from "@/components/animated-icons/lucide";
 
@@ -55,7 +56,7 @@ export default function GlobalError({
         {/* Support Help Link */}
         <div className="pt-3 border-t border-gray-100 flex items-center justify-center gap-2 text-xs text-gray-500">
           <MessageSquare className="w-3.5 h-3.5 text-[#FC5C03]" />
-          <span>সমস্যা সমাধান না হলে আমাদের <a href="https://wa.me/8801712345678" target="_blank" rel="noreferrer" className="text-[#FC5C03] font-bold hover:underline">হোয়াটসঅ্যাপে</a> জানান।</span>
+          <span>সমস্যা সমাধান না হলে আমাদের <a href={supportWhatsAppUrl()} target="_blank" rel="noreferrer" className="text-[#FC5C03] font-bold hover:underline">হোয়াটসঅ্যাপে</a> জানান।</span>
         </div>
 
       </div>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { supportWhatsAppUrl } from "@/lib/contact";
 import { CheckCircle2, Clock, XCircle, KeyRound, ShoppingBag, ArrowRight, ShieldCheck, Mail, Copy, Gift, ExternalLink, MessageCircle, Check } from "@/components/animated-icons/lucide";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
@@ -269,9 +270,9 @@ function SuccessContent() {
         {/* WhatsApp Fast Support & Back to store */}
         <div className="pt-2 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <a
-            href={`https://wa.me/8801712345678?text=${encodeURIComponent(
+            href={supportWhatsAppUrl(
               `Hello AI Haat Support! I have a question regarding my Order ID: ${orderId}`
-            )}`}
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-bold"

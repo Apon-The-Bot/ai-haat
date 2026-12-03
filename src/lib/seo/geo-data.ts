@@ -3,6 +3,8 @@ import { PRODUCTS } from "@/data/products";
 import { getPublishedBlogs, type PublishedBlogItem } from "@/lib/blog/posts";
 import { legalDocuments } from "@/lib/legal/documents";
 import { SITE_URL } from "@/lib/seo";
+import { SUPPORT_EMAIL, SUPPORT_PHONE_E164 } from "@/lib/contact";
+import { categoryPath } from "@/lib/seo/categories";
 import type { Product } from "@/types";
 
 export async function loadSeoCatalogSnapshot(): Promise<{
@@ -44,7 +46,7 @@ export function buildLlmsTxtMarkdown(
 
   const categoryLines = Array.from(categoryStats.entries()).map(([cat, info]) => {
     const startNote = Number.isFinite(info.minPrice) ? `Starting ৳${info.minPrice} BDT` : "See catalog";
-    return `- [${cat}](${SITE_URL}/shop?category=${encodeURIComponent(cat)}): ${info.count} active products (${startNote})`;
+    return `- [${cat}](${SITE_URL}${categoryPath(cat)}): ${info.count} active products (${startNote})`;
   });
 
   const productLines = products.map((p) => {
@@ -160,7 +162,7 @@ export function buildLlmsFullTxtMarkdown(
     "Primary Languages: Bengali (bn-BD), English (en-US)",
     "Primary Market: Bangladesh (BDT ৳)",
     "Payments Supported: bKash, Nagad, Rocket, EPS Gateway, AI Haat Wallet",
-    "Customer Support: support@aihaat.shop | +8801712345678 (WhatsApp) | Dhaka, Bangladesh",
+    `Customer Support: ${SUPPORT_EMAIL}${SUPPORT_PHONE_E164 ? ` | ${SUPPORT_PHONE_E164} (WhatsApp)` : ""} | Dhaka, Bangladesh`,
     "",
     "## Frequently Asked Buyer Questions (AEO Summary)",
     "1. **How can users in Bangladesh buy ChatGPT Plus, Canva Pro, or AI tools without an international credit card?**",

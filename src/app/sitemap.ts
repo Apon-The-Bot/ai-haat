@@ -4,32 +4,37 @@ import { PRODUCTS } from "@/data/products";
 import { getPublishedBlogs, resolveBlogIsoTimestamp } from "@/lib/blog/posts";
 import { legalDocuments } from "@/lib/legal/documents";
 import { SITE_URL } from "@/lib/seo";
+import { CATEGORY_LANDINGS } from "@/lib/seo/categories";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 
+// lastModified is set only where a real modification date exists (blog posts).
+// Stamping every URL with the request time teaches crawlers to ignore lastmod entirely.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
-  const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: now, changeFrequency: "daily", priority: 1.0 },
-    { url: `${baseUrl}/shop`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/compare`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${baseUrl}/gift-cards`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${baseUrl}/proofs`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/product-request`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/order-tracking`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/legal`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: baseUrl, changeFrequency: "daily", priority: 1.0 },
+    { url: `${baseUrl}/shop`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/compare`, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${baseUrl}/gift-cards`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}/proofs`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${baseUrl}/product-request`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/order-tracking`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/about`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/legal`, changeFrequency: "monthly", priority: 0.5 },
   ];
+
+  const categoryRoutes: MetadataRoute.Sitemap = CATEGORY_LANDINGS.map((c) => ({
+    url: `${baseUrl}/category/${c.slug}`,
+    changeFrequency: "daily",
+    priority: 0.85,
+  }));
 
   const legalRoutes: MetadataRoute.Sitemap = legalDocuments.map((doc) => ({
     url: `${baseUrl}/legal/${encodeURIComponent(doc.slug)}`,
-    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.4,
   }));
@@ -47,7 +52,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
       .map((p) => ({
         url: `${baseUrl}/product/${encodeURIComponent(p.slug)}`,
-        lastModified: now,
         changeFrequency: "daily",
         priority: p.isFeatured || p.isBestProduct || p.isBestSelling ? 0.9 : 0.8,
       }));
@@ -55,7 +59,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn("[Sitemap Product Fetch Error, fallback to static PRODUCTS]:", err);
     productRoutes = PRODUCTS.map((p) => ({
       url: `${baseUrl}/product/${encodeURIComponent(p.slug)}`,
-      lastModified: now,
       changeFrequency: "daily",
       priority: p.isFeatured || p.isBestProduct ? 0.9 : 0.8,
     }));
@@ -69,5 +72,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }));
 
-  return [...staticRoutes, ...legalRoutes, ...productRoutes, ...blogRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...legalRoutes, ...productRoutes, ...blogRoutes];
 }

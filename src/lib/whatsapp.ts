@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import { SUPPORT_EMAIL, SUPPORT_PHONE_DIGITS } from "@/lib/contact";
 
 export async function getSupportWhatsAppNumber(): Promise<string> {
-  let numberStr = "8801712345678"; // Fallback
+  let numberStr = SUPPORT_PHONE_DIGITS || ""; // No placeholder fallback; set NEXT_PUBLIC_WHATSAPP_NUMBER
 
   try {
     const setting = await (prisma as any).siteSetting?.findUnique({
@@ -63,5 +64,8 @@ export async function generateSafeWhatsAppUrl(params: {
 
   // Strictly omit any sensitive stuff - we only format the URL string here safely
   const encodedText = encodeURIComponent(text);
+  if (!number) {
+    return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("AI Haat Support")}&body=${encodedText}`;
+  }
   return `https://wa.me/${number}?text=${encodedText}`;
 }

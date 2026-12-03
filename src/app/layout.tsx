@@ -1,9 +1,29 @@
 import type { Metadata, Viewport } from "next";
+import { Hind_Siliguri, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import { SITE_URL } from "@/lib/seo";
 import { validateEnv } from "@/lib/validate-env";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-next-jakarta",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-next-inter",
+});
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-next-hind",
+});
 
 // Validate all required environment variables on server startup
 validateEnv();
@@ -11,7 +31,7 @@ validateEnv();
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "AI Haat — AI Tools, Software & Digital Products in Bangladesh",
+    default: "AI Haat (এআই হাট) — AI Tools, Software & Digital Products in Bangladesh",
     template: "%s | AI Haat",
   },
   description:
@@ -106,11 +126,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="bn">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
+    <html lang="bn" className={`${jakarta.variable} ${inter.variable} ${hindSiliguri.variable}`}>
       <body className="min-h-screen flex flex-col justify-between bg-white text-[#1A1D26] selection:bg-[#FC5C03] selection:text-white font-sans">
         <Providers>{children}</Providers>
         <ServiceWorkerRegister />

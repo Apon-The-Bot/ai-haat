@@ -1,4 +1,5 @@
 import type { Product } from "@/types";
+import { SUPPORT_PHONE_E164 } from "@/lib/contact";
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -49,7 +50,7 @@ export const ORGANIZATION_SCHEMA = {
   contactPoint: [
     {
       "@type": "ContactPoint",
-      telephone: "+8801712345678",
+      ...(SUPPORT_PHONE_E164 ? { telephone: SUPPORT_PHONE_E164 } : {}),
       email: "support@aihaat.shop",
       contactType: "customer service",
       availableLanguage: ["Bengali", "English"],
@@ -74,7 +75,6 @@ export const ORGANIZATION_SCHEMA = {
   ],
   sameAs: [
     "https://facebook.com/aihaat",
-    "https://wa.me/8801712345678",
   ],
 };
 

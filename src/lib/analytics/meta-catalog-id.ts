@@ -58,6 +58,8 @@ export function buildProductJsonLdOffers(params: {
   maxPriceBDT?: number | null;
   variations?: CatalogVariationLike[] | null;
 }) {
+  // Prices are reviewed continuously, so validity rolls 30 days ahead instead of a fixed far-future date.
+  const priceValidUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
   const seller = {
     "@type": "Organization",
     name: "AI Haat",
@@ -77,7 +79,7 @@ export function buildProductJsonLdOffers(params: {
       url: params.canonicalUrl,
       priceCurrency: "BDT",
       price: unitPrice,
-      priceValidUntil: "2027-12-31",
+      priceValidUntil,
       itemCondition: "https://schema.org/NewCondition",
       availability: varInStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller,
@@ -91,7 +93,7 @@ export function buildProductJsonLdOffers(params: {
     lowPrice: params.minPriceBDT || 99,
     highPrice: params.maxPriceBDT || params.minPriceBDT || 99,
     offerCount: variations.length || 1,
-    priceValidUntil: "2027-12-31",
+    priceValidUntil,
     itemCondition: "https://schema.org/NewCondition",
     availability: baseAvailability,
     seller,

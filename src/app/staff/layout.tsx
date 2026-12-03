@@ -5,7 +5,7 @@ import { Logo } from "@/components/Logo";
 import { LayoutDashboard, Store } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Staff Workspace | AI Haat",
+  title: "Staff Workspace",
   robots: {
     index: false,
     follow: false,

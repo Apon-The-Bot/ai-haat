@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Secure Checkout | AI Haat",
+  title: "Secure Checkout",
   description: "Instant express checkout for AI subscriptions and software licenses via bKash, Nagad & Rocket in BDT.",
   robots: {
     index: false,

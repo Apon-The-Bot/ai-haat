@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { SUPPORT_PHONE_E164, supportWhatsAppUrl } from "@/lib/contact";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck } from "@/components/animated-icons/lucide";
@@ -96,8 +97,8 @@ export function Footer() {
             <div className="flex items-center justify-between gap-2 sm:block">
               <Logo variant="light" size="md" showSubtitle={true} />
               <div className="flex items-center gap-1.5 sm:hidden">
-                <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook Page" className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#FC5C03] hover:text-white"><Facebook className="h-3.5 w-3.5" /></a>
-                <a href="https://wa.me/8801712345678" target="_blank" rel="noreferrer" aria-label="WhatsApp Support" className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#25D366] hover:text-white"><MessageCircle className="h-3.5 w-3.5" /></a>
+                <a href="https://facebook.com/aihaat" target="_blank" rel="noreferrer" aria-label="Facebook Page" className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#FC5C03] hover:text-white"><Facebook className="h-3.5 w-3.5" /></a>
+                <a href={supportWhatsAppUrl()} target="_blank" rel="noreferrer" aria-label="WhatsApp Support" className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#25D366] hover:text-white"><MessageCircle className="h-3.5 w-3.5" /></a>
                 <a href="mailto:support@aihaat.shop" aria-label="Email Us" className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#FE7113] hover:text-white"><Mail className="h-3.5 w-3.5" /></a>
               </div>
             </div>
@@ -107,13 +108,13 @@ export function Footer() {
                 : "AI Haat digital subscriptions & software marketplace. Delivery, access, and remedies follow each product page and applicable terms."}
             </p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:block sm:space-y-1.5 sm:text-xs text-gray-300">
-              <a href="tel:+8801712345678" className="flex min-h-5 sm:min-h-6 items-center gap-1.5 sm:gap-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03]"><Phone className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-[#FC5C03]" />+880 1712-345678 <span className="hidden sm:inline">(WhatsApp)</span></a>
+              {SUPPORT_PHONE_E164 && (<a href={`tel:${SUPPORT_PHONE_E164}`} className="flex min-h-5 sm:min-h-6 items-center gap-1.5 sm:gap-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03]"><Phone className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-[#FC5C03]" />{SUPPORT_PHONE_E164} <span className="hidden sm:inline">(WhatsApp)</span></a>)}
               <a href="mailto:support@aihaat.shop" className="flex min-h-5 sm:min-h-6 items-center gap-1.5 sm:gap-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03]"><Mail className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-[#FC5C03]" />support@aihaat.shop</a>
               <span className="hidden sm:flex min-h-6 items-center gap-2"><MapPin className="h-3.5 w-3.5 shrink-0 text-[#FC5C03]" />{isBn ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}</span>
             </div>
             <div className="hidden sm:flex items-center gap-2 pt-0.5">
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook Page" className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#FC5C03] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03]"><Facebook className="h-4 w-4" /></a>
-              <a href="https://wa.me/8801712345678" target="_blank" rel="noreferrer" aria-label="WhatsApp Support" className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#25D366] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><MessageCircle className="h-4 w-4" /></a>
+              <a href="https://facebook.com/aihaat" target="_blank" rel="noreferrer" aria-label="Facebook Page" className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#FC5C03] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03]"><Facebook className="h-4 w-4" /></a>
+              <a href={supportWhatsAppUrl()} target="_blank" rel="noreferrer" aria-label="WhatsApp Support" className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#25D366] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><MessageCircle className="h-4 w-4" /></a>
               <a href="mailto:support@aihaat.shop" aria-label="Email Us" className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-800 text-gray-300 transition-colors hover:bg-[#FE7113] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03]"><Mail className="h-4 w-4" /></a>
             </div>
           </section>
@@ -138,9 +139,12 @@ export function Footer() {
 
         <div className="border-t border-gray-800/80 py-2.5 sm:py-5" aria-label="EPS accepted payment methods">
           <picture>
-            <source media="(max-width: 639px)" srcSet="/images/payments/eps-footer-mobile-dark.png" />
+            <source media="(max-width: 639px)" srcSet="/images/payments/eps-footer-mobile-dark.webp" type="image/webp" width={800} height={141} />
             <img
-              src="/images/payments/eps-footer-desktop-dark.png"
+              src="/images/payments/eps-footer-desktop-dark.webp"
+              width={1600}
+              height={82}
+              decoding="async"
               alt="Pay with EPS, Visa, Mastercard, American Express, Rocket and other payment methods"
               className="h-auto w-full rounded-xl sm:rounded-2xl object-contain"
               loading="lazy"

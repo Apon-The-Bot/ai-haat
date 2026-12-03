@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { supportWhatsAppUrl } from "@/lib/contact";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { trackViewItem } from "@/lib/analytics/client";
@@ -524,7 +525,7 @@ export function ProductDetailClient({ product, aeoFaqs, imageAlt }: ProductDetai
             {/* 9. Support & Share Buttons */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
               <a
-                href="https://wa.me/8801712345678"
+                href={supportWhatsAppUrl()}
                 target="_blank"
                 rel="noreferrer"
                 className="flex-1 min-w-[130px] py-2.5 px-3 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"

@@ -74,6 +74,7 @@ export function isPublicReadOnlyCrawlerRequest(req: {
 export const PUBLIC_ALLOW_PATHS = [
   "/",
   "/shop",
+  "/category/",
   "/product/",
   "/blog",
   "/blog/",

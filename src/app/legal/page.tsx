@@ -6,7 +6,7 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/legal`;
 
 export const metadata: Metadata = {
-  title: "Legal Center | AI Haat",
+  title: "Legal Center",
   description: "AI Haat legal, delivery, refund, subscription and privacy documents.",
   alternates: { canonical: canonicalUrl },
   openGraph: {

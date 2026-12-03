@@ -170,9 +170,11 @@ export function buildBlogDetailSchemas(params: {
     dateModified: modifiedIso,
     inLanguage: "bn-BD",
     mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
-    author: { "@type": "Organization", name: "AI Haat Editorial Team", url: SITE_URL },
+    // Linked to the site-wide Organization entity. Replace with a Person (name, url, sameAs) once posts carry real author bylines.
+    author: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "AI Haat", url: `${SITE_URL}/about` },
     publisher: {
       "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
       name: "AI Haat",
       logo: { "@type": "ImageObject", url: `${SITE_URL}/images/logo.png` },
     },

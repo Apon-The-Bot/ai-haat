@@ -17,7 +17,7 @@ export async function generateMetadata({
   const document = getLegalDocument(slug);
   if (!document) {
     return {
-      title: "Legal Document Not Found | AI Haat",
+      title: "Legal Document Not Found",
       robots: { index: false, follow: false },
     };
   }
@@ -25,7 +25,7 @@ export async function generateMetadata({
   const canonicalUrl = `${SITE_URL}/legal/${encodeURIComponent(document.slug)}`;
 
   return {
-    title: `${document.titleEn} | AI Haat`,
+    title: `${document.titleEn}`,
     description: document.summaryBn,
     alternates: { canonical: canonicalUrl },
     openGraph: {

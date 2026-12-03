@@ -6,7 +6,7 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/gift-cards`;
 
 export const metadata: Metadata = {
-  title: "Digital Gift Cards & Vouchers (BDT) | AI Haat",
+  title: "Digital Gift Cards & Vouchers (BDT)",
   description:
     "Send AI Haat digital gift cards in BDT (৳500 to ৳5,000) redeemable for ChatGPT Plus, Claude Pro, Canva Pro, Windows keys, and VPN subscriptions.",
   alternates: {

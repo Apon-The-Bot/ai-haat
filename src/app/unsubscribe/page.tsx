@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { UnsubscribeClient } from "@/components/unsubscribe/UnsubscribeClient";
 
 export const metadata: Metadata = {
-  title: "Email Preferences & Unsubscribe | AI Haat",
+  title: "Email Preferences & Unsubscribe",
   robots: {
     index: false,
     follow: false,

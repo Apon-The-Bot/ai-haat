@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { SITE_URL, safeJsonLd, buildProductListJsonLd } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
+import { permanentRedirect } from "next/navigation";
+import { getCategoryLandingByKey } from "@/lib/seo/categories";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shop Digital Products, AI Tools & Software Subscriptions | AI Haat",
+  title: "Shop Digital Products, AI Tools & Software Subscriptions",
   description:
     "Browse our full catalog of premium AI tools, software subscriptions, Windows 11 keys, VPNs & digital accounts at affordable BDT prices with instant delivery in Bangladesh.",
   alternates: {
@@ -48,6 +50,14 @@ export default async function ShopPage({
   const resolvedParams = await searchParams;
   const initialCategory = typeof resolvedParams?.category === "string" ? resolvedParams.category : "All";
   const initialQuery = typeof resolvedParams?.q === "string" ? resolvedParams.q : "";
+  // Category filters have indexable landing pages; consolidate the plain ?category= URL onto them.
+  // Any other filter (q, max, ...) keeps the shop URL so it is not lost.
+  const onlyCategoryParam = Object.keys(resolvedParams || {}).every((key) => key === "category");
+  const categoryLanding =
+    initialCategory !== "All" && onlyCategoryParam ? getCategoryLandingByKey(initialCategory) : undefined;
+  if (categoryLanding) {
+    permanentRedirect(`/category/${categoryLanding.slug}`);
+  }
   const { products } = await loadSeoCatalogSnapshot();
 
   const collectionSchema = {

@@ -6,7 +6,7 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/order-tracking`;
 
 export const metadata: Metadata = {
-  title: "Track Order & Real-Time Delivery Status | AI Haat",
+  title: "Track Order & Real-Time Delivery Status",
   description:
     "Track your AI Haat order delivery in real time using your Order ID or phone number. Instant digital fulfillment updates.",
   alternates: {

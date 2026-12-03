@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Wallet Recharge & Balance | AI Haat",
+  title: "Wallet Recharge & Balance",
   robots: {
     index: false,
     follow: false,

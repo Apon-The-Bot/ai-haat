@@ -7,11 +7,12 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/terms`;
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions & Warranty Policy | AI Haat",
+  title: "Terms & Conditions & Warranty Policy",
   description:
     "Terms and conditions, warranty policies, and replacement rules for AI Haat digital commerce platform.",
+  // The full legal document is the primary version; this page stays for visitors and old links.
   alternates: {
-    canonical: canonicalUrl,
+    canonical: `${SITE_URL}/legal/terms-and-conditions`,
   },
   openGraph: {
     title: "Terms & Conditions | AI Haat",

@@ -1,2 +1,2 @@
-import { redirect } from "next/navigation";
-export default function SubscriptionPolicyAlias() { redirect("/legal/subscription-policy"); }
+import { permanentRedirect } from "next/navigation";
+export default function SubscriptionPolicyAlias() { permanentRedirect("/legal/subscription-policy"); }

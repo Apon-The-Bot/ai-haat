@@ -6,7 +6,7 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/about`;
 
 export const metadata: Metadata = {
-  title: "About Us — Digital Software & AI Marketplace | AI Haat",
+  title: "About Us — Digital Software & AI Marketplace",
   description:
     "Learn about AI Haat's mission, authentic digital product sourcing, fast automated delivery, and 24/7 customer support in Bangladesh.",
   alternates: {

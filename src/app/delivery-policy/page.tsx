@@ -1,2 +1,2 @@
-import { redirect } from "next/navigation";
-export default function DeliveryPolicyAlias() { redirect("/legal/delivery-policy"); }
+import { permanentRedirect } from "next/navigation";
+export default function DeliveryPolicyAlias() { permanentRedirect("/legal/delivery-policy"); }

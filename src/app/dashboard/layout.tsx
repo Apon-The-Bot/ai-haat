@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { DashboardLayoutClient } from "@/components/dashboard/DashboardLayoutClient";
 
 export const metadata: Metadata = {
-  title: "Customer Dashboard | AI Haat",
+  title: "Customer Dashboard",
   robots: {
     index: false,
     follow: false,

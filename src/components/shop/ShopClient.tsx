@@ -25,6 +25,10 @@ interface ShopClientProps {
   initialProducts?: Product[];
   initialCategory?: string;
   initialQuery?: string;
+  /** Page H1; category landing pages pass their own. */
+  heading?: string;
+  /** Intro paragraph under the H1. */
+  intro?: string;
 }
 
 function ShopSearchParamsSync({
@@ -43,6 +47,8 @@ function ShopContent({
   initialProducts,
   initialCategory = "All",
   initialQuery = "",
+  heading,
+  intro,
 }: ShopClientProps) {
   const router = useRouter();
   const { formatPrice } = useCurrency();
@@ -237,11 +243,11 @@ function ShopContent({
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-black text-[#1A1D26] tracking-tight">
-            সব ডিজিটাল প্রোডাক্ট ও সাবস্ক্রিপশন
+            {heading || "সব ডিজিটাল প্রোডাক্ট ও সাবস্ক্রিপশন"}
           </h1>
 
           <p className="text-xs sm:text-sm text-[#4B5563] max-w-xl mx-auto">
-            এআই টুলস, সফটওয়্যার লাইসেন্স, ভিপিএন, ওটিটি সাবস্ক্রিপশন ও ক্লাউড স্টোরেজ — ৫ মিনিটে ইনস্ট্যান্ট ডেলিভারি ও ফুল রিপ্লেসমেন্ট ওয়ারেন্টি।
+            {intro || "এআই টুলস, সফটওয়্যার লাইসেন্স, ভিপিএন, ওটিটি সাবস্ক্রিপশন ও ক্লাউড স্টোরেজ — ৫ মিনিটে ইনস্ট্যান্ট ডেলিভারি ও ফুল রিপ্লেসমেন্ট ওয়ারেন্টি।"}
           </p>
 
           <div className="flex justify-center">

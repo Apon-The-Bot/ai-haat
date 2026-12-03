@@ -1,2 +1,2 @@
-import { redirect } from "next/navigation";
-export default function CancellationPolicyAlias() { redirect("/legal/cancellation-policy"); }
+import { permanentRedirect } from "next/navigation";
+export default function CancellationPolicyAlias() { permanentRedirect("/legal/cancellation-policy"); }

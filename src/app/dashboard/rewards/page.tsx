@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { RewardsClubView } from "@/components/dashboard/RewardsClubView";
 
 export const metadata: Metadata = {
-  title: "রিওয়ার্ডস ক্লাব ও কয়েন | AI Haat",
+  title: "রিওয়ার্ডস ক্লাব ও কয়েন",
   description: "আপনার অর্জিত AI Haat কয়েন দিয়ে এক্সক্লুসিভ ডিসকাউন্ট কুপন রিডিম করুন।",
 };
 

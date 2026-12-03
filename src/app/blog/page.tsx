@@ -4,10 +4,11 @@ import { BlogListClient } from "@/components/blog/BlogListClient";
 import { SITE_URL, safeJsonLd } from "@/lib/seo";
 import { getPublishedBlogs } from "@/lib/blog/posts";
 
-export const dynamic = "force-dynamic";
+// ISR: blog index refreshed every 10 minutes.
+export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "Tech Blog, Software Guides & AI Tutorials | AI Haat",
+  title: "Tech Blog, Software Guides & AI Tutorials",
   description:
     "Explore in-depth tutorials, comparisons, and activation guides for AI subscriptions, Windows software, VPNs & developer tools in Bangladesh.",
   alternates: {

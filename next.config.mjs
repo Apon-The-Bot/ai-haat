@@ -87,6 +87,36 @@ const nextConfig = {
       },
     ],
   },
+  // Real HTTP 308s. Page-level redirect() streams a 200 + meta refresh because of the root loading.tsx.
+  async redirects() {
+    const legacyPolicyAliases = [
+      "cancellation-policy",
+      "delivery-policy",
+      "refund-policy",
+      "subscription-policy",
+      "terms-and-conditions",
+    ].map((slug) => ({ source: `/${slug}`, destination: `/legal/${slug}`, permanent: true }));
+
+    // Keep in sync with CATEGORIES in src/data/products.ts (the /shop page also redirects as a fallback).
+    const categoryKeys = [
+      "Best Product", "Best Selling", "AI Tools", "Developer & Coding AI", "Virtual Cards & Finance",
+      "Design & Creative", "Cloud Hosting & DevOps", "LLM APIs & AI Credits", "Productivity & Business SaaS",
+      "Software & PC Keys", "Digital Accounts, Proxy & eSIM", "VPN & Security", "Education & Learning",
+      "OTT & Streaming", "Music & Audio", "Gift Cards & Gaming",
+    ];
+    const toSlug = (key) =>
+      key.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const categoryRedirects = categoryKeys.map((key) => ({
+      source: "/shop",
+      has: [{ type: "query", key: "category", value: `^${escapeRegex(key)}$` }],
+      missing: [{ type: "query", key: "q" }, { type: "query", key: "max" }],
+      destination: `/category/${toSlug(key)}`,
+      permanent: true,
+    }));
+
+    return [...legacyPolicyAliases, ...categoryRedirects];
+  },
   async headers() {
     return [
       {

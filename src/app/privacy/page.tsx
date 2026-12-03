@@ -7,11 +7,12 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/privacy`;
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | AI Haat",
+  title: "Privacy Policy",
   description:
     "Privacy and data protection policy for AI Haat digital commerce platform in Bangladesh. 100% encrypted and secure.",
+  // The full legal document is the primary version; this page stays for visitors and old links.
   alternates: {
-    canonical: canonicalUrl,
+    canonical: `${SITE_URL}/legal/privacy-policy`,
   },
   openGraph: {
     title: "Privacy Policy | AI Haat",

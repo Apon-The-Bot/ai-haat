@@ -6,7 +6,7 @@ import { getGiftByClaimToken } from "@/lib/gifting/product-gifting";
 import { GiftClaimClient, GiftClaimData } from "./GiftClaimClient";
 
 export const metadata: Metadata = {
-  title: "ডিজিটাল উপহার | AI Haat",
+  title: "ডিজিটাল উপহার",
   robots: { index: false, follow: false },
 };
 

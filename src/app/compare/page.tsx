@@ -6,7 +6,7 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/compare`;
 
 export const metadata: Metadata = {
-  title: "AI Tools Comparison | ChatGPT vs Claude vs Midjourney | AI Haat",
+  title: "AI Tools Comparison | ChatGPT vs Claude vs Midjourney",
   description:
     "Compare features, pricing in BDT, context limits, and capabilities of ChatGPT Plus, Claude Pro, Midjourney, Canva Pro, and GitHub Copilot in Bangladesh.",
   alternates: {

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { BookOpen, ChevronRight, ArrowUpDown } from "@/components/animated-icons/lucide";
 import type { PublishedBlogItem } from "@/lib/blog/posts";
+import { categoryPath } from "@/lib/seo/categories";
 
 interface ProductRelatedGuidesProps {
   productName: string;
@@ -41,7 +42,7 @@ export function ProductRelatedGuides({
               <span>দাম ও ফিচার তুলনা</span>
             </Link>
             <Link
-              href={`/shop?category=${encodeURIComponent(category)}`}
+              href={categoryPath(category)}
               className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#FFF2E8] text-xs font-bold text-[#FC5C03] hover:bg-[#FFE5D1] transition-colors"
             >
               <span>সব {category} দেখুন</span>

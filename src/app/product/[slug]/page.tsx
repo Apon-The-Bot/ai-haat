@@ -16,7 +16,10 @@ import { findRelatedBlogsForProduct } from "@/lib/blog/blog-seo";
 import {
   buildProductAdditionalProperties,
   buildProductSubjectOfArticles,
+  buildAggregateRatingFromReviews,
+  resolveProductBrand,
 } from "@/lib/seo/product-jsonld-extra";
+import { categoryPath } from "@/lib/seo/categories";
 import { ProductRelatedGuides } from "@/components/product/ProductRelatedGuides";
 
 const getProductForRender = cache(getProductBySlug);
@@ -26,8 +29,8 @@ interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Rendered per request so stock and price in Offer schema stay exact.
 export const dynamic = "force-dynamic";
-export const revalidate = 1800; // 30 minutes
 
 export async function generateStaticParams() {
   try {
@@ -49,7 +52,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   if (!product) {
     return {
-      title: "Product Not Found | AI Haat",
+      title: "Product Not Found",
       description: "The requested digital product or software subscription was not found on AI Haat.",
       robots: { index: false, follow: false },
     };
@@ -161,8 +164,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const inStock = product.inStock !== false;
 
   // 1. FACTUAL PRODUCT JSON-LD SCHEMA
-  const hasRealRating = typeof product.rating === "number" && product.rating > 0 && typeof product.ratingCount === "number" && product.ratingCount > 0;
-  const hasRealReviews = Array.isArray(product.reviews) && product.reviews.length > 0;
+  const productBrand = resolveProductBrand(product.name);
 
   const additionalProperties = buildProductAdditionalProperties(product.specifications);
   const subjectOfArticles = buildProductSubjectOfArticles(relatedBlogs);
@@ -178,10 +180,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     productID: defaultCatalogId,
     mpn: product.slug,
     inLanguage: "bn-BD",
-    brand: {
-      "@type": "Brand",
-      name: "AI Haat",
-    },
+    ...(productBrand ? { brand: productBrand } : {}),
     category: product.category,
     ...(additionalProperties.length > 0 ? { additionalProperty: additionalProperties } : {}),
     ...(subjectOfArticles.length > 0 ? { subjectOf: subjectOfArticles } : {}),
@@ -197,26 +196,22 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     }),
   };
 
-  // Only emit aggregateRating if genuine reviews/ratings exist
-  if (hasRealRating) {
-    productJsonLd.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: product.rating,
-      reviewCount: product.ratingCount,
-      bestRating: 5,
-      worstRating: 1,
-    };
+  // AggregateRating is computed only from approved review records, never stored seed values
+  const aggregateRating = buildAggregateRatingFromReviews(product.reviews);
+  if (aggregateRating) {
+    productJsonLd.aggregateRating = aggregateRating;
   }
 
-  // Only emit reviews if genuine review records exist
-  if (hasRealReviews) {
-    productJsonLd.review = product.reviews!.slice(0, 5).map((rev) => ({
+  // Only emit reviews that are real records with a real publication date
+  const datedReviews = (product.reviews || []).filter((rev) => Boolean(rev.date));
+  if (datedReviews.length > 0) {
+    productJsonLd.review = datedReviews.slice(0, 5).map((rev) => ({
       "@type": "Review",
       author: {
         "@type": "Person",
         name: rev.author,
       },
-      datePublished: rev.date || "2026-08-01",
+      datePublished: rev.date,
       reviewBody: rev.comment,
       reviewRating: {
         "@type": "Rating",
@@ -242,7 +237,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         "@type": "ListItem",
         position: 2,
         name: product.category,
-        item: `${SITE_URL}/shop?category=${encodeURIComponent(product.category)}`,
+        item: `${SITE_URL}${categoryPath(product.category)}`,
       },
       {
         "@type": "ListItem",

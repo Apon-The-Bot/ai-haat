@@ -6,7 +6,7 @@ import { SITE_URL, safeJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 const canonicalUrl = `${SITE_URL}/proofs`;
 
 export const metadata: Metadata = {
-  title: "Verified Customer Delivery Proofs & Reviews | AI Haat",
+  title: "Verified Customer Delivery Proofs & Reviews",
   description:
     "Explore verified customer delivery proofs, transaction records, and real reviews for AI subscriptions, software licenses & digital accounts in Bangladesh.",
   alternates: {

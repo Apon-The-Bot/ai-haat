@@ -1,2 +1,2 @@
-import { redirect } from "next/navigation";
-export default function TermsAndConditionsAlias() { redirect("/legal/terms-and-conditions"); }
+import { permanentRedirect } from "next/navigation";
+export default function TermsAndConditionsAlias() { permanentRedirect("/legal/terms-and-conditions"); }

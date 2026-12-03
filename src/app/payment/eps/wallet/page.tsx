@@ -3,7 +3,7 @@ import { Logo } from "@/components/Logo";
 import { WalletPaymentStatus } from "./wallet-payment-status";
 
 export const metadata: Metadata = {
-  title: "EPS Payment | AI Haat",
+  title: "EPS Payment",
   robots: { index: false, follow: false },
 };
 

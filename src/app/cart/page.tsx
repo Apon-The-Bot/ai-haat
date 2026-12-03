@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CartPageClient } from "@/components/cart/CartPageClient";
 
 export const metadata: Metadata = {
-  title: "Shopping Cart | AI Haat",
+  title: "Shopping Cart",
   robots: {
     index: false,
     follow: false,

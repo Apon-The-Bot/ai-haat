@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin, requireAdminMfa } from "@/lib/auth-guard";
 
 export const metadata: Metadata = {
-  title: "Admin Portal | AI Haat",
+  title: "Admin Portal",
   robots: {
     index: false,
     follow: false,

@@ -24,7 +24,9 @@ import {
   resolveBlogIsoTimestamp,
 } from "@/lib/blog/posts";
 
-export const dynamic = "force-dynamic";
+// ISR: posts are cached and refreshed hourly; unknown slugs render on demand.
+export const revalidate = 3600;
+export const dynamicParams = true;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -42,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const blog = await getPublishedBlogBySlug(slug);
   if (!blog) {
     return {
-      title: "Blog Not Found | AI Haat",
+      title: "Blog Not Found",
       robots: { index: false, follow: false },
     };
   }
@@ -53,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const modifiedIso = resolveBlogIsoTimestamp(blog.updatedAt || blog.createdAt, blog.date);
 
   return {
-    title: `${blog.title} — AI Haat Blog`,
+    title: { absolute: `${blog.title} — AI Haat Blog` },
     description: blog.excerpt,
     keywords: [blog.title, blog.category, "AI Haat Blog", "AI Tools Bangladesh"],
     alternates: {
