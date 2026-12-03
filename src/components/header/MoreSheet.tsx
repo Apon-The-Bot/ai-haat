@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   Package,
@@ -33,10 +34,18 @@ const LINKS = [
   { href: "/blog", label: "গাইড ও ব্লগ", labelEn: "Guides", icon: BookOpen },
 ];
 
-function Tile({ children, onClick, href }: { children: React.ReactNode; onClick?: () => void; href?: string }) {
-  const cls =
-    "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#E8E8EE] bg-white p-3 text-[12px] font-bold text-[#1A1D26] active:scale-[0.97] active:bg-[#FFF2E8]";
-  if (href) return <Link href={href} className={cls}>{children}</Link>;
+/** Matches the current route (exact, or a sub-page of it). */
+function isCurrentPath(pathname: string | null, href: string) {
+  if (!pathname) return false;
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function Tile({ children, onClick, href, active = false }: { children: React.ReactNode; onClick?: () => void; href?: string; active?: boolean }) {
+  const cls = `flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-[12px] font-bold active:scale-[0.97] ${
+    active ? "border-[#FC5C03] bg-[#FFF2E8] text-[#FC5C03]" : "border-[#E8E8EE] bg-white text-[#1A1D26] active:bg-[#FFF2E8]"
+  }`;
+  if (href) return <Link href={href} onClick={onClick} aria-current={active ? "page" : undefined} className={cls}>{children}</Link>;
   return <button type="button" onClick={onClick} className={cls}>{children}</button>;
 }
 
@@ -46,6 +55,7 @@ export function MoreSheet({ isOpen, onClose }: MoreSheetProps) {
   const { currency, setCurrency } = useCurrency();
   const { language, setLanguage } = useLanguage();
   const isBn = language === "bn";
+  const pathname = usePathname();
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
   if (!isOpen || typeof document === "undefined") return null;
@@ -73,18 +83,18 @@ export function MoreSheet({ isOpen, onClose }: MoreSheetProps) {
             </span>
             {isBn ? "কার্ট" : "Cart"}
           </Tile>
-          <Tile href={user ? "/dashboard" : undefined} onClick={user ? undefined : () => { onClose(); openLoginModal(); }}>
+          <Tile href={user ? "/dashboard" : undefined} active={isCurrentPath(pathname, "/dashboard")} onClick={user ? onClose : () => { onClose(); openLoginModal(); }}>
             <UserRound className="h-5 w-5 text-[#FC5C03]" />
             {user ? (isBn ? "অ্যাকাউন্ট" : "Account") : isBn ? "লগইন" : "Login"}
           </Tile>
-          <Tile href={supportWhatsAppUrl()}>
+          <Tile href={supportWhatsAppUrl()} onClick={onClose}>
             <MessageCircle className="h-5 w-5 text-[#25D366]" />
             {isBn ? "সাপোর্ট" : "Support"}
           </Tile>
           {LINKS.map((l) => {
             const Icon = l.icon;
             return (
-              <Tile key={l.href} href={l.href}>
+              <Tile key={l.href} href={l.href} onClick={onClose} active={isCurrentPath(pathname, l.href)}>
                 <Icon className="h-5 w-5 text-[#FC5C03]" />
                 {isBn ? l.label : l.labelEn}
               </Tile>
@@ -100,18 +110,25 @@ export function MoreSheet({ isOpen, onClose }: MoreSheetProps) {
                   {isBn ? group.titleBn : group.title}
                 </h3>
                 <ul className="divide-y divide-[#F1F2F5] overflow-hidden rounded-2xl border border-[#E8E8EE] bg-white">
-                  {[...group.items].sort(byName).map((item) => (
-                    <li key={item.href + item.name}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        className="flex min-h-[46px] items-center justify-between px-4 text-[14px] font-semibold text-[#1A1D26] active:bg-[#FFF2E8]"
-                      >
-                        <span>{isBn ? item.nameBn : item.name}</span>
-                        <span aria-hidden="true" className="text-[#B0B5C0]">›</span>
-                      </Link>
-                    </li>
-                  ))}
+                  {[...group.items].sort(byName).map((item) => {
+                    const current = isCurrentPath(pathname, item.href);
+                    return (
+                      <li key={item.href + item.name} className={current ? "bg-[#FFF2E8]" : ""}>
+                        <Link
+                          href={item.href}
+                          onClick={onClose}
+                          aria-current={current ? "page" : undefined}
+                          className={`relative flex min-h-[46px] items-center justify-between px-4 text-[14px] active:bg-[#FFF2E8] ${
+                            current ? "font-extrabold text-[#FC5C03]" : "font-semibold text-[#1A1D26]"
+                          }`}
+                        >
+                          {current && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-[#FC5C03]" />}
+                          <span>{isBn ? item.nameBn : item.name}</span>
+                          <span aria-hidden="true" className={current ? "text-[#FC5C03]" : "text-[#B0B5C0]"}>{current ? "•" : "›"}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ))}
