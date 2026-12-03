@@ -64,6 +64,9 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
+/** Coupon offered in renewal reminders. Must exist and be active in the coupons table (see scripts/seed-coupons.mjs). */
+export const RENEWAL_COUPON_CODE = "RENEW10";
+
 /** Bangla renewal reminder with HTML and plain-text bodies. Dates are in Asia/Dhaka. */
 export function buildRenewalEmail(input: {
   customerName: string | null;
@@ -71,6 +74,7 @@ export function buildRenewalEmail(input: {
   expiresAt: Date;
   renewUrl: string;
   unsubscribeUrl: string;
+  couponCode?: string | null;
 }): { subject: string; html: string; text: string } {
   const name = input.customerName?.trim() || "গ্রাহক";
   const when = formatDhaka(input.expiresAt);
@@ -81,6 +85,7 @@ export function buildRenewalEmail(input: {
     `আপনার "${input.productTitle}" প্ল্যানের মেয়াদ ${when} তারিখে শেষ হবে।`,
     "নিরবচ্ছিন্ন সেবা পেতে এক ক্লিকে রিনিউ করুন:",
     input.renewUrl,
+    ...(input.couponCode ? ["", `রিনিউ করলে কুপন কোড ${input.couponCode} ব্যবহার করে ১০% ছাড় পান।`] : []),
     "",
     "ধন্যবাদ,",
     "AI Haat",
@@ -90,6 +95,7 @@ export function buildRenewalEmail(input: {
   const html = `<!doctype html><html lang="bn"><body style="font-family:system-ui,sans-serif;color:#1e293b">
 <p>আসসালামু আলাইকুম ${escapeHtml(name)},</p>
 <p>আপনার <strong>${escapeHtml(input.productTitle)}</strong> প্ল্যানের মেয়াদ <strong>${escapeHtml(when)}</strong> তারিখে শেষ হবে।</p>
+${input.couponCode ? `<p>রিনিউ করলে কুপন কোড <strong>${escapeHtml(input.couponCode)}</strong> ব্যবহার করে ১০% ছাড় পান।</p>` : ""}
 <p><a href="${escapeHtml(input.renewUrl)}" style="display:inline-block;padding:12px 20px;background:#7c3aed;color:#fff;border-radius:10px;text-decoration:none">এক ক্লিকে রিনিউ করুন</a></p>
 <p>ধন্যবাদ,<br>AI Haat</p>
 <p style="font-size:12px;color:#64748b"><a href="${escapeHtml(input.unsubscribeUrl)}">রিমাইন্ডার বন্ধ করতে এখানে ক্লিক করুন</a></p>

@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { sendEmail, isSmtpConfigured } from "@/lib/email-service";
 import { normalizeBdPhone, normalizeEmail, createUnsubscribeToken } from "./abandoned-checkout-core";
 import { getGrowthSettings } from "./growth-settings";
-import { buildRenewalEmail, listUnsubscribeHeaders } from "./subscription-core";
+import { buildRenewalEmail, listUnsubscribeHeaders, RENEWAL_COUPON_CODE } from "./subscription-core";
 import {
   dueClaimWhere,
   preClaimWhere,
@@ -120,6 +120,7 @@ export async function runRenewalReminderJob(now: Date = new Date()): Promise<Ren
             expiresAt: row.expiresAt,
             renewUrl,
             unsubscribeUrl,
+            couponCode: RENEWAL_COUPON_CODE,
           });
           const result = await sendEmail({
             to: email!,

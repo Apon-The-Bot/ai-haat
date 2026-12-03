@@ -1,5 +1,6 @@
 "use client";
 
+import { PostPurchaseCta } from "@/components/order-tracking/PostPurchaseCta";
 import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -222,6 +223,8 @@ function OrderTrackingContent() {
     <div className="w-full bg-[#F8FAFC] py-8 sm:py-14 min-h-[75vh]">
       <div className="max-w-5xl w-[calc(100%-24px)] md:w-[calc(100%-40px)] mx-auto space-y-8">
         
+        {orders.length > 0 && <PostPurchaseCta />}
+
         {/* Header Hero */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#FFF2E8] text-[#FC5C03] border border-[#FFE0CC] rounded-full text-xs font-bold uppercase tracking-wider shadow-2xs">

@@ -29,6 +29,7 @@ import { FlashSaleBanner } from "@/components/cro/FlashSaleBanner";
 import { ShareToEarnBanner } from "@/components/viral/ShareToEarnBanner";
 import { ProductAeoSection, resolveProductFaqs } from "@/components/product/ProductAeoSection";
 import { WaitlistMultiChannelForm } from "@/components/product/WaitlistMultiChannelForm";
+import { OutOfStockAlternatives } from "@/components/product/OutOfStockAlternatives";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -481,14 +482,17 @@ export function ProductDetailClient({ product, aeoFaqs, imageAlt }: ProductDetai
 
             {/* 7. Action Buttons (Buy Now & Add to Cart) or Stock Alert */}
             {isProductOutOfStock ? (
-              <WaitlistMultiChannelForm
-                productId={product.id}
-                productName={product.name}
-                variationId={selectedVariation?.id}
-                variationName={selectedVariation?.name}
-                userEmail={user?.email}
-                containerRef={notifyRef}
-              />
+              <>
+                <WaitlistMultiChannelForm
+                  productId={product.id}
+                  productName={product.name}
+                  variationId={selectedVariation?.id}
+                  variationName={selectedVariation?.name}
+                  userEmail={user?.email}
+                  containerRef={notifyRef}
+                />
+                <OutOfStockAlternatives product={product} />
+              </>
             ) : (
               <div className="space-y-3 pt-2">
                 <button

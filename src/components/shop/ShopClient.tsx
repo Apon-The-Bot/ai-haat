@@ -10,6 +10,7 @@ import { trackViewItemList, trackSearch } from "@/lib/analytics/client";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
 import { requestCatalog } from "@/lib/commerce/catalog-request";
 import { filterProductsByCategory } from "@/lib/commerce/category-filter";
+import { expandSearchTerms } from "@/lib/commerce/search-aliases";
 import type { Product } from "@/types";
 
 const PRICE_PRESETS = [
@@ -51,6 +52,7 @@ function ShopContent({
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || "All");
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery || "");
   const [sortBy, setSortBy] = useState<string>("popular");
+  const [onlyInStock, setOnlyInStock] = useState<boolean>(false);
   const [displayCount, setDisplayCount] = useState<number>(24);
 
   // Price filtering state
@@ -98,14 +100,19 @@ function ShopContent({
 
     // Instant Search Query Filter
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
+      const terms = expandSearchTerms(searchQuery);
       result = result.filter((p) => {
-        const inName = p.name.toLowerCase().includes(q);
-        const inCat = p.category.toLowerCase().includes(q);
-        const inDesc = p.shortDesc?.toLowerCase().includes(q) || false;
-        const inFeat = p.features?.some((f) => f.toLowerCase().includes(q)) || false;
-        return inName || inCat || inDesc || inFeat;
+        const name = p.name.toLowerCase();
+        const cat = p.category.toLowerCase();
+        const desc = p.shortDesc?.toLowerCase() || "";
+        const feats = p.features?.map((f) => f.toLowerCase()) || [];
+        return terms.some((q) => name.includes(q) || cat.includes(q) || desc.includes(q) || feats.some((f) => f.includes(q)));
       });
+    }
+
+    // In-stock only filter
+    if (onlyInStock) {
+      result = result.filter((p) => p.inStock !== false);
     }
 
     // Price Range Filter
@@ -145,6 +152,7 @@ function ShopContent({
     maxPrice,
     catalogMaxPrice,
     sortBy,
+    onlyInStock,
   ]);
 
   const visibleProducts = filteredProducts.slice(0, displayCount);
@@ -226,6 +234,17 @@ function ShopContent({
             এআই টুলস, সফটওয়্যার লাইসেন্স, ভিপিএন, ওটিটি সাবস্ক্রিপশন ও ক্লাউড স্টোরেজ — ৫ মিনিটে ইনস্ট্যান্ট ডেলিভারি ও ফুল রিপ্লেসমেন্ট ওয়ারেন্টি।
           </p>
 
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setOnlyInStock((v) => !v)}
+              aria-pressed={onlyInStock}
+              className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${onlyInStock ? "border-[#FC5C03] bg-[#FFF2E8] text-[#FC5C03]" : "border-[#E8E8EE] bg-white text-[#4B5563]"}`}
+            >
+              {onlyInStock ? "✓ শুধু ইন-স্টক" : "শুধু ইন-স্টক দেখুন"}
+            </button>
+          </div>
+
           {/* Centered Instant Search Pill */}
           <div className="w-full max-w-[540px] mx-auto pt-2">
             <div className="relative flex items-center w-full bg-white rounded-2xl border border-[#E8E8EE] shadow-sm focus-within:border-[#FC5C03] focus-within:ring-3 focus-within:ring-[#FC5C03]/15 transition-all">
@@ -234,7 +253,7 @@ function ShopContent({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="প্রোডাক্ট নাম, ক্যাটাগরি বা টুল সার্চ করুন (যেমন: ChatGPT, Canva, VPN)..."
+                placeholder="প্রোডাক্ট নাম, ক্যাটাগরি বা টুল সার্চ করুন (যেমন: ChatGPT, Canva, VPN, ভিপিএন)..."
                 className="w-full py-3 pl-3 pr-3 text-xs sm:text-sm text-[#1A1D26] placeholder-[#7A8190] focus:outline-none rounded-2xl"
               />
               {searchQuery && (
