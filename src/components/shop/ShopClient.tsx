@@ -3,6 +3,8 @@
 import React, { useState, useMemo, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, RefreshCw, X, Sparkles, ChevronDown } from "@/components/animated-icons/lucide";
+import { ShopFilterDrawer } from "@/components/shop/ShopFilterDrawer";
+import { facetCounts, matchesFacets, type FacetKey, type FacetSelection } from "@/lib/shop/facets";
 import { ProductCard } from "@/components/ProductCard";
 import { PRODUCTS, CATEGORIES } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -69,6 +71,11 @@ function ShopContent({
   const [minPrice, setMinPrice] = useState<number>(0);
   const [maxPrice, setMaxPrice] = useState<number>(5000);
   const [isPriceFilterOpen, setIsPriceFilterOpen] = useState<boolean>(false);
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
+  const [facetSel, setFacetSel] = useState<FacetSelection>({});
+  const [discountOnly, setDiscountOnly] = useState<boolean>(false);
+  const [topRatedOnly, setTopRatedOnly] = useState<boolean>(false);
+  const facetCountMap = useMemo(() => facetCounts(products), [products]);
 
   // Shelf links such as /shop?max=199 open the shop already filtered to that max price.
   useEffect(() => {
@@ -137,6 +144,9 @@ function ShopContent({
       result = result.filter((p) => p.inStock !== false);
     }
 
+    // Universal drawer filters (validity, account, delivery, warranty, discount, rating)
+    result = result.filter((p) => matchesFacets(p, facetSel, { discountOnly, topRatedOnly }));
+
     // Price Range Filter
     const preset = PRICE_PRESETS[selectedPresetIndex];
     if (selectedPresetIndex !== 0) {
@@ -175,6 +185,9 @@ function ShopContent({
     catalogMaxPrice,
     sortBy,
     onlyInStock,
+    facetSel,
+    discountOnly,
+    topRatedOnly,
   ]);
 
   const visibleProducts = filteredProducts.slice(0, displayCount);
@@ -216,8 +229,45 @@ function ShopContent({
     setMinPrice(0);
     setMaxPrice(catalogMaxPrice);
     setDisplayCount(24);
+    setFacetSel({});
+    setDiscountOnly(false);
+    setTopRatedOnly(false);
+    setOnlyInStock(false);
     router.replace("/shop");
   };
+
+  const toggleFacet = (key: FacetKey, option: string) => {
+    setFacetSel((prev) => {
+      const current = prev[key] || [];
+      const next = current.includes(option) ? current.filter((o) => o !== option) : [...current, option];
+      return { ...prev, [key]: next };
+    });
+    setDisplayCount(24);
+  };
+
+  const toggleDrawerFlag = (flag: "discountOnly" | "topRatedOnly" | "inStockOnly") => {
+    if (flag === "discountOnly") setDiscountOnly((v) => !v);
+    else if (flag === "topRatedOnly") setTopRatedOnly((v) => !v);
+    else setOnlyInStock((v) => !v);
+    setDisplayCount(24);
+  };
+
+  const drawerActiveCount =
+    Object.values(facetSel).reduce((n, list) => n + (list?.length || 0), 0) +
+    (discountOnly ? 1 : 0) +
+    (topRatedOnly ? 1 : 0) +
+    (onlyInStock ? 1 : 0) +
+    (selectedPresetIndex !== 0 ? 1 : 0);
+
+  const drawerPriceOptions = PRICE_PRESETS.slice(1).map((preset, i) => ({
+    index: i + 1,
+    label:
+      preset.min === 0
+        ? `${formatPrice(preset.max)} নিচে`
+        : preset.max === Infinity
+        ? `${formatPrice(preset.min)}+`
+        : `${formatPrice(preset.min)}–${formatPrice(preset.max)}`,
+  }));
 
   const handlePresetSelect = (index: number) => {
     setSelectedPresetIndex(index);
@@ -227,6 +277,7 @@ function ShopContent({
   };
 
   const hasActiveFilters =
+    drawerActiveCount > 0 ||
     selectedCategory !== "All" ||
     searchQuery.trim() !== "" ||
     selectedPresetIndex !== 0 ||
@@ -289,16 +340,47 @@ function ShopContent({
         </div>
       </div>
 
+      <ShopFilterDrawer
+        open={isFilterDrawerOpen}
+        onClose={() => setIsFilterDrawerOpen(false)}
+        selection={facetSel}
+        counts={facetCountMap}
+        onToggle={toggleFacet}
+        discountOnly={discountOnly}
+        topRatedOnly={topRatedOnly}
+        inStockOnly={onlyInStock}
+        onToggleFlag={toggleDrawerFlag}
+        priceIndex={selectedPresetIndex}
+        priceOptions={drawerPriceOptions}
+        onPriceSelect={(idx) => {
+          handlePresetSelect(idx);
+          setDisplayCount(24);
+        }}
+        resultCount={filteredProducts.length}
+        activeCount={drawerActiveCount}
+        onReset={handleResetFilters}
+      />
+
       {/* 2. STICKY CATEGORY FILTER BAR */}
       <div className="bg-white border-b border-[#E8E8EE] sticky top-[64px] sm:top-[68px] z-30 shadow-2xs">
         <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto py-2.5">
           
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
             {/* Filter Label */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 rounded-full text-xs font-bold text-[#1A1D26] shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsFilterDrawerOpen(true)}
+              aria-haspopup="dialog"
+              className="relative flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-[#FFF2E8] rounded-full text-xs font-bold text-[#1A1D26] shrink-0 cursor-pointer"
+            >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#FC5C03]" />
-              <span className="hidden sm:inline">ক্যাটাগরি</span>
-            </div>
+              <span>ফিল্টার</span>
+              {drawerActiveCount > 0 && (
+                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FC5C03] px-1 text-[10px] font-bold text-white">
+                  {drawerActiveCount}
+                </span>
+              )}
+            </button>
 
             {/* Category Pills */}
             {CATEGORIES.map((cat) => {
