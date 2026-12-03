@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Home, Search, Tag, Heart, MoreHorizontal } from "@/components/animated-icons/lucide";
 import { MoreSheet } from "@/components/header/MoreSheet";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 /** Window event the Header listens for to open its mobile search sheet. */
@@ -36,6 +37,7 @@ function ActivePill({ active }: { active: boolean }) {
 export function StoreBottomNav() {
   const pathname = usePathname() || "/";
   const { user, openLoginModal } = useAuth();
+  const { totalItems } = useCart();
   const { language } = useLanguage();
   const [moreOpen, setMoreOpen] = React.useState(false);
   const isBn = language === "bn";
@@ -100,7 +102,17 @@ export function StoreBottomNav() {
             aria-haspopup="dialog"
             aria-expanded={isMore}
           >
-            <MoreHorizontal className="h-7 w-7" />
+            <span className="relative">
+              <MoreHorizontal className="h-7 w-7" />
+              {totalItems > 0 && (
+                <span
+                  aria-label={isBn ? `কার্টে ${totalItems}টি আইটেম` : `${totalItems} items in cart`}
+                  className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#FC5C03] px-1 text-[10px] font-bold leading-none text-white"
+                >
+                  {totalItems > 99 ? "99+" : totalItems}
+                </span>
+              )}
+            </span>
             </button>
         </div>
       </nav>
