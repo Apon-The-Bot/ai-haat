@@ -735,7 +735,7 @@ Support WhatsApp: +8801700000000
                           <RotateCcw className="w-3 h-3" />
                           <span>
                             {item.isExpiringSoon
-                              ? isBn ? "🚨 ১-ক্লিক রিনিউ করুন" : "🚨 1-Click Renew Now"
+                              ? isBn ? " ১-ক্লিক রিনিউ করুন" : " 1-Click Renew Now"
                               : isBn ? "সাবস্ক্রিপশন রিনিউ করুন" : "1-Click Renew"}
                           </span>
                         </Link>
@@ -937,7 +937,7 @@ Support WhatsApp: +8801700000000
                                     }`}
                                   >
                                     <strong className="font-bold block flex items-center gap-1">
-                                      {w.severity === "danger" ? "⛔" : "⚠️"} {isBn ? w.titleBn : w.titleEn}
+                                      {w.severity === "danger" ? "" : ""} {isBn ? w.titleBn : w.titleEn}
                                     </strong>
                                     <p className="text-[11px] leading-relaxed opacity-90">
                                       {isBn ? w.textBn : w.textEn}
@@ -987,7 +987,7 @@ Support WhatsApp: +8801700000000
                           {guide.troubleshootingTips && guide.troubleshootingTips.length > 0 && (
                             <div className="space-y-2">
                               <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                                💡 {isBn ? "সাধারণ সমস্যার সমাধান" : "Troubleshooting Common Issues"}
+                                 {isBn ? "সাধারণ সমস্যার সমাধান" : "Troubleshooting Common Issues"}
                               </h4>
                               <div className="space-y-2 text-xs">
                                 {guide.troubleshootingTips.map((tip, idx) => (
@@ -1114,7 +1114,7 @@ Support WhatsApp: +8801700000000
                 <CheckCircle2 className={`w-12 h-12 mx-auto ${replacementResult.autoReplaced ? "text-emerald-600" : "text-blue-600"}`} />
                 <h4 className="text-base font-black">
                   {replacementResult.autoReplaced
-                    ? (isBn ? "🎉 ইনস্ট্যান্ট অটো-রিপ্লেসমেন্ট সম্পন্ন!" : "🎉 Instant Replacement Fulfilled!")
+                    ? (isBn ? " ইনস্ট্যান্ট অটো-রিপ্লেসমেন্ট সম্পন্ন!" : " Instant Replacement Fulfilled!")
                     : (isBn ? "রিপ্লেসমেন্ট রিকোয়েস্ট জমা হয়েছে" : "Claim Submitted for Review")}
                 </h4>
                 <p className="text-xs leading-relaxed opacity-90">

@@ -102,7 +102,7 @@ export async function awardCoinsForOrder(orderId: string): Promise<number> {
     prisma.notification.create({
       data: {
         userId: order.userId,
-        title: "🎉 আপনি AI Haat কয়েন জিতেছেন!",
+        title: " আপনি AI Haat কয়েন জিতেছেন!",
         message: `আপনার অর্ডার #${order.orderNumber} এর জন্য ${coinsToEarn} টি কয়েন আপনার অ্যাকাউন্টে জমা হয়েছে। রিওয়ার্ডস ক্লাবে গিয়ে ডিসকাউন্ট কুপন ক্লেম করুন!`,
         type: "SYSTEM",
         link: "/dashboard/rewards",
@@ -201,7 +201,7 @@ export async function claimCouponWithCoins(
     prisma.notification.create({
       data: {
         userId,
-        title: "🎁 এক্সক্লুসিভ রিওয়ার্ড কুপন প্রস্তুত!",
+        title: " এক্সক্লুসিভ রিওয়ার্ড কুপন প্রস্তুত!",
         message: `আপনার কয়েন রিডিম করে ${generatedCode} কুপন তৈরি হয়েছে (${tier.discountBDT}৳ ছাড়)। পরবর্তী অর্ডারে চেকআউটে ব্যবহার করুন।`,
         type: "PROMO",
         link: "/shop",

@@ -116,8 +116,8 @@ export function formatWhatsAppOrderAlert(params: {
 }): string {
   const header =
     params.kind === "PAYMENT_VERIFIED"
-      ? "✅ *অর্ডার পেমেন্ট কনফার্ম হয়েছে! (Payment Verified)*"
-      : "🚀 *নতুন অর্ডার এসেছে! (New Order Placed)*";
+      ? " *অর্ডার পেমেন্ট কনফার্ম হয়েছে! (Payment Verified)*"
+      : " *নতুন অর্ডার এসেছে! (New Order Placed)*";
 
   const itemLines =
     params.items && params.items.length > 0
@@ -137,22 +137,22 @@ export function formatWhatsAppOrderAlert(params: {
   return [
     header,
     "━━━━━━━━━━━━━━━━━━",
-    `🆔 *Order ID:* \`${params.orderNumber}\``,
-    params.customerName ? `👤 *ক্রেতা:* ${params.customerName}` : null,
-    params.customerPhone ? `📞 *মোবাইল:* \`${params.customerPhone}\`` : null,
-    params.customerEmail ? `📧 *ইমেইল:* ${params.customerEmail}` : null,
+    ` *Order ID:* \`${params.orderNumber}\``,
+    params.customerName ? ` *ক্রেতা:* ${params.customerName}` : null,
+    params.customerPhone ? ` *মোবাইল:* \`${params.customerPhone}\`` : null,
+    params.customerEmail ? ` *ইমেইল:* ${params.customerEmail}` : null,
     "",
-    "📦 *প্রোডাক্টসমূহ:*",
+    " *প্রোডাক্টসমূহ:*",
     itemLines,
     "",
-    `💰 *মোট মূল্য:* *৳${params.totalBDT}*`,
-    params.paymentMethod ? `💳 *পেমেন্ট:* ${params.paymentMethod.toUpperCase()}` : null,
-    params.senderNumber ? `📱 *প্রেরক নাম্বার:* \`${params.senderNumber}\`` : null,
-    params.trxId ? `🔑 *TrxID:* \`${params.trxId}\`` : null,
-    params.notes ? `📝 *নোট:* ${params.notes}` : null,
-    `⏰ *সময়:* ${timeStr}`,
+    ` *মোট মূল্য:* *৳${params.totalBDT}*`,
+    params.paymentMethod ? ` *পেমেন্ট:* ${params.paymentMethod.toUpperCase()}` : null,
+    params.senderNumber ? ` *প্রেরক নাম্বার:* \`${params.senderNumber}\`` : null,
+    params.trxId ? ` *TrxID:* \`${params.trxId}\`` : null,
+    params.notes ? ` *নোট:* ${params.notes}` : null,
+    ` *সময়:* ${timeStr}`,
     "━━━━━━━━━━━━━━━━━━",
-    `🔗 অর্ডার দেখুন: ${orderUrl}`,
+    ` অর্ডার দেখুন: ${orderUrl}`,
   ]
     .filter((line): line is string => line !== null)
     .join("\n");

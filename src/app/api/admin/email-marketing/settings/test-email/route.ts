@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const testHtml = wrapInMasterEmailLayout({
       contentHtml: `
         <h2 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 12px 0;">
-          SMTP & Delivery Configuration Test 🚀
+          SMTP & Delivery Configuration Test 
         </h2>
         <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 16px 0;">
           Hello <strong>${auth.user.name || "Admin"}</strong>, this is a test message from AI Haat's Email Marketing system.
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     const result = await sendMarketingEmail(
       {
         to,
-        subject: "🧪 AI Haat: Email Marketing Configuration Test",
+        subject: " AI Haat: Email Marketing Configuration Test",
         html: testHtml,
       },
       customSettings

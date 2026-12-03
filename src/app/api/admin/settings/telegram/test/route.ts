@@ -12,10 +12,10 @@ export async function POST(req: NextRequest) {
     const { botToken, chatId } = body;
 
     const testMessage = `
-🤖 <b>AI Haat - Telegram Bot সংযোগ সফল! (Connection Test)</b>
+ <b>AI Haat - Telegram Bot সংযোগ সফল! (Connection Test)</b>
 ━━━━━━━━━━━━━━━━━━━━
-✅ আপনার টেলিগ্রাম বট সফলভাবে AI Haat স্টোরের সাথে সংযুক্ত হয়েছে।
-⏰ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
+ আপনার টেলিগ্রাম বট সফলভাবে AI Haat স্টোরের সাথে সংযুক্ত হয়েছে।
+ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
 ━━━━━━━━━━━━━━━━━━━━
 <i>এখন থেকে নতুন অর্ডার এবং ওয়ালেট রিচার্জের তাৎক্ষণিক নোটিফিকেশন এই চ্যাটে চলে আসবে।</i>
 `;

@@ -42,7 +42,7 @@ function safeGtag(...args: unknown[]): void {
 /** Debug log in development */
 function debugLog(event: string, data?: unknown): void {
   if (isDev()) {
-    console.log(`[Analytics] 📊 ${event}`, data || "");
+    console.log(`[Analytics]  ${event}`, data || "");
   }
 }
 

@@ -495,7 +495,7 @@ function OrderTrackingContent() {
                         </button>
                         <a
                           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                            `🎁 আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${
+                            ` আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${
                               typeof window !== "undefined" ? window.location.origin : "https://aihaat.shop"
                             }/gift/${currentOrder.giftClaimToken}`
                           )}`}
@@ -545,8 +545,8 @@ function OrderTrackingContent() {
                         </h3>
                         <span className="text-[11px] font-bold px-2.5 py-1 bg-white border border-gray-200 rounded-full text-[#64748B] shadow-2xs">
                           {currentStep === 4
-                            ? isBn ? "✅ ডেলিভারি সম্পন্ন" : "✅ Delivery Complete"
-                            : isBn ? "⏱️ প্রত্যাশিত সময়: ৫-১৫ মিনিট" : "⏱️ Estimated: 5-15 Mins"}
+                            ? isBn ? " ডেলিভারি সম্পন্ন" : " Delivery Complete"
+                            : isBn ? " প্রত্যাশিত সময়: ৫-১৫ মিনিট" : " Estimated: 5-15 Mins"}
                         </span>
                       </div>
 

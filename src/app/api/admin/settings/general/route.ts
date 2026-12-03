@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
         whatsapp: config["general_whatsapp"] || "+880 1700-000000",
         messenger: config["general_messenger"] || "https://m.me/aihaat",
         email: config["general_email"] || "support@aihaat.shop",
-        announcement: config["general_announcement"] || "🔥 বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!",
+        announcement: config["general_announcement"] || " বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!",
         announcementEnabled: config["general_announcement_enabled"] !== "false",
         siteTitle: config["general_site_title"] || "AI Haat - Bangladesh's #1 Digital Product Store",
       },

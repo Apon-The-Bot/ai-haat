@@ -91,7 +91,7 @@ export function AiPolishControl({
         className="inline-flex items-center gap-1 rounded-lg border border-[#FC5C03]/30 bg-[#FC5C03]/10 px-2.5 py-1 text-[11px] font-bold text-[#FC5C03] transition-colors hover:bg-[#FC5C03] hover:text-white disabled:opacity-50"
       >
         <Sparkles className="h-3 w-3" />
-        {loading ? "Polishing..." : "✨ Polish"}
+        {loading ? "Polishing..." : " Polish"}
       </button>
 
       {open && (

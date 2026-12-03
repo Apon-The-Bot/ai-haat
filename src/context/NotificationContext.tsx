@@ -152,7 +152,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
               // Browser Push
               triggerBrowserPush(
-                `🔔 AI Haat: নতুন অর্ডার (#${id})`,
+                ` AI Haat: নতুন অর্ডার (#${id})`,
                 `${o.customerName} - ৳${o.totalBDT} (${o.paymentMethod || "Gateway"})`,
                 `/admin/orders`
               );
@@ -181,7 +181,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
               // Browser Push
               triggerBrowserPush(
-                `🎉 AI Haat: অর্ডার ডেলিভারি সম্পন্ন!`,
+                ` AI Haat: অর্ডার ডেলিভারি সম্পন্ন!`,
                 `আপনার অর্ডার #${id} এর ক্রেডেনশিয়াল প্রস্তুত রয়েছে।`,
                 `/dashboard/keys`
               );

@@ -991,7 +991,7 @@ export default function AffiliateDashboard() {
 
                   {payoutMethod === "WALLET" && (
                     <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800">
-                      ⚡ <strong>Instant Credit:</strong> Approved wallet payouts will instantly credit your AI Haat internal wallet with zero fees.
+                       <strong>Instant Credit:</strong> Approved wallet payouts will instantly credit your AI Haat internal wallet with zero fees.
                     </div>
                   )}
 

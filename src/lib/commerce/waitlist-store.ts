@@ -146,12 +146,12 @@ export async function queueCustomerWhatsAppRestockAlert(params: {
   const now = new Date();
   const anchorDay = new Date(now.getTime() + zoneOffset("Asia/Dhaka")).getUTCDate();
   const body = [
-    `🔔 *স্টক ফিরে এসেছে! — AI Haat*`,
+    ` *স্টক ফিরে এসেছে! — AI Haat*`,
     `━━━━━━━━━━━━━━━━━━`,
-    `📦 *প্রোডাক্ট:* ${params.productName}${params.variationName ? ` (${params.variationName})` : ""}`,
-    `💰 *দাম:* ৳${Math.round(params.priceBDT)} BDT`,
-    `🚀 *অর্ডার লিংক:* ${params.productUrl}`,
-    `⚡ স্টক শেষ হওয়ার আগেই দ্রুত অর্ডার সম্পন্ন করুন!`,
+    ` *প্রোডাক্ট:* ${params.productName}${params.variationName ? ` (${params.variationName})` : ""}`,
+    ` *দাম:* ৳${Math.round(params.priceBDT)} BDT`,
+    ` *অর্ডার লিংক:* ${params.productUrl}`,
+    ` স্টক শেষ হওয়ার আগেই দ্রুত অর্ডার সম্পন্ন করুন!`,
   ].join("\n");
 
   const hourBucket = now.toISOString().slice(0, 13);

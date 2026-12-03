@@ -29,21 +29,21 @@ const POPULAR_SUGGESTIONS = [
 ];
 
 const CATEGORIES = [
-  { id: "AI Tools", label: "AI Tools (এআই টুলস)", icon: "🤖" },
-  { id: "Developer & Coding AI", label: "Developer & Coding (কোডিং)", icon: "💻" },
-  { id: "Virtual Cards & Finance", label: "Virtual Cards & Finance (কার্ড ও ফাইন্যান্স)", icon: "💳" },
-  { id: "Design & Creative", label: "Design & Creative (ডিজাইন)", icon: "🎨" },
-  { id: "Cloud Hosting & DevOps", label: "Cloud Hosting & DevOps (ক্লাউড ও DevOps)", icon: "🚀" },
-  { id: "LLM APIs & AI Credits", label: "LLM APIs & AI Credits (এপিআই)", icon: "⚡" },
-  { id: "Productivity & Business SaaS", label: "Productivity & Business SaaS (প্রোডাক্টিভিটি)", icon: "📊" },
-  { id: "Software & PC Keys", label: "Software & PC Keys (লাইসেন্স)", icon: "🔑" },
-  { id: "Digital Accounts, Proxy & eSIM", label: "Accounts, Proxy & eSIM (অ্যাকাউন্ট ও প্রক্সি)", icon: "🌐" },
-  { id: "VPN & Security", label: "VPN & Security (ভিপিএন)", icon: "🛡️" },
-  { id: "Education & Learning", label: "Education & Learning (লার্নিং)", icon: "🎓" },
-  { id: "OTT & Streaming", label: "OTT & Streaming (ওটিটি)", icon: "🎬" },
-  { id: "Music & Audio", label: "Music & Audio (অডিও ও মিউজিক)", icon: "🎵" },
-  { id: "Gift Cards & Gaming", label: "Gift Cards & Gaming (গিফট কার্ড ও গেমিং)", icon: "🎮" },
-  { id: "Other", label: "Other / Custom (অন্যান্য)", icon: "✨" },
+  { id: "AI Tools", label: "AI Tools (এআই টুলস)", icon: "" },
+  { id: "Developer & Coding AI", label: "Developer & Coding (কোডিং)", icon: "" },
+  { id: "Virtual Cards & Finance", label: "Virtual Cards & Finance (কার্ড ও ফাইন্যান্স)", icon: "" },
+  { id: "Design & Creative", label: "Design & Creative (ডিজাইন)", icon: "" },
+  { id: "Cloud Hosting & DevOps", label: "Cloud Hosting & DevOps (ক্লাউড ও DevOps)", icon: "" },
+  { id: "LLM APIs & AI Credits", label: "LLM APIs & AI Credits (এপিআই)", icon: "" },
+  { id: "Productivity & Business SaaS", label: "Productivity & Business SaaS (প্রোডাক্টিভিটি)", icon: "" },
+  { id: "Software & PC Keys", label: "Software & PC Keys (লাইসেন্স)", icon: "" },
+  { id: "Digital Accounts, Proxy & eSIM", label: "Accounts, Proxy & eSIM (অ্যাকাউন্ট ও প্রক্সি)", icon: "" },
+  { id: "VPN & Security", label: "VPN & Security (ভিপিএন)", icon: "" },
+  { id: "Education & Learning", label: "Education & Learning (লার্নিং)", icon: "" },
+  { id: "OTT & Streaming", label: "OTT & Streaming (ওটিটি)", icon: "" },
+  { id: "Music & Audio", label: "Music & Audio (অডিও ও মিউজিক)", icon: "" },
+  { id: "Gift Cards & Gaming", label: "Gift Cards & Gaming (গিফট কার্ড ও গেমিং)", icon: "" },
+  { id: "Other", label: "Other / Custom (অন্যান্য)", icon: "" },
 ];
 
 const DURATION_OPTIONS = [
@@ -274,12 +274,12 @@ export function ProductRequestClient() {
   const whatsappUrl = useMemo(() => {
     if (!submittedData) return "https://wa.me/8801800000000";
     const text = `হ্যালো AI Haat টিম, আমি এইমাত্র একটি কাস্টম প্রোডাক্ট রিকোয়েস্ট করেছি।
-🆔 Request ID: ${submittedData.id}
-📦 প্রোডাক্ট: ${submittedData.productName}
-🏷️ ক্যাটাগরি: ${submittedData.category || "N/A"}
-⏳ মেয়াদ: ${submittedData.duration || "N/A"}
-💰 বাজেট: ${submittedData.budgetBDT ? `৳${submittedData.budgetBDT}` : "আলোচনা সাপেক্ষে"}
-⚡ জরুরী অবস্থা: ${submittedData.urgency || "Normal"}
+ Request ID: ${submittedData.id}
+ প্রোডাক্ট: ${submittedData.productName}
+ ক্যাটাগরি: ${submittedData.category || "N/A"}
+ মেয়াদ: ${submittedData.duration || "N/A"}
+ বাজেট: ${submittedData.budgetBDT ? `৳${submittedData.budgetBDT}` : "আলোচনা সাপেক্ষে"}
+ জরুরী অবস্থা: ${submittedData.urgency || "Normal"}
 
 অনুগ্রহ করে দ্রুত প্রাইজ এবং অ্যাভেইলেবিলিটি কোটেশন দিন। ধন্যবাদ!`;
 
@@ -427,7 +427,7 @@ export function ProductRequestClient() {
               <div className="flex justify-between items-center pb-2 border-b border-gray-200">
                 <span className="text-xs text-gray-500 font-medium">জরুরী অবস্থা:</span>
                 <span className="text-xs font-bold text-gray-800">
-                  {submittedData.urgency === "URGENT" ? "🔴 অতি জরুরী (১-৩ ঘণ্টা)" : submittedData.urgency === "HIGH" ? "🟡 দ্রুত (আজকের মধ্যেই)" : "🟢 সাধারণ"}
+                  {submittedData.urgency === "URGENT" ? " অতি জরুরী (১-৩ ঘণ্টা)" : submittedData.urgency === "HIGH" ? " দ্রুত (আজকের মধ্যেই)" : " সাধারণ"}
                 </span>
               </div>
 
@@ -535,12 +535,12 @@ export function ProductRequestClient() {
                             }`}
                           >
                             {isFulfilled
-                              ? "✅ সম্পন্ন হয়েছে"
+                              ? " সম্পন্ন হয়েছে"
                               : isInProgress
-                              ? "🔄 সোর্সিং চলছে"
+                              ? " সোর্সিং চলছে"
                               : isPending
-                              ? "⏳ যাচাই করা হচ্ছে"
-                              : "❌ অনুপলব্ধ"}
+                              ? " যাচাই করা হচ্ছে"
+                              : " অনুপলব্ধ"}
                           </span>
                           {req.urgency && (
                             <span className="text-[10px] text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
@@ -945,7 +945,7 @@ export function ProductRequestClient() {
                     <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
                       <span className="text-[10px] text-gray-400 block font-semibold">জরুরী অবস্থা</span>
                       <span className="font-bold text-gray-800">
-                        {urgency === "URGENT" ? "🔴 ১-৩ ঘণ্টা" : urgency === "HIGH" ? "🟡 আজকের মধ্যেই" : "🟢 সাধারণ"}
+                        {urgency === "URGENT" ? " ১-৩ ঘণ্টা" : urgency === "HIGH" ? " আজকের মধ্যেই" : " সাধারণ"}
                       </span>
                     </div>
                   </div>

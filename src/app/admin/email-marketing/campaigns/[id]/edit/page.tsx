@@ -141,7 +141,7 @@ export default function EditCampaignPage() {
               ৳${p.minPriceBDT}${p.maxPriceBDT && p.maxPriceBDT !== p.minPriceBDT ? ` - ৳${p.maxPriceBDT}` : ""}
             </div>
             <a href="https://aihaat.shop/products/${p.slug}" target="_blank" style="display: inline-block; background: #FC5C03; color: #FFFFFF; font-size: 12px; font-weight: 800; text-decoration: none; padding: 8px 18px; border-radius: 8px;">
-              Buy Now 🚀
+              Buy Now 
             </a>
           </td>
         </tr>

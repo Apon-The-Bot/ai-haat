@@ -139,13 +139,13 @@ function runSimulatedDispatch(options: SendEmailOptions): EmailServiceResult {
   if (process.env.NODE_ENV !== "production") {
     console.log(`
 ┌─────────────────────────────────────────────────────────────┐
-│ 🚀 [AI HAAT EMAIL ENGINE] SIMULATED DISPATCH (No SMTP)      │
+│  [AI HAAT EMAIL ENGINE] SIMULATED DISPATCH (No SMTP)      │
 ├─────────────────────────────────────────────────────────────┤
-│ 📬 To:        ${recipient}
-│ 🏷️  Subject:   ${options.subject}
-│ 📤 From:      ${options.from || getDefaultFromAddress()}
-│ 🆔 Sim ID:    ${simulatedId}
-│ ⏰ Time:      ${new Date().toISOString()}
+│  To:        ${recipient}
+│   Subject:   ${options.subject}
+│  From:      ${options.from || getDefaultFromAddress()}
+│  Sim ID:    ${simulatedId}
+│  Time:      ${new Date().toISOString()}
 └─────────────────────────────────────────────────────────────┘
     `);
   }
@@ -362,7 +362,7 @@ export async function sendWelcomeEmail(user: {
   const contentHtml = `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0;">
-        Welcome to AI Haat, ${customerName}! 👋
+        Welcome to AI Haat, ${customerName}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 16px 0;">
         Your account is ready. You now have access to Bangladesh's premier marketplace for genuine AI subscriptions, developer licenses, and premium digital software.
@@ -373,7 +373,7 @@ export async function sendWelcomeEmail(user: {
       <tr>
         <td>
           <div style="font-size: 13px; font-weight: 800; color: #C2410C; margin-bottom: 10px;">
-            ✨ Why Customers Trust AI Haat:
+             Why Customers Trust AI Haat:
           </div>
           <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: #9A3412; line-height: 1.8;">
             <li><b>Instant Automatic Delivery:</b> Receive login credentials &amp; license keys in seconds.</li>
@@ -387,7 +387,7 @@ export async function sendWelcomeEmail(user: {
 
     <div style="text-align: center; margin: 28px 0 12px 0;">
       <a href="https://aihaat.shop/products" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #FC5C03 0%, #E04F00 100%); color: #FFFFFF; text-decoration: none; padding: 14px 34px; border-radius: 14px; font-size: 14px; font-weight: 800; box-shadow: 0 6px 18px rgba(252, 92, 3, 0.3);">
-        🚀 Explore Available Tools
+         Explore Available Tools
       </a>
     </div>
   `;

@@ -492,7 +492,7 @@ export default function CampaignAnalyticsDetailPage() {
                     <td className="py-3 px-4 font-mono text-[11px]">
                       {r.openedAt ? (
                         <span className="text-purple-600 font-bold">
-                          👁️ {new Date(r.openedAt).toLocaleTimeString()}
+                           {new Date(r.openedAt).toLocaleTimeString()}
                         </span>
                       ) : (
                         <span className="text-slate-400">—</span>
@@ -502,7 +502,7 @@ export default function CampaignAnalyticsDetailPage() {
                     <td className="py-3 px-4 font-mono text-[11px]">
                       {r.clickedAt ? (
                         <span className="text-emerald-600 font-bold">
-                          🖱️ {new Date(r.clickedAt).toLocaleTimeString()}
+                           {new Date(r.clickedAt).toLocaleTimeString()}
                         </span>
                       ) : (
                         <span className="text-slate-400">—</span>
@@ -512,7 +512,7 @@ export default function CampaignAnalyticsDetailPage() {
                     <td className="py-3 px-4 text-slate-400 text-[11px]">
                       {r.errorMessage ? (
                         <span className="text-red-500 font-mono block truncate max-w-xs" title={r.errorMessage}>
-                          ⚠️ {r.errorMessage}
+                           {r.errorMessage}
                         </span>
                       ) : (
                         <span className="text-emerald-600 font-bold">OK</span>

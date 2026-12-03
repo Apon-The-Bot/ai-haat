@@ -476,7 +476,7 @@ export default function EmailMarketingSettingsPage() {
               onClick={fetchSettings}
               className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
             >
-              🔄 Re-verify Live DNS
+               Re-verify Live DNS
             </button>
           </div>
 

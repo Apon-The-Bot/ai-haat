@@ -328,15 +328,15 @@ export function ProofsClient() {
   const ratingLabel = (stars: number) => {
     switch (stars) {
       case 5:
-        return "⭐⭐⭐⭐⭐ অসাধারণ!";
+        return " অসাধারণ!";
       case 4:
-        return "⭐⭐⭐⭐ খুব ভালো";
+        return " খুব ভালো";
       case 3:
-        return "⭐⭐⭐ সন্তোষজনক";
+        return " সন্তোষজনক";
       case 2:
-        return "⭐⭐ সাধারণ";
+        return " সাধারণ";
       case 1:
-        return "⭐ প্রত্যাশিত নয়";
+        return " প্রত্যাশিত নয়";
       default:
         return "";
     }
@@ -968,7 +968,7 @@ export function ProofsClient() {
                     {/* Product Tag */}
                     {rev.productName && (
                       <div className="inline-block px-2.5 py-1 bg-slate-50 text-slate-700 border border-slate-200/80 rounded-lg text-[11px] font-bold">
-                        🛍️ {rev.productName}
+                         {rev.productName}
                       </div>
                     )}
 

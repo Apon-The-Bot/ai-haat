@@ -29,7 +29,7 @@ export async function GET() {
       whatsapp: config["general_whatsapp"] || "+880 1700-000000",
       messenger: config["general_messenger"] || "https://m.me/aihaat",
       email: config["general_email"] || "support@aihaat.shop",
-      announcement: config["general_announcement"] || "🔥 বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!",
+      announcement: config["general_announcement"] || " বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!",
       announcementEnabled: config["general_announcement_enabled"] !== "false",
     });
   } catch (error) {
@@ -38,7 +38,7 @@ export async function GET() {
       whatsapp: "+880 1700-000000",
       messenger: "https://m.me/aihaat",
       email: "support@aihaat.shop",
-      announcement: "🔥 বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!",
+      announcement: " বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!",
       announcementEnabled: true,
     });
   }

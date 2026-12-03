@@ -145,7 +145,7 @@ export async function redeemGiftCardToWallet(code: string, userId: string) {
       await tx.notification.create({
         data: {
           userId,
-          title: "💳 গিফট কার্ড ওয়ালেটে রিডিম সফল!",
+          title: " গিফট কার্ড ওয়ালেটে রিডিম সফল!",
           message: `আপনার গিফট কার্ড (${giftCard.code}) থেকে ${amountToCredit} ৳ ওয়ালেটে যুক্ত করা হয়েছে।`,
           type: "WALLET",
           link: "/dashboard/wallet",

@@ -260,7 +260,7 @@ export async function runProviderAutoSyncCron(overrideCodes?: string[]) {
       .join("\n");
     const extraNote = allNewDrafts.length > 8 ? `\n<i>...এবং আরও ${allNewDrafts.length - 8}টি নতুন ড্রাফট</i>` : "";
     await sendTelegramMessage(
-      `🆕 <b>প্রোভাইডার সিঙ্কে নতুন ${allNewDrafts.length}টি DRAFT প্রোডাক্ট যুক্ত হয়েছে</b>\n\n${previewLines}${extraNote}\n\nAdmin Products থেকে রিভিউ করে ACTIVE করুন।`
+      ` <b>প্রোভাইডার সিঙ্কে নতুন ${allNewDrafts.length}টি DRAFT প্রোডাক্ট যুক্ত হয়েছে</b>\n\n${previewLines}${extraNote}\n\nAdmin Products থেকে রিভিউ করে ACTIVE করুন।`
     ).catch(() => {});
 
     const admins = await prisma.user.findMany({

@@ -128,8 +128,8 @@ export async function processTelegramMessagePayload(msg?: {
 
   if (text.startsWith("/start")) {
     const reply = boundWaitlistId
-      ? "✅ <b>রিস্টক এলার্ট যুক্ত হয়েছে!</b>\nএই প্রোডাক্টটি স্টকে আসামাত্রই আমরা আপনাকে এই Telegram বটে সরাসরি মেসেজ পাঠিয়ে জানিয়ে দেব।"
-      : "✅ <b>AI Haat Telegram Bot সক্রিয় হয়েছে!</b>\nওয়েবসাইটের Stock Alert ফর্মে আপনার Telegram ইউজারনেম দিয়ে রাখলে প্রোডাক্ট রিস্টক হওয়ার সাথে সাথেই এখানে নোটিফিকেশন পাবেন।";
+      ? " <b>রিস্টক এলার্ট যুক্ত হয়েছে!</b>\nএই প্রোডাক্টটি স্টকে আসামাত্রই আমরা আপনাকে এই Telegram বটে সরাসরি মেসেজ পাঠিয়ে জানিয়ে দেব।"
+      : " <b>AI Haat Telegram Bot সক্রিয় হয়েছে!</b>\nওয়েবসাইটের Stock Alert ফর্মে আপনার Telegram ইউজারনেম দিয়ে রাখলে প্রোডাক্ট রিস্টক হওয়ার সাথে সাথেই এখানে নোটিফিকেশন পাবেন।";
     await sendTelegramMessage(reply, { chatId }).catch(() => {});
   }
   return true;

@@ -891,7 +891,7 @@ export default function AdminAffiliatesPage() {
             </div>
             <div className="p-6 space-y-4">
               <div className="p-4 bg-orange-50 border border-orange-200 rounded-2xl text-xs text-[#FC5C03] font-bold">
-                ⚡ This will instantly credit <strong>৳ {selectedPayout.amountBDT}</strong> to the user&apos;s internal wallet balance and mark the payout as COMPLETED.
+                 This will instantly credit <strong>৳ {selectedPayout.amountBDT}</strong> to the user&apos;s internal wallet balance and mark the payout as COMPLETED.
               </div>
               <div className="text-xs space-y-1.5 p-4 bg-slate-50 rounded-2xl border border-slate-200">
                 <p className="text-slate-500">Partner: <strong className="text-slate-900">{selectedPayout.user?.name} ({selectedPayout.user?.email})</strong></p>
@@ -991,7 +991,7 @@ export default function AdminAffiliatesPage() {
             </div>
             <div className="p-6 space-y-4">
               <div className="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 font-bold">
-                ⚠️ Rejecting this request will automatically refund <strong>৳ {selectedPayout.amountBDT}</strong> back to the affiliate&apos;s available earnings balance.
+                 Rejecting this request will automatically refund <strong>৳ {selectedPayout.amountBDT}</strong> back to the affiliate&apos;s available earnings balance.
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-black text-slate-700 uppercase tracking-wider">

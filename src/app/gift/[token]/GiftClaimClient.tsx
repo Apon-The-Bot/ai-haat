@@ -180,10 +180,10 @@ export function GiftClaimClient({ initialGift, token }: GiftClaimClientProps) {
   const senderCleanPhone = gift.senderPhone ? gift.senderPhone.replace(/\D/g, "") : "";
   const thankYouWhatsAppUrl = senderCleanPhone
     ? `https://api.whatsapp.com/send?phone=${senderCleanPhone}&text=${encodeURIComponent(
-        `Hey ${gift.senderName}! I just unwrapped your digital gift from AI Haat (${gift.items[0]?.productName || "Digital Product"}). Thank you so much! ❤️🎁`
+        `Hey ${gift.senderName}! I just unwrapped your digital gift from AI Haat (${gift.items[0]?.productName || "Digital Product"}). Thank you so much! `
       )}`
     : `https://api.whatsapp.com/send?text=${encodeURIComponent(
-        `Hey ${gift.senderName}! I just unwrapped your digital gift from AI Haat (${gift.items[0]?.productName || "Digital Product"}). Thank you so much! ❤️🎁`
+        `Hey ${gift.senderName}! I just unwrapped your digital gift from AI Haat (${gift.items[0]?.productName || "Digital Product"}). Thank you so much! `
       )}`;
 
   return (
@@ -268,7 +268,7 @@ export function GiftClaimClient({ initialGift, token }: GiftClaimClientProps) {
 
                     {/* Ribbon Bow on Top */}
                     <div className="absolute -top-3 w-14 h-8 rounded-full bg-white/90 shadow-md flex items-center justify-center border border-white">
-                      <span className="text-xl">🎀</span>
+                      <span className="text-xl"></span>
                     </div>
 
                     {/* Big Center Icon */}
@@ -282,7 +282,7 @@ export function GiftClaimClient({ initialGift, token }: GiftClaimClientProps) {
               {/* Greeting Announcement */}
               <div className="space-y-2 mt-6">
                 <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  🎉 আপনার জন্য একটি বিশেষ উপহার এসেছে!
+                   আপনার জন্য একটি বিশেষ উপহার এসেছে!
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
                   প্রিয় <strong className="text-slate-900 font-bold">{gift.recipientName}</strong>,
@@ -304,7 +304,7 @@ export function GiftClaimClient({ initialGift, token }: GiftClaimClientProps) {
                   }`}
                 >
                   <Sparkles className="w-5 h-5" />
-                  <span>{isOpening ? "আনবক্স হচ্ছে..." : "🎁 উপহারটি খুলুন"}</span>
+                  <span>{isOpening ? "আনবক্স হচ্ছে..." : " উপহারটি খুলুন"}</span>
                 </button>
                 <p className="text-[11px] text-slate-400 mt-2">
                   ট্যাপ করলে লাইসেন্স কী ও অ্যাক্টিভেশন ক্রেডেনশিয়াল আনলক হবে
@@ -575,7 +575,7 @@ export function GiftClaimClient({ initialGift, token }: GiftClaimClientProps) {
                           {/* Extra info / Instructions */}
                           {(cred.instructions || cred.additionalInfo) && (
                             <p className="text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed">
-                              💡 <strong>নির্দেশনা:</strong> {cred.instructions || cred.additionalInfo}
+                               <strong>নির্দেশনা:</strong> {cred.instructions || cred.additionalInfo}
                             </p>
                           )}
                         </div>
@@ -628,7 +628,7 @@ export function GiftClaimClient({ initialGift, token }: GiftClaimClientProps) {
 
               {/* Permanent Link Advice Banner */}
               <div className="text-center text-[11px] text-slate-500 py-2">
-                <span>📌 এই গিফট লিঙ্কটি নিরাপদ রাখুন। পরবর্তীতে যেকোনো সময় এখানে এসে আপনার অ্যাক্সেস দেখতে পারবেন।</span>
+                <span> এই গিফট লিঙ্কটি নিরাপদ রাখুন। পরবর্তীতে যেকোনো সময় এখানে এসে আপনার অ্যাক্সেস দেখতে পারবেন।</span>
               </div>
             </motion.div>
           )}

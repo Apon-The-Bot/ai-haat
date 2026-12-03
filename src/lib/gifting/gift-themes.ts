@@ -17,8 +17,8 @@ export const GIFT_THEMES: Record<GiftTheme, GiftThemeConfig> = {
   neon: {
     id: "neon",
     nameEn: "Neon Tech / AI Glow",
-    nameBn: "🌟 নিয়ন টেক / এআই গ্লো",
-    emoji: "⚡",
+    nameBn: " নিয়ন টেক / এআই গ্লো",
+    emoji: "",
     gradient: "from-cyan-500 via-indigo-600 to-purple-600",
     accentColor: "#06B6D4",
     ribbonColor: "#A855F7",
@@ -29,8 +29,8 @@ export const GIFT_THEMES: Record<GiftTheme, GiftThemeConfig> = {
   birthday: {
     id: "birthday",
     nameEn: "Birthday Joy & Confetti",
-    nameBn: "🎂 শুভ জন্মদিন ও আনন্দ",
-    emoji: "🎂",
+    nameBn: " শুভ জন্মদিন ও আনন্দ",
+    emoji: "",
     gradient: "from-amber-400 via-rose-500 to-orange-500",
     accentColor: "#F59E0B",
     ribbonColor: "#EF4444",
@@ -41,8 +41,8 @@ export const GIFT_THEMES: Record<GiftTheme, GiftThemeConfig> = {
   festive: {
     id: "festive",
     nameEn: "Festive Celebration / Eid",
-    nameBn: "🎉 উৎসবের আনন্দ / ঈদ মোবারক",
-    emoji: "🎉",
+    nameBn: " উৎসবের আনন্দ / ঈদ মোবারক",
+    emoji: "",
     gradient: "from-emerald-500 via-teal-600 to-emerald-800",
     accentColor: "#10B981",
     ribbonColor: "#F59E0B",
@@ -53,8 +53,8 @@ export const GIFT_THEMES: Record<GiftTheme, GiftThemeConfig> = {
   friendship: {
     id: "friendship",
     nameEn: "Friendship & Gratitude",
-    nameBn: "💖 বন্ধুত্ব ও আন্তরিক ধন্যবাদ",
-    emoji: "💖",
+    nameBn: " বন্ধুত্ব ও আন্তরিক ধন্যবাদ",
+    emoji: "",
     gradient: "from-rose-400 via-pink-500 to-rose-600",
     accentColor: "#F43F5E",
     ribbonColor: "#FB7185",
@@ -65,8 +65,8 @@ export const GIFT_THEMES: Record<GiftTheme, GiftThemeConfig> = {
   midnight: {
     id: "midnight",
     nameEn: "Pro Hustler / Creator",
-    nameBn: "🚀 প্রো ক্রিয়েটর / হ্যাসলার",
-    emoji: "🚀",
+    nameBn: " প্রো ক্রিয়েটর / হ্যাসলার",
+    emoji: "",
     gradient: "from-slate-900 via-gray-900 to-zinc-950",
     accentColor: "#FC5C03",
     ribbonColor: "#FC5C03",
@@ -78,19 +78,19 @@ export const GIFT_THEMES: Record<GiftTheme, GiftThemeConfig> = {
 
 export const QUICK_GREETINGS = [
   {
-    tag: "🎂 জন্মদিন",
-    message: "শুভ জন্মদিন দোস্ত! 🎂 তোমার জন্য এই বিশেষ ডিজিটাল উপহারটি পাঠালাম। দারুণভাবে উপভোগ কর!",
+    tag: " জন্মদিন",
+    message: "শুভ জন্মদিন দোস্ত!  তোমার জন্য এই বিশেষ ডিজিটাল উপহারটি পাঠালাম। দারুণভাবে উপভোগ কর!",
   },
   {
-    tag: "🚀 ক্যারিয়ার ও ফ্রিল্যান্সিং",
-    message: "তোমার কাজ ও ফ্রিল্যান্সিং ক্যারিয়ারের জন্য অনেক শুভকামনা! 🚀 আশা করি টুলসটি তোমার কাজের গতি দ্বিগুণ করবে।",
+    tag: " ক্যারিয়ার ও ফ্রিল্যান্সিং",
+    message: "তোমার কাজ ও ফ্রিল্যান্সিং ক্যারিয়ারের জন্য অনেক শুভকামনা!  আশা করি টুলসটি তোমার কাজের গতি দ্বিগুণ করবে।",
   },
   {
-    tag: "🎉 ঈদ ও উৎসব",
-    message: "ঈদ মোবারক! 🎉 উৎসবের খুশিতে তোমার জন্য ছোট একটি ডিজিটাল উপহার। ভালো থেকো সবসময়।",
+    tag: " ঈদ ও উৎসব",
+    message: "ঈদ মোবারক!  উৎসবের খুশিতে তোমার জন্য ছোট একটি ডিজিটাল উপহার। ভালো থেকো সবসময়।",
   },
   {
-    tag: "💖 আন্তরিক ধন্যবাদ",
-    message: "সবসময় একজন দারুণ বন্ধু ও শুভাকাঙ্ক্ষী হিসেবে পাশে থাকার জন্য অসংখ্য ধন্যবাদ! ❤️",
+    tag: " আন্তরিক ধন্যবাদ",
+    message: "সবসময় একজন দারুণ বন্ধু ও শুভাকাঙ্ক্ষী হিসেবে পাশে থাকার জন্য অসংখ্য ধন্যবাদ! ",
   },
 ];

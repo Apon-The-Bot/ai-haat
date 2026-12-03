@@ -1236,7 +1236,7 @@ function CheckoutContent() {
                             </span>
                             {(item.product.inStock === false || item.selectedVariation.inStock === false) && (
                               <span className="text-[10px] font-bold text-rose-600 block mt-0.5">
-                                ⚠️ পণ্যটি বর্তমানে স্টক আউট
+                                 পণ্যটি বর্তমানে স্টক আউট
                               </span>
                             )}
                           </div>
@@ -1445,9 +1445,9 @@ function CheckoutContent() {
                   href={`https://api.whatsapp.com/send?${
                     giftData.recipientPhone ? `phone=${giftData.recipientPhone.replace(/\D/g, "")}&` : ""
                   }text=${encodeURIComponent(
-                    `Hey ${giftData.recipientName || "friend"}! 🎁 আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে: ${
+                    `Hey ${giftData.recipientName || "friend"}!  আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে: ${
                       typeof window !== "undefined" ? window.location.origin : "https://aihaat.shop"
-                    }/gift/${createdGiftToken} ✨`
+                    }/gift/${createdGiftToken} `
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

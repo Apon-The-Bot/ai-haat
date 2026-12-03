@@ -335,7 +335,7 @@ async function dispatchInAppForEvent(event: NotificationEventInput) {
 
     case NOTIFICATION_EVENTS.AFFILIATE_PAYOUT_APPROVED:
     case NOTIFICATION_EVENTS.AFFILIATE_PAYOUT_COMPLETED:
-      title = `পেআউট সম্পন্ন হয়েছে! 🎉`;
+      title = `পেআউট সম্পন্ন হয়েছে! `;
       message = `আপনার ৳${p.amountBDT} পেআউট (${p.payoutMethod}) সফলভাবে সম্পন্ন হয়েছে।${p.payoutTrxId ? ` TrxID: ${p.payoutTrxId}` : ""}`;
       link = p.dashboardUrl || "/dashboard/affiliate";
       type = "SYSTEM";
@@ -349,7 +349,7 @@ async function dispatchInAppForEvent(event: NotificationEventInput) {
       break;
 
     case NOTIFICATION_EVENTS.AFFILIATE_TIER_UPGRADED:
-      title = `অ্যাফিলিয়েট টিয়ার আপগ্রেড! 🏆`;
+      title = `অ্যাফিলিয়েট টিয়ার আপগ্রেড! `;
       message = `অভিনন্দন! আপনি ${p.newTier} টিয়ারে উত্তীর্ণ হয়েছেন (${p.newRatePercent}% কমিশন রেট)।`;
       link = p.dashboardUrl || "/dashboard/affiliate";
       type = "SYSTEM";
@@ -466,14 +466,14 @@ async function dispatchTelegramForEvent(event: NotificationEventInput) {
   switch (event.eventType) {
     case NOTIFICATION_EVENTS.AFFILIATE_PAYOUT_REQUESTED:
       textHtml = `
-💸 <b>নতুন অ্যাফিলিয়েট পেআউট রিকোয়েস্ট! (Affiliate Payout)</b>
+ <b>নতুন অ্যাফিলিয়েট পেআউট রিকোয়েস্ট! (Affiliate Payout)</b>
 ━━━━━━━━━━━━━━━━━━━━
-👤 <b>পার্টনার:</b> ${p.customerName || "Affiliate"}
-📧 <b>ইমেইল:</b> <code>${p.customerEmail}</code>
-💰 <b>উত্তোলনের পরিমাণ:</b> <b>৳${p.amountBDT}</b>
-💳 <b>মেথড:</b> ${p.payoutMethod?.toUpperCase() || "MFS"}
-📱 <b>একাউন্ট নম্বর:</b> <code>${p.payoutPhone || "Wallet"}</code>
-⏰ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
+ <b>পার্টনার:</b> ${p.customerName || "Affiliate"}
+ <b>ইমেইল:</b> <code>${p.customerEmail}</code>
+ <b>উত্তোলনের পরিমাণ:</b> <b>৳${p.amountBDT}</b>
+ <b>মেথড:</b> ${p.payoutMethod?.toUpperCase() || "MFS"}
+ <b>একাউন্ট নম্বর:</b> <code>${p.payoutPhone || "Wallet"}</code>
+ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
 ━━━━━━━━━━━━━━━━━━━━
 <i>দয়া করে এডমিন প্যানেল থেকে পেআউট সম্পন্ন করুন।</i>
 `;
@@ -481,12 +481,12 @@ async function dispatchTelegramForEvent(event: NotificationEventInput) {
 
     case NOTIFICATION_EVENTS.LOW_STOCK:
       textHtml = `
-⚠️ <b>স্টক সতর্কতা (LOW STOCK ALERT)</b>
+ <b>স্টক সতর্কতা (LOW STOCK ALERT)</b>
 ━━━━━━━━━━━━━━━━━━━━
-📦 <b>প্রোডাক্ট:</b> ${p.productName} ${p.variationName ? `(${p.variationName})` : ""}
-🔢 <b>মজুদ সংখ্যা:</b> <b>${p.availableCount}</b> (সীমা: ${p.threshold})
-🏢 <b>সাপ্লায়ার:</b> ${p.supplierName || "Default"}
-⏰ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
+ <b>প্রোডাক্ট:</b> ${p.productName} ${p.variationName ? `(${p.variationName})` : ""}
+ <b>মজুদ সংখ্যা:</b> <b>${p.availableCount}</b> (সীমা: ${p.threshold})
+ <b>সাপ্লায়ার:</b> ${p.supplierName || "Default"}
+ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
 ━━━━━━━━━━━━━━━━━━━━
 <i>দয়া করে দ্রুত স্টক রিফিল করুন।</i>
 `;
@@ -494,12 +494,12 @@ async function dispatchTelegramForEvent(event: NotificationEventInput) {
 
     case NOTIFICATION_EVENTS.OUT_OF_STOCK:
       textHtml = `
-🚨 <b>জরুরি: স্টক শেষ (OUT OF STOCK AFTER PAYMENT)</b>
+ <b>জরুরি: স্টক শেষ (OUT OF STOCK AFTER PAYMENT)</b>
 ━━━━━━━━━━━━━━━━━━━━
-🆔 <b>Order ID:</b> <code>${p.orderNumber}</code>
-📦 <b>প্রোডাক্ট:</b> ${p.productName} ${p.variationName ? `(${p.variationName})` : ""}
-💰 <b>পরিশোধিত মূল্য:</b> <b>৳${p.paidAmountBDT}</b>
-👤 <b>ক্রেতা:</b> ${p.customerEmail}
+ <b>Order ID:</b> <code>${p.orderNumber}</code>
+ <b>প্রোডাক্ট:</b> ${p.productName} ${p.variationName ? `(${p.variationName})` : ""}
+ <b>পরিশোধিত মূল্য:</b> <b>৳${p.paidAmountBDT}</b>
+ <b>ক্রেতা:</b> ${p.customerEmail}
 ━━━━━━━━━━━━━━━━━━━━
 <i>পেমেন্ট সম্পন্ন হয়েছে কিন্তু কোনো স্টক খালি নেই। অবিলম্বে স্টক যুক্ত করুন বা ম্যানুয়াল ডেলিভারি দিন।</i>
 `;
@@ -507,12 +507,12 @@ async function dispatchTelegramForEvent(event: NotificationEventInput) {
 
     case NOTIFICATION_EVENTS.PAYMENT_MISMATCH:
       textHtml = `
-⚠️ <b>পেমেন্ট অ্যামাউন্ট অমিল (PAYMENT MISMATCH)</b>
+ <b>পেমেন্ট অ্যামাউন্ট অমিল (PAYMENT MISMATCH)</b>
 ━━━━━━━━━━━━━━━━━━━━
-🆔 <b>Order ID:</b> <code>${p.orderNumber}</code>
-💰 <b>প্রত্যাশিত মূল্য:</b> ৳${p.expectedAmount}
-💵 <b>প্রাপ্ত মূল্য:</b> ৳${p.receivedAmount}
-🔑 <b>TrxRef:</b> <code>${p.trxRef || "N/A"}</code>
+ <b>Order ID:</b> <code>${p.orderNumber}</code>
+ <b>প্রত্যাশিত মূল্য:</b> ৳${p.expectedAmount}
+ <b>প্রাপ্ত মূল্য:</b> ৳${p.receivedAmount}
+ <b>TrxRef:</b> <code>${p.trxRef || "N/A"}</code>
 ━━━━━━━━━━━━━━━━━━━━
 <i>অর্ডারটি পর্যালোচনার জন্য হোল্ড করা হয়েছে।</i>
 `;
@@ -520,17 +520,17 @@ async function dispatchTelegramForEvent(event: NotificationEventInput) {
 
     case NOTIFICATION_EVENTS.FULFILLMENT_FAILED:
       textHtml = `
-❌ <b>ডেলিভারি ব্যর্থ হয়েছে (FULFILLMENT FAILED)</b>
+ <b>ডেলিভারি ব্যর্থ হয়েছে (FULFILLMENT FAILED)</b>
 ━━━━━━━━━━━━━━━━━━━━
-🆔 <b>Order ID:</b> <code>${p.orderNumber}</code>
-📦 <b>প্রোডাক্ট:</b> ${p.productName}
-📝 <b>কারণ:</b> ${p.reason || "Decryption / Allocation failure"}
+ <b>Order ID:</b> <code>${p.orderNumber}</code>
+ <b>প্রোডাক্ট:</b> ${p.productName}
+ <b>কারণ:</b> ${p.reason || "Decryption / Allocation failure"}
 ━━━━━━━━━━━━━━━━━━━━
 `;
       break;
 
     default:
-      textHtml = `🔔 <b>AI Haat Alert:</b> ${event.eventType}`;
+      textHtml = ` <b>AI Haat Alert:</b> ${event.eventType}`;
   }
 
   return dispatchTelegramAlert(textHtml.trim());

@@ -116,7 +116,7 @@ export function RewardsClubView() {
         <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-emerald-100 to-teal-50 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
           <div className="space-y-1 text-center sm:text-left">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-              🎉 আপনার নতুন রিওয়ার্ড কুপন
+               আপনার নতুন রিওয়ার্ড কুপন
             </span>
             <div className="text-xl sm:text-2xl font-black font-mono text-emerald-900">
               {claimedCoupon.code}

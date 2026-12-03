@@ -192,7 +192,7 @@ export default function CreateCampaignWizardPage() {
               ৳${p.minPriceBDT}${p.maxPriceBDT && p.maxPriceBDT !== p.minPriceBDT ? ` - ৳${p.maxPriceBDT}` : ""}
             </div>
             <a href="https://aihaat.shop/products/${p.slug}" target="_blank" style="display: inline-block; background: #FC5C03; color: #FFFFFF; font-size: 12px; font-weight: 800; text-decoration: none; padding: 8px 18px; border-radius: 8px;">
-              Buy Now 🚀
+              Buy Now 
             </a>
           </td>
         </tr>
@@ -427,7 +427,7 @@ export default function CreateCampaignWizardPage() {
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. 🔥 Flash Sale: Get 30% OFF on ChatGPT Plus & Claude!"
+                placeholder="e.g.  Flash Sale: Get 30% OFF on ChatGPT Plus & Claude!"
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 font-bold focus:border-[#FC5C03] focus:outline-hidden"
               />
             </div>
@@ -641,7 +641,7 @@ export default function CreateCampaignWizardPage() {
                 </span>
                 {suppressedCount > 0 && (
                   <span className="text-[10.5px] text-amber-400 font-medium block">
-                    🛡️ {suppressedCount} unsubscribed/suppressed contacts automatically excluded.
+                     {suppressedCount} unsubscribed/suppressed contacts automatically excluded.
                   </span>
                 )}
               </div>
@@ -1055,7 +1055,7 @@ export default function CreateCampaignWizardPage() {
                   ? "Processing..."
                   : sendOption === "SCHEDULE"
                   ? "Confirm & Schedule"
-                  : "🚀 Broadcast Now"}
+                  : " Broadcast Now"}
               </button>
             </div>
           </div>

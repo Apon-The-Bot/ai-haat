@@ -184,7 +184,7 @@ function SuccessContent() {
             <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <a
                 href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                  `🎁 আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${
+                  ` আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${
                     typeof window !== "undefined" ? window.location.origin : "https://aihaat.shop"
                   }/gift/${giftDetails.giftClaimToken}`
                 )}`}

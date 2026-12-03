@@ -150,7 +150,7 @@ export function FrequentlyBoughtTogether({
 
     showToast(
       includeCompanion
-        ? `🎉 বান্ডেলটি ${bundleDiscountPercent}% ছাড়সহ কার্টে যোগ করা হয়েছে!`
+        ? ` বান্ডেলটি ${bundleDiscountPercent}% ছাড়সহ কার্টে যোগ করা হয়েছে!`
         : `প্রোডাক্টটি কার্টে যোগ করা হয়েছে!`,
       "success"
     );

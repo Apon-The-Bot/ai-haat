@@ -488,11 +488,11 @@ function OrdersContent() {
                   >
                     {selectedOrder.giftWrapOpened
                       ? isBn
-                        ? "🎁 আনবক্স সম্পন্ন হয়েছে"
-                        : "🎁 Unboxed"
+                        ? " আনবক্স সম্পন্ন হয়েছে"
+                        : " Unboxed"
                       : isBn
-                      ? "⏳ আনবক্সের অপেক্ষায়"
-                      : "⏳ Awaiting Unboxing"}
+                      ? " আনবক্সের অপেক্ষায়"
+                      : " Awaiting Unboxing"}
                   </span>
                 </div>
 
@@ -542,7 +542,7 @@ function OrdersContent() {
                     <div className="flex flex-col sm:flex-row gap-2">
                       <a
                         href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                          `🎁 আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${
+                          ` আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${
                             typeof window !== "undefined" ? window.location.origin : "https://aihaat.shop"
                           }/gift/${selectedOrder.giftClaimToken}`
                         )}`}

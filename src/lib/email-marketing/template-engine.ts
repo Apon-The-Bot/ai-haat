@@ -174,7 +174,7 @@ export function wrapInMasterEmailLayout(options: {
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td align="center" style="font-size: 12px; font-weight: 700; color: #9A3412;">
-                    ⚡ Instant Automatic Delivery &nbsp;•&nbsp; 🛡️ Replacement Warranty &nbsp;•&nbsp; 🔒 100% Safe Payments
+                     Instant Automatic Delivery &nbsp;•&nbsp;  Replacement Warranty &nbsp;•&nbsp;  100% Safe Payments
                   </td>
                 </tr>
               </table>
@@ -227,9 +227,9 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Promotional Mega Offer",
     category: "PROMOTIONAL",
     description: "Highlight huge percentage discounts, featured subscriptions, and strong CTA.",
-    subject: "🔥 Exclusive Deal: Get Up to 40% OFF on Top AI Tools!",
+    subject: " Exclusive Deal: Get Up to 40% OFF on Top AI Tools!",
     contentHtml: `<h1 class="hero-title" style="font-size: 24px; font-weight: 900; color: #0F172A; margin: 0 0 12px 0;">
-  Special Offer Just for You, {{first_name}}! 🚀
+  Special Offer Just for You, {{first_name}}! 
 </h1>
 <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 24px 0;">
   Upgrade your daily workflow with genuine AI subscriptions at Bangladesh's lowest price. For a limited time, enjoy exclusive savings across our entire catalog!
@@ -257,7 +257,7 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
   <tr>
     <td align="center">
       <a href="{{site_url}}/shop" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #FC5C03 0%, #E04F00 100%); color: #FFFFFF; font-size: 15px; font-weight: 800; text-decoration: none; padding: 15px 38px; border-radius: 14px; box-shadow: 0 6px 20px rgba(252, 92, 3, 0.35);">
-        🛒 Claim Your Offer Now
+         Claim Your Offer Now
       </a>
     </td>
   </tr>
@@ -267,10 +267,10 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "New Product Launch",
     category: "NEW_PRODUCT",
     description: "Announce brand new digital tools or fresh AI accounts added to inventory.",
-    subject: "✨ Newly Added on AI Haat: {{product_name}} is Here!",
+    subject: " Newly Added on AI Haat: {{product_name}} is Here!",
     contentHtml: `<div style="text-align: center; margin-bottom: 20px;">
   <span style="display: inline-block; background-color: #EFF6FF; color: #1D4ED8; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; border: 1px solid #BFDBFE;">
-    🎉 New In Stock
+     New In Stock
   </span>
 </div>
 <h1 class="hero-title" style="font-size: 24px; font-weight: 900; color: #0F172A; text-align: center; margin: 0 0 12px 0;">
@@ -297,7 +297,7 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
   <tr>
     <td align="center">
       <a href="{{product_url}}" target="_blank" style="display: inline-block; background: #FC5C03; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 34px; border-radius: 12px;">
-        🚀 Explore {{product_name}}
+         Explore {{product_name}}
       </a>
     </td>
   </tr>
@@ -307,14 +307,14 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Flash Sale Countdown",
     category: "FLASH_SALE",
     description: "High-urgency flash sale template with urgency badges and instant call to action.",
-    subject: "⚡ FLASH SALE: 24 Hours Only — Huge Price Drop!",
+    subject: " FLASH SALE: 24 Hours Only — Huge Price Drop!",
     contentHtml: `<div style="background-color: #FEF2F2; border: 1px solid #FEE2E2; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 20px;">
   <span style="font-size: 13px; font-weight: 800; color: #DC2626;">
-    ⏰ Limited Window: Sale Ends in 24 Hours!
+     Limited Window: Sale Ends in 24 Hours!
   </span>
 </div>
 <h1 class="hero-title" style="font-size: 24px; font-weight: 900; color: #0F172A; margin: 0 0 10px 0;">
-  Midnight Flash Deals are Live! 🔥
+  Midnight Flash Deals are Live! 
 </h1>
 <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 20px 0;">
   Hello {{first_name}}, grab premium AI subscriptions, Canva, ChatGPT Plus, Claude, Midjourney, and developer licenses at unbeatable flash sale pricing. Stocks are limited!
@@ -324,7 +324,7 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
   <tr>
     <td align="center">
       <a href="{{site_url}}/shop" target="_blank" style="display: inline-block; background: #DC2626; color: #FFFFFF; font-size: 15px; font-weight: 800; text-decoration: none; padding: 15px 36px; border-radius: 12px; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);">
-        ⚡ View Flash Sale Catalog
+         View Flash Sale Catalog
       </a>
     </td>
   </tr>
@@ -334,9 +334,9 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "VIP Coupon Drop",
     category: "COUPON",
     description: "Dedicated voucher voucher template designed for VIP customers and repeat buyers.",
-    subject: "🎁 A Special Gift for You: Flat Discount Voucher Inside!",
+    subject: " A Special Gift for You: Flat Discount Voucher Inside!",
     contentHtml: `<h1 class="hero-title" style="font-size: 24px; font-weight: 900; color: #0F172A; margin: 0 0 12px 0;">
-  Here is Your Exclusive VIP Voucher 🎁
+  Here is Your Exclusive VIP Voucher 
 </h1>
 <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 20px 0;">
   Thank you for choosing AI Haat! As one of our valued customers, here is a special coupon you can use on your next order:
@@ -362,7 +362,7 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
   <tr>
     <td align="center">
       <a href="{{site_url}}/shop" target="_blank" style="display: inline-block; background: #9333EA; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 34px; border-radius: 12px;">
-        ✨ Redeem My Coupon
+         Redeem My Coupon
       </a>
     </td>
   </tr>
@@ -372,9 +372,9 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Product Update & Changelog",
     category: "PRODUCT_UPDATE",
     description: "Inform users about platform updates, vault improvements, and new features.",
-    subject: "📢 Platform Update: Faster Deliveries & New Payment Gateways",
+    subject: " Platform Update: Faster Deliveries & New Payment Gateways",
     contentHtml: `<h1 class="hero-title" style="font-size: 22px; font-weight: 900; color: #0F172A; margin: 0 0 12px 0;">
-  What's New on AI Haat 🚀
+  What's New on AI Haat 
 </h1>
 <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 20px 0;">
   Dear {{first_name}}, we've rolled out several exciting upgrades to make your shopping experience smoother, safer, and faster:
@@ -383,13 +383,13 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
 <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 24px; border-collapse: separate; border-spacing: 0 10px;">
   <tr>
     <td style="background-color: #F8FAFC; border-left: 4px solid #FC5C03; padding: 14px 16px; border-radius: 0 10px 10px 0;">
-      <strong style="color: #0F172A; font-size: 14px; display: block;">⚡ Instant Delivery Engine 2.0</strong>
+      <strong style="color: #0F172A; font-size: 14px; display: block;"> Instant Delivery Engine 2.0</strong>
       <span style="font-size: 13px; color: #64748B;">Automated stock dispensing delivers credentials to your customer vault in under 60 seconds.</span>
     </td>
   </tr>
   <tr>
     <td style="background-color: #F8FAFC; border-left: 4px solid #10B981; padding: 14px 16px; border-radius: 0 10px 10px 0;">
-      <strong style="color: #0F172A; font-size: 14px; display: block;">🛡️ 1-Click Replacement Portal</strong>
+      <strong style="color: #0F172A; font-size: 14px; display: block;"> 1-Click Replacement Portal</strong>
       <span style="font-size: 13px; color: #64748B;">Submit warranty claims directly from your customer dashboard with real-time status tracking.</span>
     </td>
   </tr>
@@ -399,7 +399,7 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
   <tr>
     <td align="center">
       <a href="{{customer_dashboard_url}}" target="_blank" style="display: inline-block; background: #0F172A; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 30px; border-radius: 12px;">
-        👤 Visit Customer Portal
+         Visit Customer Portal
       </a>
     </td>
   </tr>
@@ -409,9 +409,9 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Weekly AI Digest & Newsletter",
     category: "NEWSLETTER",
     description: "Curated weekly news, tool reviews, and trending AI applications.",
-    subject: "📰 AI Haat Weekly: Top AI Tools & Trends You Shouldn't Miss",
+    subject: " AI Haat Weekly: Top AI Tools & Trends You Shouldn't Miss",
     contentHtml: `<h1 class="hero-title" style="font-size: 24px; font-weight: 900; color: #0F172A; margin: 0 0 12px 0;">
-  AI Haat Weekly Digest 🧠
+  AI Haat Weekly Digest 
 </h1>
 <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 24px 0;">
   Welcome to this week's edition of the AI Haat digest, {{first_name}}! Here are the most impactful AI updates and recommendations for digital creators and professionals.
@@ -450,9 +450,9 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Customer Announcement",
     category: "ANNOUNCEMENT",
     description: "Official notices, store schedules, support updates, and important announcements.",
-    subject: "📢 Important Announcement from AI Haat",
+    subject: " Important Announcement from AI Haat",
     contentHtml: `<h1 class="hero-title" style="font-size: 22px; font-weight: 900; color: #0F172A; margin: 0 0 12px 0;">
-  Official Customer Notice 📋
+  Official Customer Notice 
 </h1>
 <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 16px 0;">
   Dear {{customer_name}},
@@ -479,9 +479,9 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Customer Re-engagement",
     category: "RE_ENGAGEMENT",
     description: "Win back inactive customers with an exclusive re-activation discount.",
-    subject: "We Miss You at AI Haat! Here's a Special Discount Just for You 👋",
+    subject: "We Miss You at AI Haat! Here's a Special Discount Just for You ",
     contentHtml: `<h1 class="hero-title" style="font-size: 24px; font-weight: 900; color: #0F172A; margin: 0 0 12px 0;">
-  We Miss You, {{first_name}}! 👋
+  We Miss You, {{first_name}}! 
 </h1>
 <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 20px 0;">
   It's been a while since your last visit to AI Haat. We've added dozens of new AI tools, software licenses, and instant auto-delivery stocks since you were last here!
@@ -504,7 +504,7 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
   <tr>
     <td align="center">
       <a href="{{site_url}}/shop" target="_blank" style="display: inline-block; background: #FC5C03; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 34px; border-radius: 12px;">
-        🛒 Rediscover AI Haat
+         Rediscover AI Haat
       </a>
     </td>
   </tr>
@@ -514,12 +514,12 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Festival & Seasonal Celebration",
     category: "SEASONAL",
     description: "Festive celebration email (Eid, Ramadan, Puja, New Year) with special holiday deals.",
-    subject: "🌙 Festive Wishes & Special Celebration Discounts from AI Haat!",
+    subject: " Festive Wishes & Special Celebration Discounts from AI Haat!",
     contentHtml: `<div style="text-align: center; margin-bottom: 16px;">
-  <span style="font-size: 32px;">🎉</span>
+  <span style="font-size: 32px;"></span>
 </div>
 <h1 class="hero-title" style="font-size: 24px; font-weight: 900; color: #0F172A; text-align: center; margin: 0 0 12px 0;">
-  Warm Festive Wishes to You & Your Family! ✨
+  Warm Festive Wishes to You & Your Family! 
 </h1>
 <p style="font-size: 14px; color: #475569; text-align: center; line-height: 1.6; margin: 0 0 24px 0;">
   Dear {{first_name}}, to celebrate this joyful season, we are offering exclusive festive discounts across our entire catalog of premium digital subscriptions!
@@ -545,7 +545,7 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
   <tr>
     <td align="center">
       <a href="{{site_url}}/shop" target="_blank" style="display: inline-block; background: #FC5C03; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; padding: 15px 36px; border-radius: 14px; box-shadow: 0 6px 20px rgba(252, 92, 3, 0.35);">
-        🎁 Explore Festive Deals
+         Explore Festive Deals
       </a>
     </td>
   </tr>

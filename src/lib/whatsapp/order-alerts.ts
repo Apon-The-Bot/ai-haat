@@ -204,11 +204,11 @@ export async function sendStockWhatsAppAlert(params: {
   details: string;
 }) {
   const body = [
-    `🚨 *${params.title}*`,
+    ` *${params.title}*`,
     "━━━━━━━━━━━━━━━━━━",
-    `📦 *প্রোডাক্ট:* ${params.productName}${params.variationName ? ` (${params.variationName})` : ""}`,
-    `📝 *বিবরণ:* ${params.details}`,
-    `⏰ *সময়:* ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}`,
+    ` *প্রোডাক্ট:* ${params.productName}${params.variationName ? ` (${params.variationName})` : ""}`,
+    ` *বিবরণ:* ${params.details}`,
+    ` *সময়:* ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}`,
   ].join("\n");
   return queueAndDispatchWhatsAppAlert({ kind: "STOCK_ALERT", eventKey: params.eventKey, body });
 }

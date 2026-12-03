@@ -64,7 +64,7 @@ export function AiFaqPanel({ faqs, onChange, context }: AiFaqPanelProps) {
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#FC5C03] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#e05202] disabled:opacity-50"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {generating ? "Generating..." : "✨ Generate AEO FAQs"}
+            {generating ? "Generating..." : " Generate AEO FAQs"}
           </button>
           <button
             type="button"
@@ -81,7 +81,7 @@ export function AiFaqPanel({ faqs, onChange, context }: AiFaqPanelProps) {
 
       {faqs.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-200 bg-white p-3 text-center text-xs text-slate-400">
-          No custom AEO FAQs yet. Click &ldquo;✨ Generate AEO FAQs&rdquo; to create 4 direct-answer Q&amp;As.
+          No custom AEO FAQs yet. Click &ldquo; Generate AEO FAQs&rdquo; to create 4 direct-answer Q&amp;As.
         </p>
       ) : (
         <div className="space-y-2.5">

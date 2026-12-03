@@ -66,7 +66,7 @@ export function DigitalGiftingSection({
               </span>
             </div>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              প্রাপক পাবেন ইন্টারেক্টিভ সারপ্রাইজ গিফট কার্ড ও আনবক্সিং লিঙ্ক 🎁
+              প্রাপক পাবেন ইন্টারেক্টিভ সারপ্রাইজ গিফট কার্ড ও আনবক্সিং লিঙ্ক 
             </p>
           </div>
         </div>

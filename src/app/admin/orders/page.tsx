@@ -1895,16 +1895,16 @@ export default function AdminOrdersPage() {
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-hidden focus:border-red-500"
               >
                 <option value="Invalid TrxID / Payment Not Received">
-                  ❌ Invalid TrxID / Payment Not Received
+                   Invalid TrxID / Payment Not Received
                 </option>
                 <option value="Customer Requested Cancellation">
-                  ❌ Customer Requested Cancellation
+                   Customer Requested Cancellation
                 </option>
                 <option value="Duplicate Order / Double Click">
-                  ❌ Duplicate Order
+                   Duplicate Order
                 </option>
                 <option value="Out of Stock / Account Unavailable">
-                  ❌ Out of Stock / Account Unavailable
+                   Out of Stock / Account Unavailable
                 </option>
               </select>
             </div>

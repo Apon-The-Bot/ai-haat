@@ -18,23 +18,23 @@ const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "880171234567
 
 const QUICK_CHIPS: QuickActionChip[] = [
   {
-    labelEn: "⚡ Buy ChatGPT Plus",
-    labelBn: "⚡ চ্যাটজিপিটি প্লাস কিনুন",
+    labelEn: " Buy ChatGPT Plus",
+    labelBn: " চ্যাটজিপিটি প্লাস কিনুন",
     message: "Hello AI Haat! I want to buy ChatGPT Plus with instant delivery. Please share pricing and payment details.",
   },
   {
-    labelEn: "🔑 Windows 11 Pro Key",
-    labelBn: "🔑 উইন্ডোজ ১১ প্রো কী",
+    labelEn: " Windows 11 Pro Key",
+    labelBn: " উইন্ডোজ ১১ প্রো কী",
     message: "Hello AI Haat! I need a Windows 11 Pro Retail License Key. Is it available for instant delivery?",
   },
   {
-    labelEn: "💳 bKash / Nagad Payment",
-    labelBn: "💳 বিকাশ / নগদ পেমেন্ট",
+    labelEn: " bKash / Nagad Payment",
+    labelBn: " বিকাশ / নগদ পেমেন্ট",
     message: "Hello AI Haat! I want to make a payment via bKash / Nagad. Please guide me.",
   },
   {
-    labelEn: "🛡️ Warranty & Order Help",
-    labelBn: "🛡️ ওয়ারেন্টি ও অর্ডার সহায়তা",
+    labelEn: " Warranty & Order Help",
+    labelBn: " ওয়ারেন্টি ও অর্ডার সহায়তা",
     message: "Hello AI Haat Support! I have a question regarding my order / warranty.",
   },
 ];

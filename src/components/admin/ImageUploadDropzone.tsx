@@ -164,7 +164,7 @@ export default function ImageUploadDropzone({
 
             {stats && (
               <div className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 inline-block">
-                ⚡ সাইজ কমেছে: {stats.originalKB} KB ➔ <b>{stats.compressedKB} KB</b> ({stats.savings}%
+                 সাইজ কমেছে: {stats.originalKB} KB  <b>{stats.compressedKB} KB</b> ({stats.savings}%
                 সঞ্চয়)
               </div>
             )}

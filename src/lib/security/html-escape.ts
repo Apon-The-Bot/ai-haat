@@ -43,7 +43,7 @@ export function sanitizePlainString(str: string | null | undefined): string {
  */
 export function renderThankYouHtml(productName: string, rating: number, authorName: string, orderNumber?: string): string {
   const safeRating = Math.max(1, Math.min(5, Math.floor(Number(rating) || 5)));
-  const starsHtml = "★".repeat(safeRating) + "☆".repeat(5 - safeRating);
+  const starsHtml = "★".repeat(safeRating) + "".repeat(5 - safeRating);
   const safeProductName = escapeHtml(productName);
   const safeAuthorName = escapeHtml(authorName);
   const safeOrderNumber = orderNumber ? escapeHtml(orderNumber) : null;
@@ -136,12 +136,12 @@ export function renderThankYouHtml(productName: string, rating: number, authorNa
       ✓ Verified Buyer Badge Attached
     </div>
     <div class="stars">${starsHtml}</div>
-    <h1>আপনার রেটিং জমা হয়েছে! 🎉</h1>
+    <h1>আপনার রেটিং জমা হয়েছে! </h1>
     <p>
       ধন্যবাদ <strong>${safeAuthorName}</strong>! <strong>${safeProductName}</strong> এর উপর আপনার ${safeRating}-স্টার রেটিং ও মতামত AI Haat এর ভেরিফাইড রিভিউ সেকশনে যুক্ত করা হয়েছে।
     </p>
     ${safeOrderNumber ? `<div class="product-box">অর্ডার আইডি: <span style="font-family: monospace; color: #FC5C03;">${safeOrderNumber}</span></div>` : ""}
-    <a href="https://aihaat.shop/products" class="btn">🚀 আরও প্রোডাক্টস দেখুন</a>
+    <a href="https://aihaat.shop/products" class="btn"> আরও প্রোডাক্টস দেখুন</a>
   </div>
 </body>
 </html>`;

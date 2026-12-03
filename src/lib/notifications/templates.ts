@@ -229,13 +229,13 @@ export function renderOrderDeliveredEmail(payload: OrderDeliveredPayload): Rende
       ${deliveredListHtml}
       ${isPartial ? `
         <div style="margin-top: 10px; padding: 8px 12px; background-color: #fffbeb; border-radius: 6px; font-size: 12px; color: #b45309;">
-          ⏳ বাকি ${payload.pendingItemsCount} টি আইটেম ম্যানুয়ালি প্রসেস করা হচ্ছে। খুব দ্রুত প্রস্তুত হবে।
+           বাকি ${payload.pendingItemsCount} টি আইটেম ম্যানুয়ালি প্রসেস করা হচ্ছে। খুব দ্রুত প্রস্তুত হবে।
         </div>
       ` : ""}
     </div>
 
     <div style="padding: 16px; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; margin: 20px 0; text-align: center;">
-      <div style="font-weight: 700; color: #065f46; font-size: 14px; margin-bottom: 4px;">🔐 সিকিউর ডিজিটাল ভল্ট (Digital Vault)</div>
+      <div style="font-weight: 700; color: #065f46; font-size: 14px; margin-bottom: 4px;"> সিকিউর ডিজিটাল ভল্ট (Digital Vault)</div>
       <p style="font-size: 13px; color: #047857; margin: 0;">আপনার গোপন পাসওয়ার্ড ও অ্যাক্টিভেশন কী নিরাপদে দেখতে আপনার AI Haat একাউন্টের ডিজিটাল ভল্টে প্রবেশ করুন।</p>
     </div>
   `;

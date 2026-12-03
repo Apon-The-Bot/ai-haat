@@ -245,15 +245,15 @@ export async function POST(req: NextRequest) {
     // 4. Dispatch Telegram Notification
     try {
       await sendTelegramMessage(`
-⚡ <b>ওয়ালেট দিয়ে অর্ডার পেমেন্ট সম্পন্ন! (Paid via Wallet)</b>
+ <b>ওয়ালেট দিয়ে অর্ডার পেমেন্ট সম্পন্ন! (Paid via Wallet)</b>
 ━━━━━━━━━━━━━━━━━━━━
-🆔 <b>Order ID:</b> <code>${cleanOrderId}</code>
-👤 <b>ক্রেতার ইমেইল:</b> ${customerEmail}
-💰 <b>পরিশোধিত মূল্য:</b> <b>৳${requiredAmount}</b>
-💳 <b>মেথড:</b> WALLET BALANCE
-🔑 <b>TrxID:</b> <code>WAL-${cleanOrderId}</code>
-💵 <b>অবশিষ্ট ওয়ালেট ব্যালেন্স:</b> ৳${remainingBalance}
-⏰ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
+ <b>Order ID:</b> <code>${cleanOrderId}</code>
+ <b>ক্রেতার ইমেইল:</b> ${customerEmail}
+ <b>পরিশোধিত মূল্য:</b> <b>৳${requiredAmount}</b>
+ <b>মেথড:</b> WALLET BALANCE
+ <b>TrxID:</b> <code>WAL-${cleanOrderId}</code>
+ <b>অবশিষ্ট ওয়ালেট ব্যালেন্স:</b> ৳${remainingBalance}
+ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
 ━━━━━━━━━━━━━━━━━━━━
 <i>অর্ডারটি ভেরিফাইড এবং প্রসেসিং হচ্ছে।</i>
       `);

@@ -145,7 +145,7 @@ export function ReferralHubClient() {
   };
 
   const viralWhatsAppMessage = encodeURIComponent(
-    `দোস্ত! AI Haat থেকে যেকোনো AI টুলস (ChatGPT Plus, Midjourney, Canva Pro) কিনলে আমার রেফারেল কোড ব্যবহারে পাবি ৫০ টাকা ইনস্ট্যান্ট ছাড়! 🔥\n\nলিংক: ${shareUrl}\nকুপন কোড: ${refCode} 🎁✨`
+    `দোস্ত! AI Haat থেকে যেকোনো AI টুলস (ChatGPT Plus, Midjourney, Canva Pro) কিনলে আমার রেফারেল কোড ব্যবহারে পাবি ৫০ টাকা ইনস্ট্যান্ট ছাড়! \n\nলিংক: ${shareUrl}\nকুপন কোড: ${refCode} `
   );
 
   const viralFacebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
@@ -402,10 +402,10 @@ export function ReferralHubClient() {
                       }`}
                     >
                       {isFinished
-                        ? isBn ? "সম্পন্ন ✅" : "Claimed ✅"
+                        ? isBn ? "সম্পন্ন " : "Claimed "
                         : canClaim
-                        ? isBn ? "আনলকড! ক্লেইম করুন 🔥" : "Ready to Claim! 🔥"
-                        : isBn ? "লকড 🔒" : "Locked 🔒"}
+                        ? isBn ? "আনলকড! ক্লেইম করুন " : "Ready to Claim! "
+                        : isBn ? "লকড " : "Locked "}
                     </span>
                   </div>
 

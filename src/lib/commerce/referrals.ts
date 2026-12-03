@@ -24,7 +24,7 @@ export const REFERRAL_MILESTONES: ReferralMilestone[] = [
     requiredCount: 3,
     rewardType: "COINS",
     rewardValue: 500,
-    rewardBadgeText: "🎁 ৫০০ রিওয়ার্ড কয়েন",
+    rewardBadgeText: " ৫০০ রিওয়ার্ড কয়েন",
     icon: "Coins",
   },
   {
@@ -36,7 +36,7 @@ export const REFERRAL_MILESTONES: ReferralMilestone[] = [
     requiredCount: 5,
     rewardType: "WALLET_CASH",
     rewardValue: 100,
-    rewardBadgeText: "💰 ৳১০০ ওয়ালেট ক্যাশ",
+    rewardBadgeText: " ৳১০০ ওয়ালেট ক্যাশ",
     icon: "Wallet",
   },
   {
@@ -48,7 +48,7 @@ export const REFERRAL_MILESTONES: ReferralMilestone[] = [
     requiredCount: 10,
     rewardType: "VIP_BADGE",
     rewardValue: 0,
-    rewardBadgeText: "👑 ভিআইপি ক্রিয়েটর স্ট্যাটাস",
+    rewardBadgeText: " ভিআইপি ক্রিয়েটর স্ট্যাটাস",
     icon: "Award",
   },
 ];
@@ -256,7 +256,7 @@ export async function claimReferralMilestone(userId: string, milestoneId: string
     await tx.notification.create({
       data: {
         userId,
-        title: "🎉 অভিনন্দন! মাইলস্টোন রিওয়ার্ড আনলক হয়েছে!",
+        title: " অভিনন্দন! মাইলস্টোন রিওয়ার্ড আনলক হয়েছে!",
         message: `আপনি সফলভাবে "${milestone.titleBn}" সম্পন্ন করেছেন এবং "${milestone.rewardBadgeText}" রিওয়ার্ড গ্রহণ করেছেন!`,
         type: "PROMO",
         link: "/dashboard/referrals",

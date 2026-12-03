@@ -65,10 +65,10 @@ export async function sendCriticalAlert(
     if (!claimAlertSlot(key)) return false;
 
     const text = [
-      `🚨 <b>AI Haat alert</b>`,
+      ` <b>AI Haat alert</b>`,
       `<b>${escapeHtml(title)}</b>`,
       renderDetails(details),
-      `🕒 ${formatDhaka(new Date())} (Asia/Dhaka)`,
+      ` ${formatDhaka(new Date())} (Asia/Dhaka)`,
     ].filter(Boolean).join("\n");
 
     const controller = new AbortController();

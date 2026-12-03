@@ -317,7 +317,7 @@ function renderBaseEmailLayout(options: BaseLayoutOptions): string {
                     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td style="font-size: 13px; font-weight: 700; color: #0F172A; padding-bottom: 4px;">
-                          💬 Need Fast Support or Warranty Assistance?
+                           Need Fast Support or Warranty Assistance?
                         </td>
                       </tr>
                       <tr>
@@ -433,7 +433,7 @@ export function renderOrderDeliveryEmail(params: OrderDeliveryEmailParams): Emai
     <!-- Greeting & Intro -->
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(customerName)}! 👋
+        Hello, ${escapeHtml(customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         Thank you for purchasing with <b>AI Haat</b>. Your digital product has been successfully issued and is ready for immediate use. You can also view and manage this at any time in your Digital Vault.
@@ -455,7 +455,7 @@ export function renderOrderDeliveryEmail(params: OrderDeliveryEmailParams): Emai
             </tr>
             <tr>
               <td style="font-size: 12px; font-weight: 600; color: #64748B; padding-bottom: 12px;">Warranty Coverage</td>
-              <td align="right" style="font-size: 12px; font-weight: 700; color: #FC5C03; padding-bottom: 12px;">🛡️ ${escapeHtml(warrantyText)}</td>
+              <td align="right" style="font-size: 12px; font-weight: 700; color: #FC5C03; padding-bottom: 12px;"> ${escapeHtml(warrantyText)}</td>
             </tr>
           </table>
 
@@ -485,13 +485,13 @@ export function renderOrderDeliveryEmail(params: OrderDeliveryEmailParams): Emai
         <tr>
           <td>
             <div style="font-size: 11px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; color: #94A3B8; margin-bottom: 10px;">
-              🔐 Access Credentials &amp; License Keys
+               Access Credentials &amp; License Keys
             </div>
             <div style="background-color: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 16px; color: #34D399; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; line-height: 1.7; word-break: break-all;">
               ${formattedCreds}
             </div>
             <div style="font-size: 11px; color: #94A3B8; margin-top: 10px; line-height: 1.4;">
-              🔒 <b>Security Note:</b> Never share these credentials with untrusted parties. For account subscriptions, do not modify profile names or security settings unless permitted.
+               <b>Security Note:</b> Never share these credentials with untrusted parties. For account subscriptions, do not modify profile names or security settings unless permitted.
             </div>
           </td>
         </tr>
@@ -506,7 +506,7 @@ export function renderOrderDeliveryEmail(params: OrderDeliveryEmailParams): Emai
         <tr>
           <td align="center">
             <div style="font-size: 14px; font-weight: 800; color: #1E40AF; margin-bottom: 6px;">
-              📥 Software / Installer Download Package
+               Software / Installer Download Package
             </div>
             <div style="font-size: 12px; color: #3B82F6; margin-bottom: 12px; line-height: 1.4;">
               Click below to download the application files, setup package, or APK directly:
@@ -527,7 +527,7 @@ export function renderOrderDeliveryEmail(params: OrderDeliveryEmailParams): Emai
         ? `
       <div style="background-color: #FFF9F5; border: 1px solid #FFE4D6; border-radius: 16px; padding: 18px 20px; margin-bottom: 24px;">
         <div style="font-size: 13px; font-weight: 800; color: #C2410C; margin-bottom: 6px;">
-          💡 Important Activation &amp; Usage Rules:
+           Important Activation &amp; Usage Rules:
         </div>
         <div style="font-size: 13px; color: #9A3412; line-height: 1.6;">
           ${escapeHtml(params.instructions).replace(/\n/g, "<br/>")}
@@ -540,7 +540,7 @@ export function renderOrderDeliveryEmail(params: OrderDeliveryEmailParams): Emai
     <!-- Call To Action: Access Digital Vault -->
     <div style="text-align: center; margin: 32px 0 16px 0;">
       <a href="${escapeHtml(vaultUrl)}" target="_blank" class="btn-primary" style="display: inline-block; background: linear-gradient(135deg, #FC5C03 0%, #E04F00 100%); color: #FFFFFF; text-decoration: none; padding: 15px 36px; border-radius: 14px; font-size: 14px; font-weight: 800; letter-spacing: 0.3px; box-shadow: 0 6px 18px rgba(252, 92, 3, 0.3);">
-        🔑 Open Digital Vault
+         Open Digital Vault
       </a>
       <div style="font-size: 12px; color: #94A3B8; margin-top: 8px;">
         Direct link: <a href="${escapeHtml(vaultUrl)}" style="color: #64748B; text-decoration: underline;">${escapeHtml(vaultUrl)}</a>
@@ -604,7 +604,7 @@ export function renderWalletTopupEmail(params: WalletTopupEmailParams): EmailRen
     <!-- Greeting & Intro -->
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(customerName)}! 💰
+        Hello, ${escapeHtml(customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         Great news! Your wallet deposit has been verified and your AI Haat balance has been successfully credited.
@@ -669,7 +669,7 @@ export function renderWalletTopupEmail(params: WalletTopupEmailParams): EmailRen
       <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
           <td style="font-size: 12px; color: #475569; line-height: 1.5;">
-            ⚡ <b>Instant 1-Click Checkout:</b> You can now use your wallet balance during checkout for zero-delay instant orders on ChatGPT Plus, Claude, Midjourney, Canva, VPNs, and Developer Tools.
+             <b>Instant 1-Click Checkout:</b> You can now use your wallet balance during checkout for zero-delay instant orders on ChatGPT Plus, Claude, Midjourney, Canva, VPNs, and Developer Tools.
           </td>
         </tr>
       </table>
@@ -678,7 +678,7 @@ export function renderWalletTopupEmail(params: WalletTopupEmailParams): EmailRen
     <!-- Action Buttons -->
     <div style="text-align: center; margin: 28px 0 12px 0;">
       <a href="${escapeHtml(walletUrl)}" target="_blank" class="btn-primary" style="display: inline-block; background: linear-gradient(135deg, #FC5C03 0%, #E04F00 100%); color: #FFFFFF; text-decoration: none; padding: 14px 34px; border-radius: 14px; font-size: 14px; font-weight: 800; box-shadow: 0 6px 18px rgba(252, 92, 3, 0.3);">
-        💳 View Wallet &amp; Shop Now
+         View Wallet &amp; Shop Now
       </a>
     </div>
   `;
@@ -763,7 +763,7 @@ export function renderReplacementUpdateEmail(params: ReplacementUpdateEmailParam
     statusTitleColor = "#991B1B";
     statusTitle = "Replacement Request Status: Rejected";
   } else if (isUnderReview) {
-    badgeText = "⏳ Under Review";
+    badgeText = " Under Review";
     badgeBg = "rgba(245, 158, 11, 0.15)";
     badgeColor = "#D97706";
     badgeBorder = "rgba(245, 158, 11, 0.35)";
@@ -777,7 +777,7 @@ export function renderReplacementUpdateEmail(params: ReplacementUpdateEmailParam
     <!-- Greeting & Intro -->
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(customerName)}! 🛡️
+        Hello, ${escapeHtml(customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         Here is the official update regarding your warranty replacement claim for Order <b>#${escapeHtml(orderId)}</b>.
@@ -848,7 +848,7 @@ export function renderReplacementUpdateEmail(params: ReplacementUpdateEmailParam
         ? `
       <div style="background-color: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #FC5C03; border-radius: 12px; padding: 16px 18px; margin-bottom: 24px;">
         <div style="font-size: 11px; text-transform: uppercase; font-weight: 800; color: #64748B; margin-bottom: 4px; letter-spacing: 0.5px;">
-          👨‍💻 AI Haat Support Remarks:
+           AI Haat Support Remarks:
         </div>
         <div style="font-size: 13px; color: #0F172A; line-height: 1.6;">
           ${escapeHtml(params.adminNotes).replace(/\n/g, "<br/>")}
@@ -864,7 +864,7 @@ export function renderReplacementUpdateEmail(params: ReplacementUpdateEmailParam
         ? `
       <div style="background-color: #0F172A; border-radius: 18px; padding: 22px; margin-bottom: 24px; border: 1px solid #334155;">
         <div style="font-size: 11px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; color: #34D399; margin-bottom: 10px;">
-          🔑 Fresh Replacement Credentials
+           Fresh Replacement Credentials
         </div>
         <div style="background-color: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 16px; color: #34D399; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; line-height: 1.7; word-break: break-all;">
           ${formatCredentialsToHtml(params.replacementCredentials)}
@@ -882,7 +882,7 @@ export function renderReplacementUpdateEmail(params: ReplacementUpdateEmailParam
         <tr>
           <td>
             <div style="font-size: 13px; font-weight: 800; color: #1E40AF; margin-bottom: 8px;">
-              📥 Updated Software Package
+               Updated Software Package
             </div>
             <a href="${escapeHtml(params.downloadUrl)}" target="_blank" style="display: inline-block; background-color: #2563EB; color: #FFFFFF; text-decoration: none; padding: 10px 22px; border-radius: 10px; font-size: 13px; font-weight: 700;">
               Download Files
@@ -900,7 +900,7 @@ export function renderReplacementUpdateEmail(params: ReplacementUpdateEmailParam
         ? `
       <div style="background-color: #FFF9F5; border: 1px solid #FFE4D6; border-radius: 16px; padding: 16px 20px; margin-bottom: 24px;">
         <div style="font-size: 12px; font-weight: 800; color: #C2410C; margin-bottom: 4px;">
-          💡 Important Warranty Guidelines:
+           Important Warranty Guidelines:
         </div>
         <div style="font-size: 12px; color: #9A3412; line-height: 1.6;">
           ${escapeHtml(params.instructions).replace(/\n/g, "<br/>")}
@@ -913,7 +913,7 @@ export function renderReplacementUpdateEmail(params: ReplacementUpdateEmailParam
     <!-- Call to Action -->
     <div style="text-align: center; margin: 28px 0 12px 0;">
       <a href="${escapeHtml(vaultUrl)}" target="_blank" class="btn-primary" style="display: inline-block; background: linear-gradient(135deg, #FC5C03 0%, #E04F00 100%); color: #FFFFFF; text-decoration: none; padding: 14px 34px; border-radius: 14px; font-size: 14px; font-weight: 800; box-shadow: 0 6px 18px rgba(252, 92, 3, 0.3);">
-        🛡️ Access Digital Vault
+         Access Digital Vault
       </a>
     </div>
   `;
@@ -1013,14 +1013,14 @@ export function renderSecurityOtpEmail(params: SecurityOtpEmailParams): EmailRen
         ${escapeHtml(otpCode)}
       </div>
       <div style="margin-top: 14px; font-size: 13px; font-weight: 700; color: #C2410C;">
-        ⏱️ Valid for ${expiresInMinutes} minutes only
+         Valid for ${expiresInMinutes} minutes only
       </div>
     </div>
 
     <!-- Security Warnings Box -->
     <div style="background-color: #FEF2F2; border: 1px solid #FECACA; border-radius: 16px; padding: 18px 20px; margin-bottom: 24px;">
       <div style="font-size: 13px; font-weight: 800; color: #991B1B; margin-bottom: 8px;">
-        🔒 Critical Security Advice:
+         Critical Security Advice:
       </div>
       <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: #7F1D1D; line-height: 1.7;">
         <li><b>Never share this code:</b> AI Haat staff will NEVER ask for your OTP via phone, chat, or email.</li>
@@ -1033,15 +1033,15 @@ export function renderSecurityOtpEmail(params: SecurityOtpEmailParams): EmailRen
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;">
       <tr>
         <td style="font-size: 11px; color: #64748B;">
-          <div>📅 <b>Requested At:</b> ${escapeHtml(dateStr)} (Asia/Dhaka)</div>
+          <div> <b>Requested At:</b> ${escapeHtml(dateStr)} (Asia/Dhaka)</div>
           ${
             params.ipAddress
-              ? `<div style="margin-top: 4px;">🌐 <b>IP Address:</b> <code style="font-family: monospace;">${escapeHtml(params.ipAddress)}</code></div>`
+              ? `<div style="margin-top: 4px;"> <b>IP Address:</b> <code style="font-family: monospace;">${escapeHtml(params.ipAddress)}</code></div>`
               : ""
           }
           ${
             params.userAgent
-              ? `<div style="margin-top: 4px;">💻 <b>Device:</b> ${escapeHtml(params.userAgent.slice(0, 80))}</div>`
+              ? `<div style="margin-top: 4px;"> <b>Device:</b> ${escapeHtml(params.userAgent.slice(0, 80))}</div>`
               : ""
           }
         </td>
@@ -1114,7 +1114,7 @@ export function renderRefundUpdateEmail(params: RefundUpdateEmailParams): EmailR
   
   if (isRequested) {
     subject = params.subject || `Refund Request Received: Order #${orderNumber} - AI Haat`;
-    badgeText = "⏳ Refund Request Received";
+    badgeText = " Refund Request Received";
     badgeBg = "rgba(245, 158, 11, 0.15)";
     badgeColor = "#D97706";
     badgeBorder = "rgba(245, 158, 11, 0.35)";
@@ -1126,7 +1126,7 @@ export function renderRefundUpdateEmail(params: RefundUpdateEmailParams): EmailR
     badgeBorder = "rgba(16, 185, 129, 0.35)";
   } else if (isRefunded) {
     subject = params.subject || `Refund Processed: Order #${orderNumber} - AI Haat`;
-    badgeText = "🎉 Refund Processed & Credited";
+    badgeText = " Refund Processed & Credited";
     badgeBg = "rgba(16, 185, 129, 0.15)";
     badgeColor = "#059669";
     badgeBorder = "rgba(16, 185, 129, 0.35)";
@@ -1196,7 +1196,7 @@ export function renderRefundUpdateEmail(params: RefundUpdateEmailParams): EmailR
     ${params.adminNotes ? `
     <div style="background-color: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #FC5C03; border-radius: 12px; padding: 16px 18px; margin-bottom: 24px;">
       <div style="font-size: 11px; text-transform: uppercase; font-weight: 800; color: #64748B; margin-bottom: 4px; letter-spacing: 0.5px;">
-        👨‍💻 AI Haat Support Remarks:
+         AI Haat Support Remarks:
       </div>
       <div style="font-size: 13px; color: #0F172A; line-height: 1.6;">
         ${escapeHtml(params.adminNotes).replace(/\n/g, "<br/>")}
@@ -1247,7 +1247,7 @@ export function renderTicketCreatedEmail(params: TicketCreatedEmailParams): Emai
   const contentHtml = `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(params.customerName)}! 🎫
+        Hello, ${escapeHtml(params.customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         We have received your support request. Our team is reviewing it and will get back to you shortly.
@@ -1316,7 +1316,7 @@ export function renderAdminReplyEmail(params: AdminReplyEmailParams): EmailRende
     
     <div style="background-color: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #FC5C03; border-radius: 12px; padding: 16px 18px; margin-bottom: 24px;">
       <div style="font-size: 11px; text-transform: uppercase; font-weight: 800; color: #64748B; margin-bottom: 4px; letter-spacing: 0.5px;">
-        👨‍💻 AI Haat Support Reply:
+         AI Haat Support Reply:
       </div>
       <div style="font-size: 13px; color: #0F172A; line-height: 1.6;">
         ${escapeHtml(params.adminReplySnippet).replace(/\n/g, "<br/>")}
@@ -1352,7 +1352,7 @@ export function renderTicketResolvedEmail(params: TicketResolvedEmailParams): Em
   const contentHtml = `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(params.customerName)}! ✅
+        Hello, ${escapeHtml(params.customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         Your support ticket <b>#${escapeHtml(params.ticketNumber)}</b> has been marked as resolved.
@@ -1392,7 +1392,7 @@ export function renderAffiliateCommissionEarnedEmail(params: AffiliateCommission
   const contentHtml = `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(params.customerName)}! 🎉
+        Hello, ${escapeHtml(params.customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         You've just earned a new commission from a referred order!
@@ -1462,7 +1462,7 @@ export function renderAffiliatePayoutCompletedEmail(params: AffiliatePayoutCompl
   const contentHtml = `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(params.customerName)}! 💸
+        Hello, ${escapeHtml(params.customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         Your affiliate payout has been successfully processed!
@@ -1521,7 +1521,7 @@ export function renderAffiliateTierUpgradedEmail(params: AffiliateTierUpgradedEm
   const contentHtml = `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Congratulations, ${escapeHtml(params.customerName)}! 🌟
+        Congratulations, ${escapeHtml(params.customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         You've been upgraded to a new affiliate tier!
@@ -1585,12 +1585,12 @@ export interface CustomerExpiryNoticeEmailParams {
  */
 export function renderCustomerExpiryNoticeEmail(params: CustomerExpiryNoticeEmailParams): EmailRenderResult {
   const daysText = params.daysRemaining <= 1 ? "1 day (Tomorrow)" : `${params.daysRemaining} days`;
-  const subject = params.subject || `⚠️ Action Required: Your subscription for ${params.productName} expires in ${daysText}`;
+  const subject = params.subject || ` Action Required: Your subscription for ${params.productName} expires in ${daysText}`;
 
   const contentHtml = `
     <div style="text-align: center; margin-bottom: 24px;">
       <div style="display: inline-block; width: 56px; height: 56px; line-height: 56px; background-color: #FEF3C7; border-radius: 50%; font-size: 26px; margin-bottom: 12px;">
-        ⏳
+        
       </div>
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
         Subscription Expiring Soon
@@ -1664,8 +1664,8 @@ export function renderAbandonedCartRecoveryEmail(params: AbandonedCartRecoveryEm
   const discountPercent = params.discountPercent || 5;
 
   const defaultSubject = isStage2
-    ? `🎁 Special ${discountPercent}% Off: Complete your AI Haat order before items expire!`
-    : `🛒 You left items in your AI Haat cart! Complete your order`;
+    ? ` Special ${discountPercent}% Off: Complete your AI Haat order before items expire!`
+    : ` You left items in your AI Haat cart! Complete your order`;
   const subject = params.subject || defaultSubject;
 
   const previewText = isStage2
@@ -1704,7 +1704,7 @@ export function renderAbandonedCartRecoveryEmail(params: AbandonedCartRecoveryEm
       <tr>
         <td>
           <div style="font-size: 11px; font-weight: 800; color: #065F46; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">
-            🎉 Special Retention Voucher
+             Special Retention Voucher
           </div>
           <div style="font-size: 13px; color: #047857; margin-bottom: 10px;">
             Apply this coupon code at checkout for <b>${discountPercent}% OFF</b>:
@@ -1721,7 +1721,7 @@ export function renderAbandonedCartRecoveryEmail(params: AbandonedCartRecoveryEm
   const contentHtml = `
     <div style="margin-bottom: 20px;">
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-        Hello, ${escapeHtml(customerName)}! 👋
+        Hello, ${escapeHtml(customerName)}! 
       </h1>
       <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
         ${
@@ -1758,16 +1758,16 @@ export function renderAbandonedCartRecoveryEmail(params: AbandonedCartRecoveryEm
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FFF9F5; border: 1px solid #FFE4D6; border-radius: 14px; padding: 14px 18px; margin-bottom: 24px;">
       <tr>
         <td style="font-size: 12px; color: #9A3412; line-height: 1.7;">
-          ⚡ <b>Instant Delivery:</b> Credentials delivered to your vault in seconds.<br/>
-          🛡️ <b>100% Replacement Warranty:</b> Active for your full subscription period.<br/>
-          💳 <b>Local Payments:</b> bKash, Nagad, Rocket & Wallet support.
+           <b>Instant Delivery:</b> Credentials delivered to your vault in seconds.<br/>
+           <b>100% Replacement Warranty:</b> Active for your full subscription period.<br/>
+           <b>Local Payments:</b> bKash, Nagad, Rocket & Wallet support.
         </td>
       </tr>
     </table>
 
     <div style="text-align: center; margin: 28px 0 12px 0;">
       <a href="${params.recoveryUrl}" target="_blank" class="btn-primary" style="display: inline-block; background: linear-gradient(135deg, #FC5C03 0%, #E04F00 100%); color: #FFFFFF; text-decoration: none; padding: 14px 34px; border-radius: 14px; font-size: 15px; font-weight: 800; box-shadow: 0 6px 18px rgba(252, 92, 3, 0.3);">
-        ${isStage2 ? `🎁 Claim ${discountPercent}% Off & Complete Order` : "👉 Restore Cart & Complete Order"}
+        ${isStage2 ? ` Claim ${discountPercent}% Off & Complete Order` : " Restore Cart & Complete Order"}
       </a>
     </div>
   `;
@@ -1794,7 +1794,7 @@ export function renderAbandonedCartRecoveryEmail(params: AbandonedCartRecoveryEm
  */
 export function renderReviewRequestEmail(params: ReviewRequestEmailParams): EmailRenderResult {
   const customerName = params.customerName || "Valued Customer";
-  const subject = params.subject || `⭐ How was your experience with ${params.productName}? Leave a 1-click rating`;
+  const subject = params.subject || ` How was your experience with ${params.productName}? Leave a 1-click rating`;
   const previewText = `Tell us about your experience with ${params.productName}. Click a star to rate instantly!`;
 
   const ratingOptions = [
@@ -1823,7 +1823,7 @@ export function renderReviewRequestEmail(params: ReviewRequestEmailParams): Emai
   const contentHtml = `
     <div style="text-align: center; margin-bottom: 24px;">
       <div style="display: inline-block; width: 56px; height: 56px; line-height: 56px; background-color: #FEF3C7; border-radius: 50%; font-size: 28px; margin-bottom: 12px;">
-        ⭐
+        
       </div>
       <h1 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
         How Was Your Experience?
@@ -1861,10 +1861,10 @@ export function renderReviewRequestEmail(params: ReviewRequestEmailParams): Emai
         Want to write a detailed review with comments?
       </p>
       <a href="${fullReviewUrl}" target="_blank" style="display: inline-block; background-color: #0F172A; color: #FFFFFF; text-decoration: none; padding: 10px 24px; border-radius: 10px; font-size: 12px; font-weight: 700;">
-        ✍️ Write Full Review
+         Write Full Review
       </a>
       <div style="font-size: 11px; color: #94A3B8; margin-top: 8px;">
-        🛡️ A <b>Verified Buyer</b> badge will automatically be attached to your review.
+         A <b>Verified Buyer</b> badge will automatically be attached to your review.
       </div>
     </div>
   `;
@@ -1889,7 +1889,7 @@ export function renderReviewRequestEmail(params: ReviewRequestEmailParams): Emai
  */
 export function renderBackInStockEmail(params: BackInStockEmailParams): EmailRenderResult {
   const customerName = params.customerName?.trim() || "সম্মানিত গ্রাহক";
-  const subject = params.subject || `🎉 গুড নিউজ! ${params.productName} এখন স্টকে পাওয়া যাচ্ছে | AI Haat`;
+  const subject = params.subject || ` গুড নিউজ! ${params.productName} এখন স্টকে পাওয়া যাচ্ছে | AI Haat`;
   const previewText = `আপনার কাঙ্ক্ষিত ${params.productName} আবার স্টকে চলে এসেছে! এখনই অর্ডার করুন।`;
 
   const formattedPrice = params.productPriceBDT !== undefined
@@ -1899,7 +1899,7 @@ export function renderBackInStockEmail(params: BackInStockEmailParams): EmailRen
   const contentHtml = `
     <div style="text-align: center; margin-bottom: 24px;">
       <h2 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; line-height: 1.3;">
-        🎉 আপনার অপেক্ষার সমাপ্তি!
+         আপনার অপেক্ষার সমাপ্তি!
       </h2>
       <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6;">
         হ্যালো <b>${escapeHtml(customerName)}</b>, আপনি যে প্রোডাক্টটির জন্য অপেক্ষা করছিলেন, সেটি আবার আমাদের স্টকে চলে এসেছে।
@@ -1940,7 +1940,7 @@ export function renderBackInStockEmail(params: BackInStockEmailParams): EmailRen
     <!-- Urgent / Limited Stock Banner -->
     <div style="background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); border-left: 4px solid #FC5C03; border-radius: 10px; padding: 14px 16px; margin-bottom: 24px;">
       <div style="font-size: 13px; font-weight: 700; color: #9A3412; margin-bottom: 2px;">
-        ⚡ স্টক অত্যন্ত সীমিত!
+         স্টক অত্যন্ত সীমিত!
       </div>
       <div style="font-size: 12px; color: #C2410C; line-height: 1.5;">
         যেহেতু অনেকেই এই প্রোডাক্টটির জন্য অপেক্ষা করছিলেন, তাই যেকোনো মুহূর্তে স্টক শেষ হয়ে যেতে পারে। অনুগ্রহ করে দ্রুত অর্ডার নিশ্চিত করুন।
@@ -1950,7 +1950,7 @@ export function renderBackInStockEmail(params: BackInStockEmailParams): EmailRen
     <!-- Action Button -->
     <div style="text-align: center; margin-bottom: 28px;">
       <a href="${escapeHtml(params.productUrl)}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #FC5C03 0%, #EA580C 100%); color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 800; padding: 14px 32px; border-radius: 12px; box-shadow: 0 4px 14px rgba(252, 92, 3, 0.4); text-transform: none; letter-spacing: 0.3px;">
-        👉 এখনই অর্ডার করুন (Buy Now)
+         এখনই অর্ডার করুন (Buy Now)
       </a>
       <div style="font-size: 11px; color: #64748B; margin-top: 10px;">
         বিকাশ, নগদ, রকেটে পেমেন্ট করুন এবং ৫-১৫ মিনিটে ইনস্ট্যান্ট ডেলিভারি গ্রহণ করুন।
@@ -1975,7 +1975,7 @@ export function renderBackInStockEmail(params: BackInStockEmailParams): EmailRen
     footerNotice: "আপনি AI Haat-এ এই প্রোডাক্টটির জন্য স্টক এলার্ট রিকোয়েস্ট করেছিলেন বিধায় এই ইমেইলটি পাঠানো হয়েছে।",
   });
 
-  const text = `🎉 গুড নিউজ! ${params.productName} এখন স্টকে এভেইলেবল!\n\nহ্যালো ${customerName},\nআপনার কাঙ্ক্ষিত প্রোডাক্ট ${params.productName} ${params.variationName ? `(${params.variationName})` : ""} আবার স্টকে এসেছে।\n\nএখনই অর্ডার করতে ভিজিট করুন: ${params.productUrl}\n\nধন্যবাদ,\nAI Haat টিম`;
+  const text = ` গুড নিউজ! ${params.productName} এখন স্টকে এভেইলেবল!\n\nহ্যালো ${customerName},\nআপনার কাঙ্ক্ষিত প্রোডাক্ট ${params.productName} ${params.variationName ? `(${params.variationName})` : ""} আবার স্টকে এসেছে।\n\nএখনই অর্ডার করতে ভিজিট করুন: ${params.productUrl}\n\nধন্যবাদ,\nAI Haat টিম`;
 
   return { subject, html, text };
 }

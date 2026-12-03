@@ -392,7 +392,7 @@ export default function ProductEditorForm({
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-sm font-medium text-gray-700">Product Slug *</label>
                     <AiQuickButton
-                      label="✨ Suggest Slug"
+                      label=" Suggest Slug"
                       action="slug"
                       context={{ title: formData.title, category: formData.categoryId }}
                       onSuccess={(res) => {
@@ -556,7 +556,7 @@ export default function ProductEditorForm({
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-sm font-medium text-gray-700">Category *</label>
                     <AiQuickButton
-                      label="✨ Match"
+                      label=" Match"
                       action="category"
                       context={{
                         title: formData.title,
@@ -644,7 +644,7 @@ export default function ProductEditorForm({
                   <span className={`text-sm font-medium ${formData.isMultiVariation ? 'text-blue-600' : 'text-gray-500'}`}>Multi-Variation</span>
                 </div>
                 <AiQuickButton
-                  label="✨ Suggest Tiers"
+                  label=" Suggest Tiers"
                   action="tiers"
                   context={{
                     title: formData.title,
@@ -836,10 +836,10 @@ export default function ProductEditorForm({
                     value={formData.fulfillmentType}
                     onChange={(e) => handleChange("fulfillmentType", e.target.value)}
                   >
-                    <option value="AUTO_STOCK">⚡ Automatic Stock Pool (Digital Vault Instant Delivery)</option>
+                    <option value="AUTO_STOCK"> Automatic Stock Pool (Digital Vault Instant Delivery)</option>
                     <option value="MANUAL">Manual Fulfillment (Agent Processing)</option>
                     <option value="PROTECTED_DOWNLOAD">Protected Download (Secure Asset Link)</option>
-                    <option value="WORKSPACE_INVITE">✉️ Workspace Invitation</option>
+                    <option value="WORKSPACE_INVITE"> Workspace Invitation</option>
                     <option value="EXTERNAL_ACTIVATION">External Activation</option>
                   </select>
                 </div>
@@ -978,7 +978,7 @@ export default function ProductEditorForm({
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-sm font-medium text-gray-700">SEO Image Alt Text</label>
                   <AiQuickButton
-                    label="✨ Generate SEO Alt Text"
+                    label=" Generate SEO Alt Text"
                     action="alt_text"
                     context={{
                       title: formData.title,
@@ -1023,7 +1023,7 @@ export default function ProductEditorForm({
                   SEO + AEO + GEO Engine
                 </span>
                 <AiQuickButton
-                  label="✨ Generate from Product Info"
+                  label=" Generate from Product Info"
                   action="seo_meta"
                   context={{
                     title: formData.title,

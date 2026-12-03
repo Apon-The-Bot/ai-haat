@@ -159,7 +159,7 @@ export async function createSupportTicket(data: {
     await tx.notification.create({
       data: {
         userId: data.userId,
-        title: "🎫 Support Ticket Created",
+        title: " Support Ticket Created",
         message: `Your ticket #${ticketNumber} has been received. Our team will assist you shortly.`,
         type: "SYSTEM",
         link: `/dashboard/support/${createdTicket.id}`,
@@ -262,7 +262,7 @@ export async function addTicketMessage(data: {
       await tx.notification.create({
         data: {
           userId: ticket.userId,
-          title: "💬 Support Response Received",
+          title: " Support Response Received",
           message: `Our support team has replied to your ticket #${ticket.ticketNumber}.`,
           type: "SYSTEM",
           link: `/dashboard/support/${ticket.id}`,
@@ -331,7 +331,7 @@ export async function updateTicketStatus(
     await prisma.notification.create({
       data: {
         userId: ticket.userId,
-        title: "✅ Ticket Resolved",
+        title: " Ticket Resolved",
         message: `Your support ticket #${ticket.ticketNumber} has been marked as resolved.`,
         type: "SYSTEM",
         link: `/dashboard/support/${ticket.id}`,

@@ -84,7 +84,7 @@ export function validateEnv(): void {
   if (warnings.length > 0) {
     const header = `[ENV WARNING] ${warnings.length} production environment variable(s) missing:`;
     const body = warnings.join("\n");
-    console.warn(`\n⚠️  ${header}\n${body}\nSome features (MFA, scheduled tasks, email) may not work.\n`);
+    console.warn(`\n  ${header}\n${body}\nSome features (MFA, scheduled tasks, email) may not work.\n`);
   }
 
   if (missing.length > 0) {
@@ -96,7 +96,7 @@ export function validateEnv(): void {
       throw new Error(`${header}\n${body}\n${footer}`);
     }
 
-    console.warn(`\n⚠️  ${header}\n${body}\n${footer}\n`);
+    console.warn(`\n  ${header}\n${body}\n${footer}\n`);
   }
 
   validated = true;

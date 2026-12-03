@@ -18,7 +18,7 @@ export default function AdminSettingsPage() {
   const [whatsapp, setWhatsapp] = useState("+880 1700-000000");
   const [messenger, setMessenger] = useState("https://m.me/aihaat");
   const [email, setEmail] = useState("support@aihaat.shop");
-  const [announcement, setAnnouncement] = useState("🔥 বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!");
+  const [announcement, setAnnouncement] = useState(" বিশেষ অফার! বিকাশ ও নগদে পেমেন্টে ইনস্ট্যান্ট ডেলিভারি!");
   const [announcementEnabled, setAnnouncementEnabled] = useState(true);
 
   // Commerce Defaults State

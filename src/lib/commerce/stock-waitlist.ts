@@ -193,12 +193,12 @@ export async function notifyWaitingCustomersForProduct(
   }
 
   // 5. Send Admin Telegram Alert
-  const telegramText = `🔔 <b>স্টক এলার্ট নোটিফিকেশন পাঠানো হয়েছে</b>\n\n` +
-    `📦 <b>প্রোডাক্ট:</b> ${product.name}\n` +
-    (selectedVariation ? `🏷️ <b>ভ্যারিয়েন্ট:</b> ${selectedVariation.name}\n` : "") +
-    `📧 <b>ইমেইল:</b> ${channelStats.emailSent} | 🔔 <b>Push:</b> ${channelStats.pushSent} | 📱 <b>WhatsApp:</b> ${channelStats.whatsappQueued} | ✈️ <b>Telegram DM:</b> ${channelStats.telegramSent}\n` +
-    (failedCount > 0 ? `⚠️ <b>ইমেইল ব্যর্থ:</b> ${failedCount} জন\n` : "") +
-    `🕒 <b>সময়:</b> ${new Date().toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}`;
+  const telegramText = ` <b>স্টক এলার্ট নোটিফিকেশন পাঠানো হয়েছে</b>\n\n` +
+    ` <b>প্রোডাক্ট:</b> ${product.name}\n` +
+    (selectedVariation ? ` <b>ভ্যারিয়েন্ট:</b> ${selectedVariation.name}\n` : "") +
+    ` <b>ইমেইল:</b> ${channelStats.emailSent} |  <b>Push:</b> ${channelStats.pushSent} |  <b>WhatsApp:</b> ${channelStats.whatsappQueued} |  <b>Telegram DM:</b> ${channelStats.telegramSent}\n` +
+    (failedCount > 0 ? ` <b>ইমেইল ব্যর্থ:</b> ${failedCount} জন\n` : "") +
+    ` <b>সময়:</b> ${new Date().toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}`;
 
   sendTelegramMessage(telegramText).catch(() => {});
 

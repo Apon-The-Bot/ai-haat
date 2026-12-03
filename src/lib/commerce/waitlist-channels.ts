@@ -83,7 +83,7 @@ export async function dispatchWaitlistChannels(params: {
       const pushRecord = await resolvePushSubForSubscriber(meta, sub.userId);
       if (pushRecord) {
         const pushRes = await sendWebPushNotification(pushRecord.sub, {
-          title: `🔔 স্টক ফিরে এসেছে: ${params.product.name}`,
+          title: ` স্টক ফিরে এসেছে: ${params.product.name}`,
           body: `${varName ? `${varName} — ` : ""}৳${Math.round(priceBDT)} BDT! দ্রুত অর্ডার করতে ট্যাপ করুন।`,
           url: `/product/${encodeURIComponent(params.product.slug)}`,
           icon: "/icons/icon-192.png",
@@ -137,11 +137,11 @@ export async function dispatchWaitlistChannels(params: {
       });
       if (chatId) {
         const tgHtml =
-          `🔔 <b>স্টক ফিরে এসেছে! — AI Haat</b>\n\n` +
-          `📦 <b>প্রোডাক্ট:</b> ${escapeTelegramHtml(params.product.name)}\n` +
-          (varName ? `🏷️ <b>প্ল্যান:</b> ${escapeTelegramHtml(varName)}\n` : "") +
-          `💰 <b>দাম:</b> <b>৳${Math.round(priceBDT)} BDT</b>\n\n` +
-          `🚀 <a href="${params.productUrl}">এখনই অর্ডার করুন</a>`;
+          ` <b>স্টক ফিরে এসেছে! — AI Haat</b>\n\n` +
+          ` <b>প্রোডাক্ট:</b> ${escapeTelegramHtml(params.product.name)}\n` +
+          (varName ? ` <b>প্ল্যান:</b> ${escapeTelegramHtml(varName)}\n` : "") +
+          ` <b>দাম:</b> <b>৳${Math.round(priceBDT)} BDT</b>\n\n` +
+          ` <a href="${params.productUrl}">এখনই অর্ডার করুন</a>`;
         const tgRes = await sendTelegramMessage(tgHtml, { chatId });
         if (tgRes.success) {
           telegramSent++;

@@ -177,8 +177,8 @@ function WalletContent() {
       if (res.ok && data.success) {
         showToast(
           isBn
-            ? `🎉 অভিনন্দন! ${data.creditedBDT} ৳ আপনার ওয়ালেটে যোগ হয়েছে!`
-            : `🎉 Success! ${data.creditedBDT} BDT credited to your wallet!`,
+            ? ` অভিনন্দন! ${data.creditedBDT} ৳ আপনার ওয়ালেটে যোগ হয়েছে!`
+            : ` Success! ${data.creditedBDT} BDT credited to your wallet!`,
           "success"
         );
         setGiftCardCodeInput("");

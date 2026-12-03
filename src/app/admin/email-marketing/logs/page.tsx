@@ -61,12 +61,12 @@ export default function AdminEmailLogsPage() {
 
   const eventTypes = [
     { id: "ALL", label: "All Events" },
-    { id: "CLICKED", label: "🖱️ Clicks" },
-    { id: "OPENED", label: "👁️ Opens" },
-    { id: "SENT", label: "📤 Sent" },
-    { id: "DELIVERED", label: "🟢 Delivered" },
-    { id: "UNSUBSCRIBED", label: "🚫 Unsubscribed" },
-    { id: "FAILED", label: "⚠️ Failed" },
+    { id: "CLICKED", label: " Clicks" },
+    { id: "OPENED", label: " Opens" },
+    { id: "SENT", label: " Sent" },
+    { id: "DELIVERED", label: " Delivered" },
+    { id: "UNSUBSCRIBED", label: " Unsubscribed" },
+    { id: "FAILED", label: " Failed" },
   ];
 
   return (
@@ -207,7 +207,7 @@ export default function AdminEmailLogsPage() {
                     <td className="py-3.5 px-5 text-slate-500 font-mono text-[11px]">
                       {l.url && (
                         <span className="block truncate max-w-xs text-amber-700 font-bold" title={l.url}>
-                          🔗 {l.url}
+                           {l.url}
                         </span>
                       )}
                       {l.ipAddress && (

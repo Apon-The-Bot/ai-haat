@@ -447,7 +447,7 @@ export function QuickCheckoutModal() {
                 <div className="p-4 bg-gradient-to-br from-purple-50 via-pink-50 to-amber-50 rounded-2xl border border-purple-200 text-left space-y-3 max-w-md mx-auto">
                   <div className="flex items-center gap-2 text-purple-700 font-bold text-xs">
                     <Gift className="w-4 h-4 text-purple-600" />
-                    <span>🎁 উপহারের লিঙ্ক প্রস্তুত!</span>
+                    <span> উপহারের লিঙ্ক প্রস্তুত!</span>
                   </div>
                   <p className="text-[11px] text-slate-600">
                     {successOrder.recipientName ? `${successOrder.recipientName}-এর জন্য` : "বন্ধুর জন্য"} উপহারটি প্রস্তুত। নিচের লিঙ্কটি কপি করে অথবা হোয়াটসঅ্যাপে সরাসরি পাঠিয়ে দিন:
@@ -474,7 +474,7 @@ export function QuickCheckoutModal() {
                   </div>
                   <div className="flex gap-2 pt-1">
                     <a
-                      href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`🎁 আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${typeof window !== "undefined" ? window.location.origin : "https://aihaat.shop"}/gift/${successOrder.giftClaimToken}`)}`}
+                      href={`https://api.whatsapp.com/send?text=${encodeURIComponent(` আপনার জন্য একটি বিশেষ উপহার পাঠানো হয়েছে! উপহারটি আনবক্স করুন: ${typeof window !== "undefined" ? window.location.origin : "https://aihaat.shop"}/gift/${successOrder.giftClaimToken}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
@@ -874,14 +874,14 @@ export function QuickCheckoutModal() {
                     <span>অর্ডার প্রসেস হচ্ছে...</span>
                   </div>
                 ) : isCurrentOutOfStock ? (
-                  <span>❌ এই অপশনটি বর্তমানে স্টক আউট</span>
+                  <span> এই অপশনটি বর্তমানে স্টক আউট</span>
                 ) : (
                   <>
                     <Zap className="w-4 h-4 fill-current" />
                     <span>
                       {paymentMethod === "wallet"
-                        ? `⚡ ওয়ালেট থেকে ${formatPrice(totalBDT)} দিয়ে কিনুন`
-                        : `⚡ ${formatPrice(totalBDT)} দিয়ে এখনই কিনুন (বিকাশ/নগদ)`}
+                        ? ` ওয়ালেট থেকে ${formatPrice(totalBDT)} দিয়ে কিনুন`
+                        : ` ${formatPrice(totalBDT)} দিয়ে এখনই কিনুন (বিকাশ/নগদ)`}
                     </span>
                   </>
                 )}

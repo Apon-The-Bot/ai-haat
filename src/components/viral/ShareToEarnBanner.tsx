@@ -57,7 +57,7 @@ export function ShareToEarnBanner({
   };
 
   const handleShareClick = (platform: "whatsapp" | "facebook" | "telegram" | "copy") => {
-    const text = `Hey! AI Haat-এ দারুণ এই এআই টুলটি পেলাম: ${productName} 🔥\nচেক করুন: ${productUrl}`;
+    const text = `Hey! AI Haat-এ দারুণ এই এআই টুলটি পেলাম: ${productName} \nচেক করুন: ${productUrl}`;
 
     if (platform === "whatsapp") {
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");

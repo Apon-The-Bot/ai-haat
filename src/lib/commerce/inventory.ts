@@ -508,14 +508,14 @@ export async function tryAutoFulfillOrder(orderId: string, options?: { exactId: 
 
       // Dispatch Operational Telegram Alert
       await sendTelegramMessage(`
-🎉 <b>অটোমেটিক ইনস্ট্যান্ট ডেলিভারি সম্পন্ন! (Instant Auto-Delivery)</b>
+ <b>অটোমেটিক ইনস্ট্যান্ট ডেলিভারি সম্পন্ন! (Instant Auto-Delivery)</b>
 ━━━━━━━━━━━━━━━━━━━━
-🆔 <b>Order ID:</b> <code>${order.orderNumber}</code>
-👤 <b>ক্রেতা:</b> ${order.customerName} (${order.customerEmail})
-📦 <b>ডেলিভারিকৃত আইটেম:</b> ${claimedDeliveries.map((d) => d.productName).join(", ")}
-🔑 <b>স্টক পুল থেকে অটো ডিসপ্যাচ করা হয়েছে।</b>
-📊 <b>অর্ডার স্ট্যাটাস:</b> ${finalStatus}
-⏰ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
+ <b>Order ID:</b> <code>${order.orderNumber}</code>
+ <b>ক্রেতা:</b> ${order.customerName} (${order.customerEmail})
+ <b>ডেলিভারিকৃত আইটেম:</b> ${claimedDeliveries.map((d) => d.productName).join(", ")}
+ <b>স্টক পুল থেকে অটো ডিসপ্যাচ করা হয়েছে।</b>
+ <b>অর্ডার স্ট্যাটাস:</b> ${finalStatus}
+ <b>সময়:</b> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })}
 ━━━━━━━━━━━━━━━━━━━━
       `).catch(console.error);
 
@@ -718,7 +718,7 @@ export async function runInventoryExpiryCheck() {
 
     if (!alreadyNotified && !isSuppressed) {
       const inAppTitle = isOneDayStage
-        ? `⚠️ জরুরি: আগামীকাল সাবস্ক্রিপশনের মেয়াদ শেষ হচ্ছে (${key.productName})`
+        ? ` জরুরি: আগামীকাল সাবস্ক্রিপশনের মেয়াদ শেষ হচ্ছে (${key.productName})`
         : `সাবস্ক্রিপশনের মেয়াদ শেষ হতে চলেছে (${daysRemaining} দিন বাকি): ${key.productName}`;
 
       const inAppMessage = isOneDayStage
@@ -757,8 +757,8 @@ export async function runInventoryExpiryCheck() {
           renewalUrl,
           vaultUrl: "https://aihaat.shop/dashboard/keys",
           subject: isOneDayStage
-            ? `⚠️ Urgent: Your subscription for ${key.productName} expires Tomorrow!`
-            : `⏳ Reminder: Your subscription for ${key.productName} expires in ${daysRemaining} days`,
+            ? ` Urgent: Your subscription for ${key.productName} expires Tomorrow!`
+            : ` Reminder: Your subscription for ${key.productName} expires in ${daysRemaining} days`,
         }).catch(console.error);
       }
 

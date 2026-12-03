@@ -209,9 +209,9 @@ export function ComparisonView() {
         <div className="flex items-center justify-center gap-2 pt-2 flex-wrap">
           {[
             { id: "all", label: "সবগুলো টুলস" },
-            { id: "text", label: "✍️ টেক্সট ও কোডিং" },
-            { id: "design", label: "🎨 ফটো ও গ্রাফিক্স" },
-            { id: "coding", label: "💻 ডেভেলপার টুলস" },
+            { id: "text", label: " টেক্সট ও কোডিং" },
+            { id: "design", label: " ফটো ও গ্রাফিক্স" },
+            { id: "coding", label: " ডেভেলপার টুলস" },
           ].map((tab) => (
             <button
               key={tab.id}
