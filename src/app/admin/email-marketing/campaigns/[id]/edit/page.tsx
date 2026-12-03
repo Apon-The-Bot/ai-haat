@@ -379,7 +379,7 @@ export default function EditCampaignPage() {
         </div>
 
         {/* Right Preview (5 cols) */}
-        <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs space-y-4 sticky top-20">
+        <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs space-y-4 lg:sticky lg:top-20">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <Eye className="w-4 h-4 text-[#FC5C03]" />
             <h3 className="text-sm font-black text-slate-900">Live Client Preview</h3>

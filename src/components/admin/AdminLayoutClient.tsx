@@ -154,7 +154,7 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
               aria-label="Live orders and alerts"
             >
               <Bell className="w-4 h-4 text-slate-600" />
-              {unreadCount > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#FC5C03] text-white text-[9px] font-black rounded-full flex items-center justify-center animate-pulse">{unreadCount}</span>}
+              {unreadCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#FC5C03] text-white text-[10px] font-black leading-none rounded-full border-2 border-white flex items-center justify-center animate-pulse">{unreadCount > 99 ? "99+" : unreadCount}</span>}
             </Link>
           </Tooltip>
 

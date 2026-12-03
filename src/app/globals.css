@@ -422,3 +422,18 @@ button,
     scroll-snap-type: none;
   }
 }
+
+/* Admin on phones: wide tables scroll sideways. Edge shadows (pure CSS
+   "scroll shadows") hint that more columns exist; they fade at the ends. */
+@media (max-width: 767px) {
+  .admin-content .overflow-x-auto:has(> table) {
+    background:
+      linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center / 24px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.14), transparent) left center / 10px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.14), transparent) right center / 10px 100% no-repeat scroll,
+      #fff;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+}

@@ -368,7 +368,7 @@ export default function CreateCampaignWizardPage() {
       </div>
 
       {/* Step Indicator */}
-      <div className="grid grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
         {[
           { stepNum: 1, title: "1. Campaign Setup", desc: "Sender & Subject" },
           { stepNum: 2, title: "2. Audience Selection", desc: "Filters & Segmentation" },
@@ -792,7 +792,7 @@ export default function CreateCampaignWizardPage() {
           </div>
 
           {/* Right Live Preview Area (5 cols) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs space-y-4 sticky top-20">
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs space-y-4 lg:sticky lg:top-20">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-[#FC5C03]" />
