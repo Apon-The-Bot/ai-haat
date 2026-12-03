@@ -132,7 +132,7 @@ export function ProductCard({ product }: ProductCardProps) {
           onClick={handleWishlist}
           disabled={wishlistBusy}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="pointer-events-auto absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-white/75 text-[#141824] shadow-xs backdrop-blur-md transition-all hover:bg-white hover:text-[#F05123] disabled:opacity-60"
+          className="pointer-events-auto absolute right-2 top-2 z-20 flex h-8 w-8 after:absolute after:-inset-1.5 items-center justify-center rounded-full border border-white/80 bg-white/75 text-[#141824] shadow-xs backdrop-blur-md transition-all hover:bg-white hover:text-[#F05123] disabled:opacity-60"
         >
           <Heart className={`h-4 w-4 ${wishlisted ? "fill-[#F05123] text-[#F05123]" : ""}`} />
         </button>
@@ -185,7 +185,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     key={v.id}
                     type="button"
                     onClick={(e) => handleSelectVariation(e, v)}
-                    className={`min-w-0 flex-1 truncate rounded-full px-1 sm:px-2 py-1 text-[9px] sm:text-[11px] leading-tight transition-all cursor-pointer ${
+                    className={`${idx === 2 ? "hidden sm:block" : ""} min-w-0 flex-1 truncate rounded-full px-1 sm:px-2 py-1.5 sm:py-1 text-[10.5px] sm:text-[11px] leading-tight transition-all cursor-pointer ${
                       isSelected
                         ? "border border-[#F05123] bg-white font-bold text-[#F05123] shadow-[0_0_0_2px_rgba(59,130,246,0.18)]"
                         : "border border-transparent font-semibold text-[#5B6475] hover:text-[#141824]"
@@ -198,10 +198,20 @@ export function ProductCard({ product }: ProductCardProps) {
                 );
               })}
             </div>
+            {/* Phones show 2 chips (narrow shelf cards), sm+ shows 3 — the "+N" pill follows suit. */}
+            {product.variations.length > 2 && (
+              <Link
+                href={productHref}
+                className="sm:hidden shrink-0 rounded-full bg-[#ECEEF2] px-2 py-2 text-[10.5px] font-bold leading-none text-[#4B5563]"
+                aria-label={`${product.variations.length - 2} more options`}
+              >
+                +{product.variations.length - 2}
+              </Link>
+            )}
             {product.variations.length > 3 && (
               <Link
                 href={productHref}
-                className="shrink-0 rounded-full bg-[#ECEEF2] px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-[9px] sm:text-[11px] font-bold leading-none text-[#4B5563] transition-colors hover:bg-[#E2E6ED] hover:text-[#141824]"
+                className="hidden sm:block shrink-0 rounded-full bg-[#ECEEF2] px-2 py-2 sm:px-2.5 sm:py-1.5 text-[10.5px] sm:text-[11px] font-bold leading-none text-[#4B5563] transition-colors hover:bg-[#E2E6ED] hover:text-[#141824]"
                 aria-label={`${product.variations.length - 3} more options`}
               >
                 +{product.variations.length - 3}
@@ -214,7 +224,7 @@ export function ProductCard({ product }: ProductCardProps) {
           {isOutOfStock ? (
             <Link
               href={productHref}
-              className="flex h-9 sm:h-10 w-full items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-3 text-[11px] sm:text-xs font-black text-[#EA580C] shadow-2xs transition-all hover:border-[#F05123]/50 hover:text-[#F05123]"
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-3 text-[11px] sm:text-xs font-black text-[#EA580C] shadow-2xs transition-all hover:border-[#F05123]/50 hover:text-[#F05123]"
               title="স্টক আসলে জানান"
             >
               <Bell className="h-3.5 w-3.5 text-[#EA580C]" />
@@ -225,7 +235,7 @@ export function ProductCard({ product }: ProductCardProps) {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-[#DCE0E8] bg-[#ECEEF2] text-[#141824] transition-colors hover:border-[#F05123]/40 hover:bg-[#FFF2E8] hover:text-[#F05123] cursor-pointer"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#DCE0E8] bg-[#ECEEF2] text-[#141824] transition-all active:scale-95 hover:border-[#F05123]/40 hover:bg-[#FFF2E8] hover:text-[#F05123] cursor-pointer"
                 title="Add to Cart"
                 aria-label={`Add ${product.name} to cart`}
               >
@@ -235,7 +245,7 @@ export function ProductCard({ product }: ProductCardProps) {
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="flex h-9 sm:h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F05123] px-3 text-[11.5px] sm:text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(240,81,35,0.28)] transition-all hover:bg-[#D94116] hover:shadow-[0_6px_16px_rgba(240,81,35,0.38)] cursor-pointer"
+                className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F05123] px-3 text-[12px] sm:text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(240,81,35,0.28)] transition-all active:scale-[0.97] hover:bg-[#D94116] hover:shadow-[0_6px_16px_rgba(240,81,35,0.38)] cursor-pointer"
                 title="1-Click Buy Now"
                 aria-label={`Buy ${product.name} now`}
               >

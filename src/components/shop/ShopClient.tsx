@@ -378,17 +378,18 @@ function ShopContent({
           </div>
 
           {/* Right: Product Count & Sorting */}
-          <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <div className="flex min-w-0 items-center justify-between sm:justify-end gap-3 sm:shrink-0">
             <div className="text-xs font-semibold text-gray-600">
               মোট <span className="text-[#FC5C03] font-bold">{filteredProducts.length}</span> টি
             </div>
 
-            <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
+            <div className="flex min-w-0 min-h-[44px] sm:min-h-0 items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
               <ArrowUpDown className="w-3.5 h-3.5 text-gray-500 shrink-0" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="text-xs font-bold text-[#1A1D26] bg-transparent focus:outline-none cursor-pointer"
+                aria-label="Sort products"
+                className="min-w-0 max-w-[60vw] sm:max-w-none truncate text-xs font-bold text-[#1A1D26] bg-transparent focus:outline-none cursor-pointer"
               >
                 <option value="popular">জনপ্রিয়তা</option>
                 <option value="rating">সর্বোচ্চ রেটিং</option>

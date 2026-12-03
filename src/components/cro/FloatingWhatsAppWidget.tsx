@@ -94,7 +94,7 @@ export function FloatingWhatsAppWidget() {
     <div
       ref={popupRef}
       className={`fixed ${
-        isProductPage || isDashboardPage ? "bottom-20 lg:bottom-6" : "bottom-5 sm:bottom-6"
+        isProductPage || isDashboardPage ? "bottom-20 lg:bottom-6" : "bottom-[calc(var(--store-nav-offset,0px)+1rem)] md:bottom-6"
       } right-4 sm:right-6 z-40 flex flex-col items-end pointer-events-none select-none font-sans`}
     >
       {/* ================= CHAT POPUP WINDOW ================= */}

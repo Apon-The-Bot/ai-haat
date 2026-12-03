@@ -391,3 +391,34 @@ button,
     transition: none !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════
+   STOREFRONT MOBILE TAB BAR
+   The bar renders [data-store-nav]; floating widgets read
+   --store-nav-offset so nothing collides with it.
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --store-nav-offset: 0px;
+}
+
+@media (max-width: 767px) {
+  body:has([data-store-nav]) {
+    --store-nav-offset: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--store-nav-offset);
+  }
+}
+
+/* Horizontal product shelves on phones (home page sections). */
+.shelf-scroller {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.shelf-scroller > * {
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .shelf-scroller {
+    scroll-snap-type: none;
+  }
+}

@@ -8,6 +8,8 @@ import { UserAvatar } from "@/components/admin/UserAvatar";
 import { UserVerificationBadge } from "@/components/UserVerificationBadge";
 import { Logo } from "@/components/Logo";
 import { MobileDrawerMenu } from "@/components/header/MobileDrawerMenu";
+import { MobileSearchSheet } from "@/components/header/MobileSearchSheet";
+import { OPEN_MOBILE_SEARCH_EVENT } from "@/components/header/StoreBottomNav";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
@@ -55,6 +57,13 @@ export function Header() {
     };
   }, [isMobileMenuOpen, isMobileSearchOpen]);
 
+  // The mobile bottom tab bar opens the search sheet through a window event.
+  useEffect(() => {
+    const openSearch = () => setIsMobileSearchOpen(true);
+    window.addEventListener(OPEN_MOBILE_SEARCH_EVENT, openSearch);
+    return () => window.removeEventListener(OPEN_MOBILE_SEARCH_EVENT, openSearch);
+  }, []);
+
   // Close search dropdown on click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -85,6 +94,8 @@ export function Header() {
           p.shortDesc.toLowerCase().includes(searchQuery.toLowerCase())
       ).slice(0, 6)
     : [];
+
+  const trendingSuggestions = products.filter((p) => p.inStock !== false).slice(0, 5);
 
   const handleProductSelect = (slug: string) => {
     setIsSearchFocused(false);
@@ -371,55 +382,19 @@ export function Header() {
         </div>
       </div>
 
-      {/* ================= MOBILE FULL-WIDTH SEARCH OVERLAY ================= */}
-      {isMobileSearchOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs p-4 flex flex-col justify-start animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl p-4 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <h3 className="text-sm font-bold text-[#1A1D26]">Search Digital Products</h3>
-              <button
-                type="button"
-                onClick={() => setIsMobileSearchOpen(false)}
-                aria-label="Close search"
-                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-gray-800 rounded-full bg-gray-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="w-4 h-4 text-[#7A8190] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search ChatGPT, Canva, VPN, Software..."
-                className="w-full py-2.5 pl-10 pr-3 text-sm bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:border-[#FC5C03]"
-              />
-            </form>
-
-            {filteredSearchResults.length > 0 && (
-              <div className="max-h-60 overflow-y-auto divide-y divide-gray-100">
-                {filteredSearchResults.map((prod) => (
-                  <button
-                    key={prod.id}
-                    onClick={() => handleProductSelect(prod.slug)}
-                    className="w-full py-2.5 flex items-center justify-between text-left"
-                  >
-                    <span className="text-xs font-bold text-[#1A1D26] truncate max-w-[200px]">
-                      {prod.name}
-                    </span>
-                    <span className="text-xs font-bold text-[#FC5C03]">
-                      {formatPrice(prod.minPriceBDT)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* ================= MOBILE FULL-SCREEN SEARCH SHEET ================= */}
+      <MobileSearchSheet
+        isOpen={isMobileSearchOpen}
+        onClose={() => setIsMobileSearchOpen(false)}
+        query={searchQuery}
+        setQuery={setSearchQuery}
+        results={filteredSearchResults}
+        suggestions={trendingSuggestions}
+        isBn={isBn}
+        formatPrice={formatPrice}
+        onSelectProduct={handleProductSelect}
+        onSubmit={handleSearchSubmit}
+      />
 
       {/* ================= MOBILE DRAWER MENU (Body Scroll Locked) ================= */}
       <MobileDrawerMenu

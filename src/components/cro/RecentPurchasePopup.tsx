@@ -160,7 +160,7 @@ export function RecentPurchasePopup() {
   if (!mounted || !currentNotification) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 pointer-events-none max-w-[calc(100vw-32px)] sm:max-w-[360px]">
+    <div className="fixed bottom-[calc(var(--store-nav-offset,0px)+1rem)] left-3 md:bottom-6 sm:left-6 z-40 pointer-events-none max-w-[calc(100vw-96px)] sm:max-w-[360px]">
       <AnimatePresence mode="wait">
         {isVisible && (
           <motion.div
@@ -190,7 +190,7 @@ export function RecentPurchasePopup() {
             </Link>
 
             {/* Content Details */}
-            <div className="flex-1 min-w-0 pr-4">
+            <div className="flex-1 min-w-0 pr-6">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-gray-900 truncate">
                   {currentNotification.customerName}
@@ -230,7 +230,7 @@ export function RecentPurchasePopup() {
             <button
               onClick={handleDismiss}
               aria-label="Dismiss notification"
-              className="absolute top-2.5 right-2.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-1 rounded-full transition-colors"
+              className="absolute top-1 right-1 flex h-8 w-8 items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>

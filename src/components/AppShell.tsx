@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { AuthModal } from "@/components/AuthModal";
+import { StoreBottomNav } from "@/components/header/StoreBottomNav";
 import { useQuickCheckout } from "@/context/QuickCheckoutContext";
 import {
   FloatingWhatsAppWidget,
@@ -63,6 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <AuthModal />
       <DeferredQuickCheckout />
       <FloatingWhatsAppWidget />
+      <StoreBottomNav />
     </>
   );
 }
