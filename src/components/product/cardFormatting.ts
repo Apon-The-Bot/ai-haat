@@ -93,6 +93,10 @@ function getCollisionQualifier(variation: Variation): string {
   if (/oem/.test(tail)) return "ওইএম";
   if (/basic|nitro\s*basic/.test(tail)) return "বেসিক";
   if (/boost/.test(tail)) return "বুস্ট";
+  if (/private/.test(tail)) return "প্রাইভেট";
+  if (/k-?12|edu|student/.test(tail)) return "এডু";
+  if (/business|biz/.test(tail)) return "বিজনেস";
+  if (/apple|ios/.test(tail)) return "অ্যাপল";
   const firstWord = tail.replace(/[^a-z0-9\u0980-\u09ff]+/gi, " ").trim().split(/\s+/)[0];
   return firstWord || "";
 }
@@ -119,8 +123,18 @@ export function getVariationLabels(variations: Variation[], lang: "en" | "bn" = 
       if (/team|workspace|seat/.test(tail)) return `${base}·Tm`;
       if (/retail/.test(tail)) return `${base}·Key`;
       if (/oem/.test(tail)) return `${base}·OEM`;
+      if (/private/.test(tail)) return `${base}·Private`;
+      if (/k-?12|edu|student/.test(tail)) return `${base}·Edu`;
+      if (/business|biz/.test(tail)) return `${base}·Biz`;
+      if (/apple|ios/.test(tail)) return `${base}·Apple`;
+      if (/gopay/.test(tail)) return `${base}·GoPay`;
+      if (/invite/.test(tail)) return `${base}·Invite`;
+      if (/coupon|code|cdk/.test(tail)) return `${base}·Code`;
+      // Readable fallback: a whole word (capitalised, max 7 chars), never a 3-letter stub like "pri".
       const firstWord = tail.replace(/[^a-z0-9]+/gi, " ").trim().split(/\s+/)[0];
-      return firstWord ? `${base}·${firstWord.slice(0, 3)}` : base;
+      return firstWord
+        ? `${base}·${firstWord.charAt(0).toUpperCase()}${firstWord.slice(1, 7)}`
+        : base;
     }
     const qualifier = getCollisionQualifier(v);
     if (!qualifier || qualifier.toLowerCase() === base.toLowerCase()) return base;

@@ -29,6 +29,10 @@ const MIN_INTERVAL_MS = 12000; // 12 seconds
 const MAX_INTERVAL_MS = 25000; // 25 seconds
 const MUTE_DURATION_ON_DISMISS_MS = 10 * 60 * 1000; // 10 minutes mute if dismissed manually
 
+/** Phones have little screen to spare: start later and show less often. */
+const isPhoneViewport = () =>
+  typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
 export function RecentPurchasePopup() {
   const { language } = useLanguage();
   const { formatPrice } = useCurrency();
@@ -74,8 +78,9 @@ export function RecentPurchasePopup() {
       }
     }
 
+    const phoneFactor = isPhoneViewport() ? 2 : 1;
     const randomDelay = Math.floor(
-      Math.random() * (MAX_INTERVAL_MS - MIN_INTERVAL_MS + 1) + MIN_INTERVAL_MS
+      (Math.random() * (MAX_INTERVAL_MS - MIN_INTERVAL_MS + 1) + MIN_INTERVAL_MS) * phoneFactor
     );
 
     nextTimerRef.current = setTimeout(() => {
@@ -113,8 +118,11 @@ export function RecentPurchasePopup() {
       })
       .catch(() => {});
 
-    // Initial warm-up delay before showing the very first popup (4-7 seconds)
-    const initialDelay = Math.floor(Math.random() * 3000 + 4000);
+    // Initial warm-up delay before the first popup: 4-7s on desktop, 15-20s on phones
+    // so it never competes with the first screen.
+    const initialDelay = isPhoneViewport()
+      ? Math.floor(Math.random() * 5000 + 15000)
+      : Math.floor(Math.random() * 3000 + 4000);
     const initialTimer = setTimeout(() => {
       if (poolRef.current.length === 0) return;
       // Check mute

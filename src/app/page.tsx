@@ -10,6 +10,7 @@ import {
   buildHowToOrderJsonLd,
 } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
+import { toCardProducts } from "@/lib/commerce/card-product";
 
 // ISR: served from cache, catalog snapshot refreshed every 5 minutes.
 export const revalidate = 300;
@@ -77,7 +78,8 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
       />
 
-      <HomePageClient initialProducts={products} />
+      {/* Listing UI only needs card fields; full descriptions stay server-side. */}
+      <HomePageClient initialProducts={toCardProducts(products)} />
     </>
   );
 }

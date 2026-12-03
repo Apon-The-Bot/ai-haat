@@ -36,11 +36,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none">
+      {/* Phones: top of the screen, clear of the tab bar / buy bar. md+: bottom-right as before. */}
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top,0px))] z-[70] flex flex-col gap-2 pointer-events-none md:inset-x-auto md:top-auto md:bottom-6 md:right-6"
+      >
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all transform translate-y-0 animate-in fade-in slide-in-from-bottom-5 duration-200 ${
+            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all transform translate-y-0 animate-in fade-in slide-in-from-top-3 md:slide-in-from-bottom-5 duration-200 ${
               toast.type === "success"
                 ? "bg-white border-brand-primary/30 text-brand-dark shadow-brand-primary/10"
                 : toast.type === "error"
@@ -57,10 +62,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {toast.type === "info" && (
               <Info className="w-5 h-5 text-blue-400 shrink-0" />
             )}
-            <span className="pr-2">{toast.message}</span>
+            <span className="min-w-0 flex-1 pr-1 line-clamp-2">{toast.message}</span>
             <button
+              type="button"
               onClick={() => removeToast(toast.id)}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label="Dismiss notification"
+              className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 hover:text-gray-600 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>

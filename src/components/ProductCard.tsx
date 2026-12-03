@@ -10,6 +10,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useQuickCheckout } from "@/context/QuickCheckoutContext";
 import { SafeImage } from "@/components/SafeImage";
+import { tapHaptic } from "@/utils/haptics";
 import {
   getAccessLabel,
   getVariationLabels,
@@ -53,18 +54,23 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isOutOfStock) addToCart(product, selectedVariation, 1);
+    if (isOutOfStock) return;
+    tapHaptic();
+    addToCart(product, selectedVariation, 1);
   };
 
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isOutOfStock) openQuickCheckout(product, selectedVariation);
+    if (isOutOfStock) return;
+    tapHaptic();
+    openQuickCheckout(product, selectedVariation);
   };
 
   const handleSelectVariation = (e: React.MouseEvent, v: Variation) => {
     e.preventDefault();
     e.stopPropagation();
+    tapHaptic(6);
     setSelectedVariation(v);
   };
 
@@ -193,7 +199,18 @@ export function ProductCard({ product }: ProductCardProps) {
                     title={v.name}
                     aria-label={`Select ${v.name}`}
                   >
-                    {variationLabels[idx]}
+                    {(() => {
+                      // "1M·Private" → duration on top, qualifier beneath, so neither gets truncated.
+                      const [base, qualifier] = variationLabels[idx].split("·");
+                      return qualifier ? (
+                        <span className="flex flex-col items-center leading-[1.05]">
+                          <span className="truncate max-w-full">{base}</span>
+                          <span className="truncate max-w-full text-[9px] sm:text-[9.5px] font-semibold opacity-80">{qualifier}</span>
+                        </span>
+                      ) : (
+                        variationLabels[idx]
+                      );
+                    })()}
                   </button>
                 );
               })}

@@ -87,7 +87,7 @@ function LoginForm() {
         <div>
           <Link
             href="/"
-            className="text-xs font-semibold text-slate-500 hover:text-[#FC5C03] transition-colors"
+            className="inline-flex min-h-[44px] items-center px-3 text-xs font-semibold text-slate-500 hover:text-[#FC5C03] transition-colors"
           >
             ← স্টোরফ্রন্টে ফিরে যান
           </Link>

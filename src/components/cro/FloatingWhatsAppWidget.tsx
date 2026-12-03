@@ -12,6 +12,8 @@ interface QuickActionChip {
   message: string;
 }
 
+const WA_SEEN_KEY = "aihaat_wa_seen";
+
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801712345678";
 
 const QUICK_CHIPS: QuickActionChip[] = [
@@ -52,6 +54,12 @@ export function FloatingWhatsAppWidget() {
 
   useEffect(() => {
     setMounted(true);
+    // Once a visitor has opened the chat, stop nagging with the badge and teaser.
+    try {
+      if (localStorage.getItem(WA_SEEN_KEY)) setHasInteracted(true);
+    } catch {
+      // Private browsing: just show the default state.
+    }
   }, []);
 
   // Close popup if user clicks outside
@@ -242,23 +250,31 @@ export function FloatingWhatsAppWidget() {
           onClick={() => {
             setIsOpen((prev) => !prev);
             setHasInteracted(true);
+            try {
+              localStorage.setItem(WA_SEEN_KEY, "1");
+            } catch {
+              // Ignore storage errors.
+            }
           }}
           aria-label="Open WhatsApp live support"
-          className="relative group w-14 h-14 rounded-full bg-gradient-to-tr from-[#25D366] to-[#128C7E] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.6)] hover:scale-110 active:scale-95 transition-all duration-300"
+          className="relative group w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-tr from-[#25D366] to-[#128C7E] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.6)] hover:scale-110 active:scale-95 transition-all duration-300"
         >
           {/* Pulsating Ping Ring */}
-          <span className="absolute -inset-1 rounded-full bg-[#25D366] opacity-30 animate-ping pointer-events-none" />
+          {/* Desktop only: a constant ping on phones pulls the eye away from products. */}
+          {!hasInteracted && (
+            <span className="hidden md:block absolute -inset-1 rounded-full bg-[#25D366] opacity-30 animate-ping pointer-events-none" />
+          )}
 
           {/* Icon Toggle */}
           {isOpen ? (
             <X className="w-7 h-7 text-white" />
           ) : (
             <>
-              <MessageCircle className="w-7 h-7 fill-white text-white" />
-              {/* Notification Badge Dot */}
-              <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white flex items-center justify-center text-[8px] font-black text-white">
+              <MessageCircle className="w-6 h-6 md:w-7 md:h-7 fill-white text-white" />
+              {/* Notification badge until the visitor has opened the chat once */}
+              {!hasInteracted && <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white flex items-center justify-center text-[8px] font-black text-white">
                 1
-              </span>
+              </span>}
             </>
           )}
         </button>

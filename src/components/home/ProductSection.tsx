@@ -11,6 +11,13 @@ import { useLanguage } from "@/context/LanguageContext";
 
 const HOME_SECTION_CARD_LIMIT = 12;
 
+/** Matches ProductCard's out-of-stock rule (product flag or its default plan). */
+const isCardOutOfStock = (p: Product) => p.inStock === false || p.variations?.[0]?.inStock === false;
+
+/** Buyable products first; Array.prototype.sort is stable, so curated order is kept within each group. */
+const inStockFirst = (list: Product[]) =>
+  [...list].sort((a, b) => Number(isCardOutOfStock(a)) - Number(isCardOutOfStock(b)));
+
 interface ProductSectionProps {
   id?: string;
   title: string;
@@ -28,6 +35,7 @@ export function ProductSection({
 }: ProductSectionProps) {
   const { language } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
+  const orderedProducts = React.useMemo(() => inStockFirst(products || []), [products]);
   const trackedRef = useRef(false);
 
   useEffect(() => {
@@ -38,7 +46,7 @@ export function ProductSection({
         if (entry.isIntersecting && !trackedRef.current) {
           trackedRef.current = true;
           try {
-            const analyticsItems = products.slice(0, 12).map((p, i) => sanitizeItem({
+            const analyticsItems = orderedProducts.slice(0, HOME_SECTION_CARD_LIMIT).map((p, i) => sanitizeItem({
               id: p.id, name: p.name, category: p.category,
               price: p.minPriceBDT, quantity: 1, index: i,
               listId: `home_${categoryKey}`, listName: title,
@@ -52,7 +60,7 @@ export function ProductSection({
     );
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
-  }, [products, categoryKey, title]);
+  }, [products, orderedProducts, categoryKey, title]);
 
   if (!products || products.length === 0) return null;
   const seeAllHref = viewAllLink || `/shop?category=${encodeURIComponent(categoryKey)}`;
@@ -89,7 +97,7 @@ export function ProductSection({
         className="shelf-scroller no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto scroll-px-3 px-3 pb-1 md:mx-0 md:grid md:grid-cols-3 md:gap-3.5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5 2xl:grid-cols-6"
       >
         {/* Cap rendered cards per section for mobile speed; "See All" links to the full catalog. */}
-        {products.slice(0, HOME_SECTION_CARD_LIMIT).map((product) => (
+        {orderedProducts.slice(0, HOME_SECTION_CARD_LIMIT).map((product) => (
           <div key={product.id} role="listitem" className="w-[46%] min-[420px]:w-[40%] sm:w-[31%] shrink-0 md:w-auto">
             <ProductCard product={product} />
           </div>

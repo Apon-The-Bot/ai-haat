@@ -31,6 +31,8 @@ import { ShareToEarnBanner } from "@/components/viral/ShareToEarnBanner";
 import { ProductAeoSection, resolveProductFaqs } from "@/components/product/ProductAeoSection";
 import { WaitlistMultiChannelForm } from "@/components/product/WaitlistMultiChannelForm";
 import { OutOfStockAlternatives } from "@/components/product/OutOfStockAlternatives";
+import { VariationPicker } from "@/components/product/VariationPicker";
+import { tapHaptic } from "@/utils/haptics";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -144,11 +146,13 @@ export function ProductDetailClient({ product, aeoFaqs, imageAlt }: ProductDetai
   };
 
   const handleAddToCart = () => {
+    // CartContext already confirms with a toast; a second one here stacked two on phones.
     addToCart(product, selectedVariation, quantity);
-    showToast(`${product.name} কার্টে যোগ করা হয়েছে!`, "success");
+    tapHaptic();
   };
 
   const handleBuyNow = () => {
+    tapHaptic();
     openQuickCheckout(product, selectedVariation, quantity);
   };
 
@@ -379,79 +383,13 @@ export function ProductDetailClient({ product, aeoFaqs, imageAlt }: ProductDetai
               </div>
             </div>
 
-            {/* 5. INTERACTIVE VARIATION SELECTOR CARDS */}
-            <div className="space-y-2.5 pt-1">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-extrabold text-[#1A1D26] uppercase tracking-wider block">
-                  প্যাকেজ / প্ল্যান নির্বাচন করুন:
-                </label>
-                <span className="text-[11px] text-gray-500 font-medium">
-                  {product.variations?.length || 1}টি ভ্যারিয়েন্ট উপলব্ধ
-                </span>
-              </div>
-
-              {/* Variation Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {(product.variations || []).map((v) => {
-                  const isSelected = selectedVariation.id === v.id;
-                  const isVarOutOfStock = v.inStock === false;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => setSelectedVariation(v)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all relative flex flex-col justify-between cursor-pointer ${
-                        isSelected
-                          ? "border-[#FC5C03] bg-gradient-to-br from-[#FFF9F5] to-[#FFF2E8] text-[#1A1D26] shadow-xs ring-2 ring-[#FC5C03]/80"
-                          : isVarOutOfStock
-                          ? "border-rose-200/80 bg-rose-50/30 text-gray-600 hover:border-rose-300"
-                          : "border-[#E8E8EE] bg-white text-[#1A1D26] hover:border-orange-200 hover:bg-orange-50/20"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-1 mb-1.5">
-                        <span className={`text-xs font-bold leading-snug ${
-                          isSelected ? "text-[#FC5C03]" : isVarOutOfStock ? "text-gray-500" : "text-[#1A1D26]"
-                        }`}>
-                          {v.name}
-                        </span>
-                        {isSelected ? (
-                          <span className="w-4 h-4 rounded-full bg-[#FC5C03] text-white flex items-center justify-center shrink-0 shadow-xs">
-                            <Check className="w-2.5 h-2.5" />
-                          </span>
-                        ) : isVarOutOfStock ? (
-                          <span className="text-[9.5px] font-bold px-1.5 py-0.5 bg-rose-100 text-rose-700 rounded border border-rose-200 shrink-0">
-                            স্টক আউট
-                          </span>
-                        ) : v.stockCount !== undefined && v.stockCount > 0 && v.stockCount <= 5 ? (
-                          <span className="text-[9.5px] font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded border border-amber-300 shrink-0">
-                            {v.stockCount} টি বাকি
-                          </span>
-                        ) : (
-                          <span className="w-4 h-4 rounded-full border border-gray-300 shrink-0" />
-                        )}
-                      </div>
-
-                      <div className="flex items-baseline gap-2 mt-1">
-                        <span className="text-sm font-black text-[#FC5C03]">
-                          {formatPrice(v.priceBDT)}
-                        </span>
-                        {v.originalPriceBDT && v.originalPriceBDT > v.priceBDT && (
-                          <span className="text-[10px] text-gray-400 line-through font-semibold">
-                            {formatPrice(v.originalPriceBDT)}
-                          </span>
-                        )}
-                      </div>
-
-                      {v.description && (
-                        <p className="text-[10.5px] text-[#7A8190] mt-1.5 line-clamp-2 leading-relaxed">
-                          {v.description}
-                        </p>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            {/* 5. INTERACTIVE VARIATION SELECTOR (compact on phones) */}
+            <VariationPicker
+              variations={product.variations || []}
+              selectedId={selectedVariation.id}
+              onSelect={setSelectedVariation}
+              formatPrice={formatPrice}
+            />
 
             {/* 6. Quantity Selector */}
             <div className="flex items-center justify-between pt-1 border-t border-gray-100">
