@@ -265,14 +265,14 @@ function ShopContent({
 
           {/* Centered Instant Search Pill */}
           <div className="w-full max-w-[540px] mx-auto pt-2">
-            <div className="relative flex items-center w-full bg-white rounded-2xl border border-[#E8E8EE] shadow-sm focus-within:border-[#FC5C03] focus-within:ring-3 focus-within:ring-[#FC5C03]/15 transition-all">
+            <div className="relative flex items-center w-full bg-white rounded-2xl border border-[#E8E8EE] shadow-sm focus-within:border-[#FC5C03] focus-within:ring-2 focus-within:ring-[#FC5C03]/15 transition-all">
               <Search className="w-4 h-4 text-[#7A8190] ml-4 shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="প্রোডাক্ট নাম, ক্যাটাগরি বা টুল সার্চ করুন (যেমন: ChatGPT, Canva, VPN, ভিপিএন)..."
-                className="w-full py-3 pl-3 pr-3 text-xs sm:text-sm text-[#1A1D26] placeholder-[#7A8190] focus:outline-none rounded-2xl"
+                className="min-w-0 w-full py-3 pl-2.5 pr-3 bg-transparent text-xs sm:text-sm text-[#1A1D26] placeholder-[#7A8190] outline-none focus:outline-none focus-visible:outline-none rounded-2xl"
               />
               {searchQuery && (
                 <button
