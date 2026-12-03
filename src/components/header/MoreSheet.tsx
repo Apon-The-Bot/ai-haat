@@ -19,6 +19,7 @@ import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { supportWhatsAppUrl } from "@/lib/contact";
+import { CUSTOMER_MORE_MENU } from "@/lib/navigation/more-menu";
 
 interface MoreSheetProps {
   isOpen: boolean;
@@ -45,21 +46,23 @@ export function MoreSheet({ isOpen, onClose }: MoreSheetProps) {
   const { currency, setCurrency } = useCurrency();
   const { language, setLanguage } = useLanguage();
   const isBn = language === "bn";
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
   if (!isOpen || typeof document === "undefined") return null;
 
   return createPortal(
     <div className="md:hidden fixed inset-0 z-[60] flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={isBn ? "আরো" : "More"}>
       <button type="button" aria-label={isBn ? "বন্ধ করুন" : "Close"} onClick={onClose} className="absolute inset-0 bg-black/40" />
-      <div className="relative rounded-t-3xl bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 shadow-2xl">
+      <div className="relative flex max-h-[85vh] flex-col rounded-t-3xl bg-white pt-3 shadow-2xl">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#E8E8EE]" />
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex shrink-0 items-center justify-between px-4">
           <h2 className="text-[16px] font-extrabold text-[#1A1D26]">{isBn ? "সব মেনু ও শর্টকাট" : "Menu & shortcuts"}</h2>
           <button type="button" onClick={onClose} aria-label={isBn ? "বন্ধ করুন" : "Close"} className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-[#4B5563]">
             <X className="h-4 w-4" />
           </button>
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
         <div className="mb-3 grid grid-cols-3 gap-2">
           <Tile onClick={() => { onClose(); setIsCartOpen(true); }}>
             <span className="relative">
@@ -89,6 +92,34 @@ export function MoreSheet({ isOpen, onClose }: MoreSheetProps) {
           })}
         </div>
 
+        {user && (
+          <div className="mb-3 space-y-4">
+            {CUSTOMER_MORE_MENU.map((group) => (
+              <section key={group.key} aria-label={isBn ? group.titleBn : group.title}>
+                <h3 className="mb-1.5 px-1 text-[11px] font-extrabold uppercase tracking-wider text-[#7A8190]">
+                  {isBn ? group.titleBn : group.title}
+                </h3>
+                <ul className="divide-y divide-[#F1F2F5] overflow-hidden rounded-2xl border border-[#E8E8EE] bg-white">
+                  {[...group.items].sort(byName).map((item) => (
+                    <li key={item.href + item.name}>
+                      <Link
+                        href={item.href}
+                        onClick={onClose}
+                        className="flex min-h-[46px] items-center justify-between px-4 text-[14px] font-semibold text-[#1A1D26] active:bg-[#FFF2E8]"
+                      >
+                        <span>{isBn ? item.nameBn : item.name}</span>
+                        <span aria-hidden="true" className="text-[#B0B5C0]">›</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+
+        </div>
+        <div className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-2">
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F8F9FB] p-2.5">
           <div className="flex items-center gap-2 text-[12px] font-bold text-[#4B5563]">
             <Globe className="h-4 w-4 text-[#FC5C03]" />
@@ -110,6 +141,7 @@ export function MoreSheet({ isOpen, onClose }: MoreSheetProps) {
               ))}
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>,
