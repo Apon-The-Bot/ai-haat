@@ -35,10 +35,6 @@ function LoginForm() {
         {/* Brand Header */}
         <div className="flex flex-col items-center space-y-3">
           <Logo size="md" showSubtitle={true} />
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFF2E8] text-[#FC5C03] border border-[#FFE0CC] rounded-full text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Secure Authentication</span>
-          </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             লগইন অথবা একাউন্ট তৈরি
           </h1>

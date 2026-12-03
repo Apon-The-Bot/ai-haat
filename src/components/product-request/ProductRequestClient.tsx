@@ -292,10 +292,6 @@ export function ProductRequestClient() {
         
         {/* ================= HEADER SECTION ================= */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#FFF2E8] border border-[#FFD9C2] text-[#FC5C03] rounded-full text-xs font-bold uppercase tracking-wider mb-3 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>কাস্টম সোর্সিং ও প্রি-অর্ডার পোর্টাল</span>
-          </div>
           <h1 className="text-2xl sm:text-4xl font-black text-[#1A1D26] tracking-tight">
             প্রোডাক্ট রিকোয়েস্ট ও কাস্টম হাব
           </h1>

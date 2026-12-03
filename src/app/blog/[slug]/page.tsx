@@ -213,10 +213,6 @@ export default async function BlogDetailPage({ params }: Props) {
 
         {/* Call to Action Card */}
         <div className="p-6 sm:p-8 bg-gradient-to-br from-[#1A1D26] to-[#0F172A] rounded-3xl text-white space-y-4 shadow-xl border border-slate-800">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FC5C03]/20 border border-[#FC5C03]/40 rounded-full text-[#FC5C03] text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AI Haat Official Store</span>
-          </div>
           <h3 className="text-xl sm:text-2xl font-black">
             প্রিমিয়াম এআই ও সফটওয়্যার সাবস্ক্রিপশন কিনতে চান?
           </h3>

@@ -92,7 +92,6 @@ export function GiftCardsClient() {
                 <span className="text-xs font-black tracking-widest uppercase bg-white/20 px-3 py-1 rounded-full backdrop-blur-xs">
                   AI Haat Digital Card
                 </span>
-                <Sparkles className="w-5 h-5 text-amber-300" />
               </div>
 
               <div className="space-y-1 my-auto">

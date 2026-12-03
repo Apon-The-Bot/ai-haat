@@ -95,10 +95,6 @@ export default function DashboardNotificationsPage() {
       {/* Header Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-3xl border border-[#E8E8EE] p-5 sm:p-7 shadow-2xs">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFF2E8] text-[#FC5C03] text-xs font-bold rounded-full uppercase tracking-wider mb-2 border border-[#FFE4D6]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Activity Feed</span>
-          </div>
           <h1 className="text-xl sm:text-2xl font-black text-[#1A1D26] tracking-tight">
             {isBn ? "ইনবক্স ও নোটিফিকেশন" : "Notifications & Alerts"}
           </h1>

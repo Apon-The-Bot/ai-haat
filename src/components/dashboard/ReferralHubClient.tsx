@@ -195,10 +195,6 @@ export function ReferralHubClient() {
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FC5C03]/20 border border-[#FC5C03]/40 rounded-full text-xs font-black uppercase tracking-wider text-[#FF8540]">
-              <Sparkles className="w-3.5 h-3.5 text-[#FC5C03]" />
-              <span>{isBn ? "ভাইরাল রেফারেল অ্যান্ড রিওয়ার্ডস প্রোগ্রাম" : "Viral Referral & Milestone Rewards"}</span>
-            </div>
             <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
               {isBn ? (
                 <>

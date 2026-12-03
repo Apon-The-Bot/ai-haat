@@ -91,10 +91,6 @@ export function RewardsClubView() {
       <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-amber-950 text-white p-6 sm:p-8 relative overflow-hidden shadow-lg border border-amber-500/20">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>AI Haat Loyalty Rewards Club</span>
-            </div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">
               <span>{balance.toLocaleString()}</span>
               <span className="text-amber-400 text-lg sm:text-2xl font-bold">কয়েন</span>

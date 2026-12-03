@@ -243,10 +243,6 @@ function ShopContent({
       <div className="w-full bg-gradient-to-b from-[#FFF2E8] via-[#FFF9F5] to-[#F8FAFC] border-b border-[#E8E8EE] pt-8 sm:pt-12 pb-8 sm:pb-10">
         <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto text-center space-y-3">
           
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#FC5C03]/20 shadow-2xs text-[#FC5C03] text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>অফিসিয়াল ও প্রিমিয়াম ডিজিটাল টুলস</span>
-          </div>
 
           <h1 className="text-2xl sm:text-4xl font-black text-[#1A1D26] tracking-tight">
             {heading || "সব ডিজিটাল প্রোডাক্ট ও সাবস্ক্রিপশন"}

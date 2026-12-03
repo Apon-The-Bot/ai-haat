@@ -85,10 +85,6 @@ export function FloatingOfferBar() {
             {/* Left/Center Promotional Messaging */}
             <div className="flex-1 flex items-center justify-center sm:justify-start flex-wrap gap-x-2.5 gap-y-1">
               {/* Badge */}
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#FC5C03] text-white font-black text-[10px] tracking-wider uppercase shadow-sm">
-                <Sparkles className="w-3 h-3 text-amber-200 animate-spin-slow" />
-                {isBn ? "স্পেশাল অফার" : "FLASH SALE"}
-              </span>
 
               {/* Offer Text */}
               <p className="font-medium text-gray-200 text-[11px] sm:text-xs">

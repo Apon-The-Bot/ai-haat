@@ -293,7 +293,6 @@ export function ProductDetailClient({ product: renderedProduct, aeoFaqs, imageAl
               {/* Category Badge over Top-Right */}
               <div className="absolute top-6 right-6 z-10">
                 <span className="px-3 py-1.5 bg-[#1A1D26]/90 backdrop-blur-md text-white text-[11px] font-bold rounded-xl shadow-sm flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-[#FC5C03]" />
                   {product.category}
                 </span>
               </div>

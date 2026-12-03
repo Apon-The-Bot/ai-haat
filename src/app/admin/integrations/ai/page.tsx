@@ -97,10 +97,6 @@ export default function AdminAiGatewaySettingsPage() {
               Back to Product Editor
             </Link>
             <div className="mt-2 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FC5C03]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FC5C03]">
-                <Sparkles className="h-3.5 w-3.5" />
-                AI Gateway &amp; SEO/AEO/GEO
-              </span>
             </div>
             <h1 className="mt-2 text-2xl font-black tracking-tight text-slate-900">
               AI API Gateway &amp; Writing Settings
