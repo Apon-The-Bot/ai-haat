@@ -104,24 +104,32 @@ export function InstallAppBanner() {
     <div
       role="dialog"
       aria-label={isBn ? "অ্যাপ ইনস্টল করুন" : "Install the AI Haat app"}
-      className="md:hidden fixed inset-x-3 z-40 animate-slide-up bottom-[calc(var(--store-nav-offset,0px)+0.75rem)]"
+      className="md:hidden fixed inset-x-3 z-40 mx-auto max-w-sm animate-slide-up bottom-[calc(var(--store-nav-offset,0px)+0.5rem)]"
     >
-      <div className="flex items-center gap-3 rounded-2xl border border-[#E8E8EE] bg-white p-3 pr-2 shadow-[0_12px_32px_-8px_rgba(26,29,38,0.25)]">
-        <Image src="/icons/icon-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-extrabold leading-tight text-[#1A1D26]">
+      <div className="relative flex items-center gap-2.5 rounded-2xl border border-[#E8E8EE] bg-white py-2.5 pl-2.5 pr-3 shadow-[0_10px_28px_-10px_rgba(26,29,38,0.3)]">
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label={isBn ? "বন্ধ করুন" : "Dismiss"}
+          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full text-[#9CA3AF] hover:text-[#4B5563] active:bg-gray-100"
+        >
+          <X className="h-3 w-3" />
+        </button>
+        <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-lg" />
+        <div className="min-w-0 flex-1 pr-4">
+          <p className="truncate text-[13px] font-extrabold leading-tight text-[#1A1D26]">
             {isBn ? "AI Haat অ্যাপ হিসেবে রাখুন" : "Get the AI Haat app"}
           </p>
-          <p className="mt-0.5 text-[12px] leading-snug text-[#7A8190]">
+          <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-[#6B7280]">
             {mode === "ios" ? (
               <>
-                {isBn ? "নিচের" : "Tap"} <Share2 className="inline h-3.5 w-3.5 -mt-0.5 text-[#FC5C03]" />{" "}
+                {isBn ? "নিচের" : "Tap"} <Share2 className="inline h-3 w-3 -mt-0.5 text-[#FC5C03]" />{" "}
                 {isBn ? "শেয়ার চেপে “Add to Home Screen” দিন" : "Share, then “Add to Home Screen”"}
               </>
             ) : isBn ? (
               "হোম স্ক্রিন থেকে এক ট্যাপে অর্ডার ও ট্র্যাকিং"
             ) : (
-              "One tap to shop & track orders from your home screen"
+              "One tap to shop and track orders"
             )}
           </p>
         </div>
@@ -129,20 +137,12 @@ export function InstallAppBanner() {
           <button
             type="button"
             onClick={install}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FE7113] to-[#FC5C03] px-4 text-[13px] font-bold text-white active:scale-95"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FE7113] to-[#FC5C03] px-5 text-[14px] font-bold text-white shadow-[0_6px_16px_-6px_rgba(252,92,3,0.6)] active:scale-95"
           >
             <Download className="h-4 w-4" />
             {isBn ? "ইনস্টল" : "Install"}
           </button>
         )}
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={isBn ? "বন্ধ করুন" : "Dismiss"}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#7A8190] active:bg-gray-100"
-        >
-          <X className="h-4 w-4" />
-        </button>
       </div>
     </div>
   );
