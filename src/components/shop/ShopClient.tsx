@@ -323,7 +323,8 @@ function ShopContent({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="প্রোডাক্ট নাম, ক্যাটাগরি বা টুল সার্চ করুন (যেমন: ChatGPT, Canva, VPN, ভিপিএন)..."
-                className="min-w-0 w-full py-3 pl-2.5 pr-3 bg-transparent text-xs sm:text-sm text-[#1A1D26] placeholder-[#7A8190] outline-none focus:outline-none focus-visible:outline-none rounded-2xl"
+                data-own-focus
+              className="min-w-0 w-full py-3 pl-2.5 pr-3 bg-transparent text-xs sm:text-sm text-[#1A1D26] placeholder-[#7A8190] outline-none rounded-2xl"
               />
               {searchQuery && (
                 <button

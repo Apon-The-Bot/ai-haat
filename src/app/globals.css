@@ -54,7 +54,7 @@ body {
 }
 
 /* Keep focus visible across mouse, touch, and keyboard input. */
-:where(a, button, input, select, textarea, summary, [role="button"]):focus-visible {
+:where(a, button, input, select, textarea, summary, [role="button"]):focus-visible:not([data-own-focus]) {
   outline: 3px solid color-mix(in srgb, var(--primary-orange) 72%, white);
   outline-offset: 3px;
 }
@@ -437,4 +437,10 @@ button,
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
   }
+}
+
+/* Search fields draw their own focus ring on the wrapper; the generic outline would double it. */
+[data-own-focus]:focus,
+[data-own-focus]:focus-visible {
+  outline: none;
 }
