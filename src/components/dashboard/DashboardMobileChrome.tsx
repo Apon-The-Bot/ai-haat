@@ -115,53 +115,41 @@ export function DashboardMobileChrome({
         </div>
       </div>
 
-      {/* Mobile Bottom Navigation (< lg) */}
+      {/* Section chips (< lg). The site-wide StoreBottomNav stays at the bottom on every
+          customer page, so dashboard sections live up here, one tap away. */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8E8EE] shadow-up-md"
-        style={{ paddingBottom: "max(4px, env(safe-area-inset-bottom, 0px))" }}
-        aria-label={isBn ? "প্রধান নেভিগেশন" : "Customer mobile navigation"}
+        className="lg:hidden -mx-3 mb-4 flex items-center gap-1.5 overflow-x-auto scroll-px-3 px-3 scrollbar-none"
+        aria-label={isBn ? "ড্যাশবোর্ড সেকশন" : "Dashboard sections"}
       >
-        <div className="flex items-center justify-around px-1 pt-1">
-          {bottomTabs.map((tab) => {
+        {bottomTabs
+          .filter((tab) => tab.href !== "#more")
+          .map((tab) => {
             const Icon = tab.icon;
             const active = isTabActive(tab);
-            const isMore = tab.href === "#more";
-            const label = isBn ? tab.nameBn : tab.name;
-
-            if (isMore) {
-              return (
-                <button
-                  key={tab.href}
-                  type="button"
-                  onClick={() => setIsMoreOpen(true)}
-                  className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-2 min-w-[56px] rounded-xl transition-colors cursor-pointer ${
-                    active ? "text-[#FC5C03]" : "text-gray-500 active:text-gray-700"
-                  }`}
-                  aria-label={label}
-                >
-                  <MoreHorizontal className="w-5 h-5" />
-                  <span className="text-[10px] font-bold leading-none">{label}</span>
-                </button>
-              );
-            }
-
             return (
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-2 min-w-[56px] rounded-xl transition-colors ${
-                  active ? "text-[#FC5C03]" : "text-gray-500 active:text-gray-700"
-                }`}
-                aria-label={label}
                 aria-current={active ? "page" : undefined}
+                className={`flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold transition-colors active:scale-[0.97] ${
+                  active
+                    ? "bg-[#FC5C03] text-white shadow-2xs"
+                    : "bg-white text-slate-700 border border-[#E8E8EE]"
+                }`}
               >
-                <Icon className="w-5 h-5" />
-                <span className="text-[10px] font-bold leading-none">{label}</span>
-                {active && <span className="w-1 h-1 rounded-full bg-[#FC5C03] mt-0.5" />}
+                <Icon className="h-4 w-4" />
+                <span>{isBn ? tab.nameBn : tab.name}</span>
               </Link>
             );
           })}
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsMoreOpen(true)}
+          className="flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-3.5 text-xs font-bold text-white active:scale-[0.97] cursor-pointer"
+        >
+          <MoreHorizontal className="h-4 w-4" />
+          <span>{isBn ? "আরও" : "More"}</span>
+        </button>
       </nav>
 
       {/* Scrollable All-Features Bottom Sheet (< lg) */}

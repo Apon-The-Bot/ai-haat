@@ -18,7 +18,6 @@ export const OPEN_MOBILE_SEARCH_EVENT = "aihaat:open-mobile-search";
  */
 const HIDDEN_PREFIXES = [
   "/product/",
-  "/dashboard",
   "/admin",
   "/staff",
   "/checkout",
@@ -67,6 +66,7 @@ export function StoreBottomNav() {
 
   const isHome = pathname === "/";
   const isShop = pathname === "/shop" || pathname.startsWith("/shop/");
+  const isAccount = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
   const cartCount = totalItems > 99 ? "99+" : String(totalItems);
 
   return (
@@ -122,9 +122,12 @@ export function StoreBottomNav() {
         </button>
 
         {user ? (
-          <Link href="/dashboard" className={tabClass(false)}>
-            <UserAvatar name={user.name} email={user.email} image={user.avatar} size="xs" />
-            <TabLabel active={false}>{isBn ? "অ্যাকাউন্ট" : "Account"}</TabLabel>
+          <Link href="/dashboard" className={tabClass(isAccount)} aria-current={isAccount ? "page" : undefined}>
+            <span className={`rounded-full ${isAccount ? "ring-2 ring-[#FC5C03] ring-offset-1" : ""}`}>
+              <UserAvatar name={user.name} email={user.email} image={user.avatar} size="xs" />
+            </span>
+            <TabLabel active={isAccount}>{isBn ? "অ্যাকাউন্ট" : "Account"}</TabLabel>
+            <ActivePill active={isAccount} />
           </Link>
         ) : (
           <button type="button" onClick={() => openLoginModal()} className={tabClass(false)}>

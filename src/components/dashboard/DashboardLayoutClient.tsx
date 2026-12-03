@@ -35,7 +35,7 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
     return () => { document.body.style.overflow = ""; };
   }, [isMoreOpen]);
 
-  // ──── BOTTOM NAVIGATION TABS (5 primary tabs) ────
+  // ──── PRIMARY SECTION TABS (mobile section chips) ────
   const bottomTabs: NavEntry[] = [
     { name: "Home", nameBn: "হোম", href: "/dashboard", icon: LayoutDashboard },
     { name: "Orders", nameBn: "অর্ডার", href: "/dashboard/orders", icon: ShoppingBag },
@@ -129,7 +129,7 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
   return (
     <div className="dashboard-shell py-4 sm:py-6 lg:py-8">
       {/* Main content area — add bottom padding on mobile for bottom nav */}
-      <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto space-y-4 sm:space-y-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+      <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto space-y-4 sm:space-y-6 pb-6 lg:pb-0">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
