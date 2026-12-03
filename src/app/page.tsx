@@ -10,6 +10,8 @@ import {
   buildHowToOrderJsonLd,
 } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
+import { buildFaqPageJsonLd } from "@/lib/seo";
+import { HOME_FAQS } from "@/lib/seo/home-faq";
 import { toCardProducts } from "@/lib/commerce/card-product";
 
 // Price and stock must always be live from the server: no ISR/page caching here.
@@ -76,6 +78,10 @@ export default async function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildFaqPageJsonLd(HOME_FAQS)) }}
       />
 
       {/* Listing UI only needs card fields; full descriptions stay server-side. */}

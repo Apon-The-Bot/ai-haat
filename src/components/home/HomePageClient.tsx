@@ -4,6 +4,7 @@ import React from "react";
 import { Hero } from "@/components/home/Hero";
 import { ProductSection } from "@/components/home/ProductSection";
 import { HowToOrder } from "@/components/home/HowToOrder";
+import { HomeFaq } from "@/components/home/HomeFaq";
 import { Partners } from "@/components/home/Partners";
 import { HOMEPAGE_SECTIONS } from "@/data/products";
 import { useProducts } from "@/context/ProductsContext";
@@ -60,6 +61,9 @@ export function HomePageClient({ initialProducts }: { initialProducts?: Product[
           );
         })}
       </div>
+
+      {/* 2b. VISIBLE FAQ (also in FAQPage JSON-LD) */}
+      <HomeFaq />
 
       {/* 3. HOMEPAGE HOW TO ORDER SECTION */}
       <HowToOrder />

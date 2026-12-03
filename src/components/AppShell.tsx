@@ -9,6 +9,7 @@ import { AuthModal } from "@/components/AuthModal";
 import { StoreBottomNav } from "@/components/header/StoreBottomNav";
 import { InstallAppBanner } from "@/components/pwa/InstallAppBanner";
 import { GeoLocalePopup } from "@/components/geo/GeoLocalePopup";
+import { WebMcpTools } from "@/components/agent/WebMcpTools";
 import { useQuickCheckout } from "@/context/QuickCheckoutContext";
 import {
   FloatingWhatsAppWidget,
@@ -69,6 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <StoreBottomNav />
       <InstallAppBanner />
       <GeoLocalePopup />
+      <WebMcpTools />
     </>
   );
 }

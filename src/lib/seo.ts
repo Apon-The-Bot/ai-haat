@@ -152,8 +152,32 @@ export function buildProductListJsonLd(
     itemListElement: items.map((p, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
-      url: `${SITE_URL}/product/${encodeURIComponent(p.slug)}`,
-      name: p.name,
+      item: {
+        "@type": "Product",
+        name: p.name,
+        url: `${SITE_URL}/product/${encodeURIComponent(p.slug)}`,
+        description: p.shortDesc || undefined,
+        offers: {
+          "@type": "Offer",
+          price: p.minPriceBDT,
+          priceCurrency: "BDT",
+          availability: p.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+          url: `${SITE_URL}/product/${encodeURIComponent(p.slug)}`,
+        },
+      },
+    })),
+  };
+}
+
+/** FAQPage markup for questions that are answered visibly on the page. */
+export function buildFaqPageJsonLd(items: Array<{ question: string; answer: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   };
 }

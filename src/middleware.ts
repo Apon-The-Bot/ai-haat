@@ -9,6 +9,25 @@ import { isSameOriginMutation } from "@/lib/security/csrf";
  */
 export function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
+
+  // Homepage for agents: Markdown on request, and Link headers that point to the agent-readable indexes.
+  if (pathname === "/") {
+    const accept = req.headers.get("accept") || "";
+    if (accept.includes("text/markdown")) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/api/agent/home";
+      const rewritten = NextResponse.rewrite(url);
+      rewritten.headers.set("Vary", "Accept");
+      return rewritten;
+    }
+    const res = NextResponse.next();
+    res.headers.set(
+      "Link",
+      '</llms.txt>; rel="describedby"; type="text/markdown", </api/agent/home>; rel="alternate"; type="text/markdown"'
+    );
+    res.headers.set("Vary", "Accept");
+    return res;
+  }
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     const requestHeaders = new Headers(req.headers);
     requestHeaders.set("x-admin-path", pathname + req.nextUrl.search);
@@ -35,6 +54,7 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
     "/api/admin/:path*",
     "/admin/:path*",
   ],
