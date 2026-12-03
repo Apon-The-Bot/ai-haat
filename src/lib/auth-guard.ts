@@ -152,3 +152,14 @@ export async function requireRecentMfa(maxAgeMinutes: number = 10): Promise<MfaA
   
   return mfa;
 }
+
+/**
+ * Guest-aware variant of requireAuth for order creation.
+ * - No session: returns null (guest checkout).
+ * - Session present: returns exactly what requireAuth returns, so banned/suspended accounts are still blocked.
+ */
+export async function optionalAuth(): Promise<AuthResult | null | NextResponse> {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) return null;
+  return requireAuth();
+}

@@ -212,7 +212,8 @@ export function QuickCheckoutModal() {
   const handleQuickSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
-    if (!user?.id) {
+    // Guests may pay by gateway with their email; wallet payment needs an account.
+    if (!user?.id && paymentMethod === "wallet") {
       resumeAfterLogin(product, selectedVariation ?? undefined, quantity);
       return;
     }

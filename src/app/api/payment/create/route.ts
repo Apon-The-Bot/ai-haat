@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { requireAuth } from "@/lib/auth-guard";
+import { optionalAuth } from "@/lib/auth-guard";
 import { isSameOriginMutation } from "@/lib/security/csrf";
 import { randomUUID } from "node:crypto";
 import { checkFeatureEntitlement } from "@/lib/user-control/user-control-service";
@@ -32,9 +32,10 @@ function parseBilling(value: unknown, fallback?: { name?: string; phone?: string
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const auth = await requireAuth();
+  // Guests (no session) may pay for their own guest order; they cannot top up wallets or use EPS yet.
+  const auth = await optionalAuth();
   if (auth instanceof NextResponse) return auth;
-  const { user } = auth;
+  const user = auth ? auth.user : null;
   if (!isSameOriginMutation(req)) {
     return NextResponse.json({ error: "Cross-site request forgery blocked" }, { status: 403 });
   }
@@ -87,8 +88,17 @@ export async function POST(req: Request) {
     let payableAmount = 0;
 
     // 1. Derive authoritative payable amount
+    if (!user && isTopup) {
+      return NextResponse.json({ success: false, message: "Please sign in to top up your wallet." }, { status: 401 });
+    }
+    if (!user && epsEnabled) {
+      return NextResponse.json({ success: false, message: "Please sign in to pay with EPS." }, { status: 401 });
+    }
+
     if (!isTopup) {
-      const entitlement = await checkFeatureEntitlement(user.id, "SHOPPING_PURCHASE", { action: "PURCHASE" });
+      const entitlement = user
+        ? await checkFeatureEntitlement(user.id, "SHOPPING_PURCHASE", { action: "PURCHASE" })
+        : { allowed: true, reason: undefined as string | undefined };
       if (!entitlement.allowed) {
         return NextResponse.json({ success: false, message: entitlement.reason }, { status: 403 });
       }
@@ -102,7 +112,8 @@ export async function POST(req: Request) {
         },
       });
 
-      if (!orderRecord || orderRecord.userId !== user.id) {
+      const ownsOrder = user ? orderRecord?.userId === user.id : orderRecord?.userId == null;
+      if (!orderRecord || !ownsOrder) {
         return NextResponse.json(
           { success: false, message: "Order not found." },
           { status: 404 }
@@ -141,9 +152,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const cleanEmail = user.email.trim().toLowerCase();
+    const cleanEmail = user ? user.email.trim().toLowerCase() : (typeof body.customerEmail === "string" ? body.customerEmail.trim().toLowerCase() : "");
     const cleanPhone = (typeof customerPhone === "string" && customerPhone.trim()) || "01700000000";
-    const cleanName = (typeof customerName === "string" && customerName.trim()) || user.name || "Customer";
+    const cleanName = (typeof customerName === "string" && customerName.trim()) || user?.name || "Customer";
 
     if (epsEnabled) {
       if (!body.billing || typeof body.billing !== "object") {
@@ -157,6 +168,7 @@ export async function POST(req: Request) {
       if (!storeId?.trim() || !merchantId?.trim() || transactionTypeId !== 1) {
         return NextResponse.json({ success: false, message: "EPS payments are unavailable." }, { status: 503 });
       }
+      if (!user) return NextResponse.json({ success: false, message: "Please sign in to pay with EPS." }, { status: 401 });
       const result = await initializeEpsAttempt({
         reference: currentOrderId,
         userId: user.id,
@@ -195,7 +207,7 @@ export async function POST(req: Request) {
       metadata: {
         orderId: currentOrderId,
         email: cleanEmail,
-        userId: user.id,
+        userId: user?.id ?? null,
         ...(isTopup ? { type: "WALLET_TOPUP" } : {}),
       },
     };

@@ -1,4 +1,4 @@
-import { requireAuth, requireAdminMfa } from "@/lib/auth-guard";
+import { requireAuth, requireAdminMfa, optionalAuth } from "@/lib/auth-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAllOrders, saveOrder, updateOrderStatus, findOrderByNumberOrPhone } from "@/lib/orders-db";
@@ -560,10 +560,11 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth();
+  // Signed-in customers use the full flow. No session means guest checkout (no account, no renewals/gifts).
+  const auth = await optionalAuth();
   if (auth instanceof NextResponse) return auth;
-  const { user } = auth;
-  const customerEmail = user.email.trim().toLowerCase();
+  const user = auth ? auth.user : null;
+  let customerEmail = user ? user.email.trim().toLowerCase() : "";
   // CSRF Defense
   if (!isSameOriginMutation(req)) {
     return NextResponse.json({ error: "Cross-site request forgery blocked" }, { status: 403 });
@@ -614,9 +615,20 @@ export async function POST(req: NextRequest) {
     }
 
     // 0. Server-Enforced Feature Entitlement & Account Restriction Check
-    const entitlement = await checkFeatureEntitlement(user.id, "SHOPPING_PURCHASE", {
-      action: "PURCHASE",
-    });
+    if (!user) {
+      const guestEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().toLowerCase() : "";
+      if (guestEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail)) {
+        return NextResponse.json({ error: "A valid email is required for guest checkout." }, { status: 400 });
+      }
+      if (isRenewal || renewedFromOrderId || renewedFromKeyId || isGift) {
+        return NextResponse.json({ error: "Please sign in to renew or gift a product." }, { status: 401 });
+      }
+      customerEmail = guestEmail;
+    }
+
+    const entitlement = user
+      ? await checkFeatureEntitlement(user.id, "SHOPPING_PURCHASE", { action: "PURCHASE" })
+      : { allowed: true, reason: undefined as string | undefined };
     if (!entitlement.allowed) {
       return NextResponse.json(
         { error: entitlement.reason || "Order placement is currently restricted for your account." },
@@ -626,6 +638,7 @@ export async function POST(req: NextRequest) {
 
     let previousOrderId: string | null = null;
     if (isRenewal || renewedFromOrderId || renewedFromKeyId) {
+      if (!user) return NextResponse.json({ error: "Please sign in to renew a product." }, { status: 401 });
       const previousOrder = await prisma.order.findFirst({
         where: {
           userId: user.id,
@@ -675,7 +688,7 @@ export async function POST(req: NextRequest) {
       id: generatedNumber,
       orderNumber: generatedNumber,
       customerName,
-      userId: user.id,
+      userId: user?.id ?? undefined,
       customerEmail,
       customerPhone,
       items: quote.items,
@@ -725,7 +738,7 @@ export async function POST(req: NextRequest) {
           data: {
             id: generatedNumber,
             orderNumber: generatedNumber,
-            userId: user.id,
+            userId: user?.id ?? null,
             customerName,
             customerEmail,
             ...(advertisingConsent && advertisingConsent.expiresAt > now ? {
@@ -825,7 +838,7 @@ export async function POST(req: NextRequest) {
     // 3.0b Auto-sync checkout phone/location into customer profile (non-blocking)
     try {
       const cleanPhone = typeof customerPhone === "string" ? customerPhone.trim() : "";
-      if (cleanPhone && cleanPhone.length <= 30 && prisma.user?.updateMany) {
+      if (user && cleanPhone && cleanPhone.length <= 30 && prisma.user?.updateMany) {
         await prisma.user.updateMany({
           where: { id: user.id, OR: [{ phone: null }, { phone: "" }] },
           data: { phone: cleanPhone },
@@ -835,7 +848,7 @@ export async function POST(req: NextRequest) {
       const bCountry = (body.billing?.country || body.country || "").trim();
       const bState = (body.billing?.state || body.state || "").trim();
       const bZip = (body.billing?.postcode || body.zipCode || "").trim();
-      if ((bCity || bCountry || bState || bZip) && prisma.siteSetting?.findUnique) {
+      if (user && (bCity || bCountry || bState || bZip) && prisma.siteSetting?.findUnique) {
         const key = `user_profile_ext:${user.id}`;
         const row = await prisma.siteSetting.findUnique({ where: { key } });
         const cur = row?.value ? JSON.parse(row.value) : {};
@@ -900,7 +913,7 @@ export async function POST(req: NextRequest) {
         eventType: NOTIFICATION_EVENTS.ORDER_CREATED,
         entityType: "ORDER",
         entityId: generatedNumber,
-        userId: user.id,
+        userId: user?.id ?? undefined,
         recipientEmail: customerEmail,
         recipientPhone: customerPhone,
         dedupeKey: `order_created_${generatedNumber}`,

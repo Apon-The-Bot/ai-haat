@@ -353,8 +353,8 @@ function CheckoutContent() {
   const handlePlaceOrder = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // 1. Direct Login check
-    if (!user) {
+    // 1. Guests may pay by gateway (email required); wallet payment needs an account.
+    if (!user && paymentMethod === "wallet") {
       openLoginModal(window.location.pathname + window.location.search);
       return;
     }
@@ -552,7 +552,7 @@ function CheckoutContent() {
           body: JSON.stringify({
             orderId: realOrderId,
             amountBDT: finalTotalBDT,
-            customerEmail: user.email,
+            customerEmail: cleanEmail,
           }),
         });
 
@@ -593,7 +593,7 @@ function CheckoutContent() {
             metadata: {
               deliveryMethod,
               deliveryDestination: effectiveDeliveryHandle,
-              userId: user.id,
+              userId: user?.id ?? null,
             },
           }),
         });

@@ -102,7 +102,11 @@ for (const target of ["https://evil.test", "//evil.test", "/\\evil.test", "/x/..
 }
 const common = {
   "next/server": server,
-  "@/lib/auth-guard": { requireAuth, requireAdminMfa: async () => JsonResponse.json({}, { status: 401 }) },
+  "@/lib/auth-guard": {
+    requireAuth,
+    optionalAuth: async () => (session?.user?.email ? requireAuth() : null),
+    requireAdminMfa: async () => JsonResponse.json({}, { status: 401 }),
+  },
   "@/lib/security/csrf": { isSameOriginMutation: (request) => request.headers.get("origin") === "https://aihaat.shop" },
   "@/lib/rate-limit": { checkRateLimit: () => ({ allowed: true }), getClientIp: () => "fixture" },
   "@/lib/user-control/user-control-service": { checkFeatureEntitlement: async () => ({ allowed: true }) },
@@ -180,14 +184,19 @@ const giftCards = loadModule("../src/app/api/gift-cards/create/route.ts", {
 session = undefined;
 await assert.rejects(() => checkout.default({ searchParams: Promise.resolve({ coupon: "SAVE", renewal: "true" }) }),
   { message: "/login?callbackUrl=%2Fcheckout%3Fcoupon%3DSAVE%26renewal%3Dtrue" });
-assert.equal((await orders.POST(request({}))).status, 401);
-assert.equal((await payment.POST(request({ orderId: order.id }))).status, 401);
+// Guest checkout: no session is allowed, but an email is required and guests cannot renew or pay for account orders.
+assert.equal((await orders.POST(request({}))).status, 400);
+assert.equal((await payment.POST(request({ orderId: order.id }))).status, 404);
+assert.equal((await orders.POST(request({ customerEmail: "guest@example.test", customerName: "Guest", customerPhone: "01700000000", items: [{}], isRenewal: true, renewedFromOrderId: "x" }))).status, 401);
+assert.equal((await orders.POST(request({ customerEmail: "guest@example.test", customerName: "Guest", customerPhone: "01700000000", items: [{}] }))).status, 200);
+assert.equal(createdOrder.userId, null);
+assert.equal(createdOrder.customerEmail, "guest@example.test");
+assert.equal(gatewayCalls, 0);
 assert.equal((await delivery.POST(request({}))).status, 401);
 assert.equal((await giftCards.POST(request({ amountBDT: 50 }))).status, 401);
 assert.equal((await gifts.GET(request({}), { params: Promise.resolve({ token: "fixture" }) })).status, 401);
 assert.equal((await gifts.POST(request({}), { params: Promise.resolve({ token: "fixture" }) })).status, 401);
 assert.equal(gatewayCalls, 0);
-assert.equal(createdOrder, undefined);
 
 session = { user: { id: "fixture", role: "USER", email: "buyer@example.test" } };
 assert.equal(await checkout.default({ searchParams: Promise.resolve({}) }), "checkout fixture");
