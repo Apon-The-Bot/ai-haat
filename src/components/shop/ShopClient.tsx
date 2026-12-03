@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, ArrowUpDown, RefreshCw, X, Sparkles, ChevronDown } from "@/components/animated-icons/lucide";
+import { Search, SlidersHorizontal, RefreshCw, X, Sparkles, ChevronDown } from "@/components/animated-icons/lucide";
 import { ProductCard } from "@/components/ProductCard";
 import { PRODUCTS, CATEGORIES } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -340,78 +340,64 @@ function ShopContent({
       {/* 3. TOOLBAR: PRICE PRESETS, COUNT, SORTING, ACTIVE FILTER CHIPS */}
       <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto pt-6 pb-4 space-y-3">
         
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E8E8EE] shadow-2xs">
-          
-          {/* Left: Price Range Preset Chips */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-bold text-gray-500 mr-1 hidden sm:inline">
-              দাম ফিল্টার:
-            </span>
+        {/* One-line toolbar: scrollable price chips on the left, count and sort on the right. */}
+        <div className="flex items-center gap-2 rounded-2xl border border-[#E8E8EE] bg-white p-2 shadow-2xs sm:p-2.5">
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overscroll-x-contain">
             {PRICE_PRESETS.map((preset, idx) => {
               const isSelected = selectedPresetIndex === idx;
               const label =
                 preset.min === 0 && preset.max === Infinity
-                  ? "All Prices"
+                  ? "সব দাম"
                   : preset.min === 0
-                  ? `Under ${formatPrice(preset.max)}`
+                  ? `${formatPrice(preset.max)} নিচে`
                   : preset.max === Infinity
                   ? `${formatPrice(preset.min)}+`
-                  : `${formatPrice(preset.min)} - ${formatPrice(preset.max)}`;
+                  : `${formatPrice(preset.min)}–${formatPrice(preset.max)}`;
 
               return (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handlePresetSelect(idx)}
-                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
-                    isSelected
-                      ? "bg-[#1A1D26] text-white shadow-xs"
-                      : "bg-gray-100 text-[#7A8190] hover:bg-gray-200 hover:text-[#1A1D26]"
+                  aria-pressed={isSelected}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                    isSelected ? "bg-[#1A1D26] text-white" : "text-[#4B5563] hover:bg-gray-100"
                   }`}
                 >
                   {label}
                 </button>
               );
             })}
-
-            {/* Custom Price Range Toggle */}
             <button
               type="button"
               onClick={() => setIsPriceFilterOpen(!isPriceFilterOpen)}
-              className="text-xs font-bold text-[#FC5C03] hover:underline px-2 py-1 flex items-center gap-1"
+              aria-expanded={isPriceFilterOpen}
+              className={`flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                isPriceFilterOpen ? "bg-[#FFF2E8] text-[#FC5C03]" : "text-[#FC5C03] hover:bg-[#FFF2E8]"
+              }`}
             >
-              <span>কাস্টম রেঞ্জ</span>
-              <ChevronDown
-                className={`w-3 h-3 transition-transform ${
-                  isPriceFilterOpen ? "rotate-180" : ""
-                }`}
-              />
+              <span>কাস্টম</span>
+              <ChevronDown className={`h-3 w-3 transition-transform ${isPriceFilterOpen ? "rotate-180" : ""}`} />
             </button>
           </div>
 
-          {/* Right: Product Count & Sorting */}
-          <div className="flex min-w-0 items-center justify-between sm:justify-end gap-3 sm:shrink-0">
-            <div className="text-xs font-semibold text-gray-600">
-              মোট <span className="text-[#FC5C03] font-bold">{filteredProducts.length}</span> টি
-            </div>
-
-            <div className="flex min-w-0 min-h-[44px] sm:min-h-0 items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
-              <ArrowUpDown className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Sort products"
-                className="min-w-0 max-w-[60vw] sm:max-w-none truncate text-xs font-bold text-[#1A1D26] bg-transparent focus:outline-none cursor-pointer"
-              >
-                <option value="popular">জনপ্রিয়তা</option>
-                <option value="rating">সর্বোচ্চ রেটিং</option>
-                <option value="price-low">দাম: কম থেকে বেশি (Price: Low-High)</option>
-                <option value="price-high">দাম: বেশি থেকে কম (Price: High-Low)</option>
-                <option value="newest">নতুন প্রোডাক্ট</option>
-              </select>
-            </div>
+          <div className="flex shrink-0 items-center gap-2 border-l border-[#E8E8EE] pl-2">
+            <span className="text-[11px] font-semibold tabular-nums text-[#7A8190]">
+              {filteredProducts.length} টি
+            </span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort products"
+              className="max-w-[110px] truncate bg-transparent text-xs font-bold text-[#1A1D26] focus:outline-none cursor-pointer"
+            >
+              <option value="popular">জনপ্রিয়</option>
+              <option value="rating">রেটিং</option>
+              <option value="price-low">দাম ↑</option>
+              <option value="price-high">দাম ↓</option>
+              <option value="newest">নতুন</option>
+            </select>
           </div>
-
         </div>
 
         {/* Custom Price Range Slider Drawer (Collapsible) */}
