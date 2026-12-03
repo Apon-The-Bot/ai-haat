@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { optionalAuth } from "@/lib/auth-guard";
+import { getActivePaymentProvider } from "@/lib/payments/provider-registry";
 import { isSameOriginMutation } from "@/lib/security/csrf";
 import { randomUUID } from "node:crypto";
 import { checkFeatureEntitlement } from "@/lib/user-control/user-control-service";
@@ -57,7 +58,9 @@ export async function POST(req: Request) {
     const baseUrl = process.env.PIPRAPAY_BASE_URL;
     const apiKey = process.env.PIPRAPAY_API_KEY;
 
-    const epsEnabled = process.env.EPS_PAYMENT_ENABLED === "true";
+    // Admin-selected active provider (one at a time). EPS is used only when selected AND enabled by env.
+    const activeProvider = await getActivePaymentProvider();
+    const epsEnabled = activeProvider === "EPS" && process.env.EPS_PAYMENT_ENABLED === "true";
     if (!epsEnabled && (!baseUrl || !apiKey)) {
       return NextResponse.json(
         { success: false, message: "Payment gateway is not configured." },

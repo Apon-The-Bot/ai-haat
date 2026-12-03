@@ -110,6 +110,7 @@ const common = {
   "@/lib/security/csrf": { isSameOriginMutation: (request) => request.headers.get("origin") === "https://aihaat.shop" },
   "@/lib/rate-limit": { checkRateLimit: () => ({ allowed: true }), getClientIp: () => "fixture" },
   "@/lib/user-control/user-control-service": { checkFeatureEntitlement: async () => ({ allowed: true }) },
+  "@/lib/payments/provider-registry": { getActivePaymentProvider: async () => "PIPRAPAY" },
 };
 const request = (body, origin = "https://aihaat.shop") => new Request("https://aihaat.shop/api/fixture", {
   method: "POST",
@@ -218,6 +219,7 @@ assert.equal(gatewayCalls, 1);
 let epsCalls = 0;
 const epsPayment = loadModule("../src/app/api/payment/create/route.ts", {
   ...common,
+  "@/lib/payments/provider-registry": { getActivePaymentProvider: async () => "EPS" },
   "node:crypto": await import("node:crypto"),
   "@/lib/prisma": { prisma: { order: { findFirst: async () => order } } },
   [epsModule]: { initializeEpsAttempt: async (params) => {

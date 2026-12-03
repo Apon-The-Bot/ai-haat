@@ -128,6 +128,7 @@ export const adminNavigation: AdminNavigationGroup[] = [
         { name: "Reports & Insights", href: "/admin/reports", icon: TrendingUp },
         { name: "Payment Reconciliation", href: "/admin/reconciliation", icon: Wallet },
         { name: "EPS Payments", href: "/admin/eps-payments", icon: Wallet },
+        { name: "Payment Provider", href: "/admin/payment-provider", icon: Wallet },
         { name: "Demand & Waitlist", href: "/admin/demand", icon: ListChecks },
       ],
     },
