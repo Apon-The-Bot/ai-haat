@@ -8,6 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { listStaffToolsForUser } from "@/lib/staff-access";
 import { StaffBottomNav } from "@/components/staff/StaffBottomNav";
+import { StaffMenuSheet } from "@/components/staff/StaffMenuSheet";
 
 export const metadata: Metadata = {
   title: "Staff Workspace",
@@ -37,7 +38,9 @@ export default async function StaffLayout({ children }: { children: ReactNode })
               Staff Workspace
             </span>
           </div>
-          <nav className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
+          <StaffMenuSheet tools={tools} />
+          <nav className="hidden items-center gap-2 md:flex">
             <Link
               href="/staff"
               className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-[#FC5C03] hover:text-[#FC5C03]"
@@ -59,6 +62,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
               Storefront
             </Link>
           </nav>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-8">
