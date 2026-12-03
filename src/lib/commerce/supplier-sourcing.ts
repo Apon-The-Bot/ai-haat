@@ -10,6 +10,7 @@ import {
 } from "@/lib/provider-pricing";
 import { PROVIDER_BOT_HANDLES } from "@/lib/provider-pricing-shared";
 import { invalidateMetaCatalogCache } from "@/lib/seo/meta-feed";
+import { notifyWaitingCustomersForProduct } from "@/lib/commerce/stock-waitlist";
 
 export interface RankedSupplierCandidate {
   mappingId: string;
@@ -138,7 +139,7 @@ export async function loadSnapshotPriceMap(): Promise<Map<string, number | null>
 }
 
 export async function recalculateProductsCheapestPricing(productIds: string[]) {
-  if (productIds.length === 0) return;
+  if (productIds.length === 0) return { updated: 0, restockedAlerts: [] as Array<{ productId: string; variationId?: string | null; count: number }> };
   const uniqueIds = Array.from(new Set(productIds));
   const [products, snapshotMap, snapshotPriceMap, settings] = await Promise.all([
     prisma.product.findMany({
@@ -157,10 +158,13 @@ export async function recalculateProductsCheapestPricing(productIds: string[]) {
     getProviderPricingSettings(),
   ]);
 
+  const restockTargets: Array<{ productId: string; variationId: string | null }> = [];
+
   for (const product of products) {
     const varPrices: number[] = [];
     let anyVarInStock = false;
     let firstWinningCostBdt: number | null = null;
+    let triggeredVariationRestock = false;
 
     for (const v of product.variations) {
       const varMappings = product.productSuppliers.filter((s) => s.variationId === v.id);
@@ -177,6 +181,10 @@ export async function recalculateProductsCheapestPricing(productIds: string[]) {
         const anySupInStock = candidates.some((c) => c.inStock);
         const varInStock = v.fulfillmentType === "AUTO_STOCK" ? localCount > 0 || anySupInStock : v.inStock || anySupInStock;
         if (varInStock) anyVarInStock = true;
+        if (!v.inStock && varInStock) {
+          restockTargets.push({ productId: product.id, variationId: v.id });
+          triggeredVariationRestock = true;
+        }
 
         const nextPrice = winning?.sellingPriceBdt && winning.sellingPriceBdt > 0 ? winning.sellingPriceBdt : v.priceBDT;
         const nextCost = winning && winning.costBdt > 0 ? winning.costBdt : v.costPriceBDT;
@@ -209,6 +217,10 @@ export async function recalculateProductsCheapestPricing(productIds: string[]) {
       }
     }
 
+    if (!product.inStock && anyVarInStock && !triggeredVariationRestock) {
+      restockTargets.push({ productId: product.id, variationId: null });
+    }
+
     if (varPrices.length > 0) {
       const minP = Math.min(...varPrices);
       const maxP = Math.max(...varPrices);
@@ -224,4 +236,17 @@ export async function recalculateProductsCheapestPricing(productIds: string[]) {
     }
   }
   invalidateMetaCatalogCache();
+
+  const restockedAlerts: Array<{ productId: string; variationId?: string | null; count: number }> = [];
+  for (const target of restockTargets) {
+    try {
+      const res = await notifyWaitingCustomersForProduct(target.productId, target.variationId);
+      if (res.count > 0) {
+        restockedAlerts.push({ productId: target.productId, variationId: target.variationId, count: res.count });
+      }
+    } catch (err) {
+      console.error("[AutoRestock Waitlist Notify Error]:", err);
+    }
+  }
+  return { updated: uniqueIds.length, restockedAlerts };
 }

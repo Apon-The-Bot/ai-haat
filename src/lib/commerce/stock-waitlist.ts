@@ -1,13 +1,22 @@
 import { prisma } from "@/lib/prisma";
-import { sendBackInStockEmail } from "@/lib/email-service";
 import { sendTelegramMessage } from "@/utils/telegram";
 import { logAdminAudit } from "@/lib/audit-logger";
+import { dispatchWaitlistChannels } from "@/lib/commerce/waitlist-channels";
+import {
+  readWaitlistChannelMeta,
+  savePushSubscriptionRecord,
+  saveWaitlistChannelMeta,
+} from "@/lib/commerce/waitlist-store";
+import { getTelegramBotUsername, normalizeTelegramUsername } from "@/lib/notifications/waitlist-telegram";
+import type { WebPushSubscriptionInput } from "@/lib/notifications/web-push";
 
 const SITE_URL = process.env.NEXTAUTH_URL || "https://aihaat.shop";
 
 export interface StockWaitlistSubscriptionInput {
   email: string;
   phone?: string | null;
+  telegramUsername?: string | null;
+  pushSubscription?: WebPushSubscriptionInput | null;
   productId: string;
   variationId?: string | null;
   userId?: string | null;
@@ -78,11 +87,29 @@ export async function subscribeToStockWaitlist(data: StockWaitlistSubscriptionIn
     });
   }
 
+  const tgBotUsername = await getTelegramBotUsername().catch(() => null);
+  const existingMeta = await readWaitlistChannelMeta(subscription.id);
+  const cleanTg = normalizeTelegramUsername(data.telegramUsername);
+  if (cleanTg || existingMeta.telegramUsername) {
+    await saveWaitlistChannelMeta(subscription.id, {
+      ...existingMeta,
+      telegramUsername: cleanTg || existingMeta.telegramUsername,
+    });
+  }
+  if (data.pushSubscription?.endpoint && data.pushSubscription?.keys?.p256dh && data.pushSubscription?.keys?.auth) {
+    await savePushSubscriptionRecord({
+      subscription: data.pushSubscription,
+      userId: data.userId || null,
+      waitlistId: subscription.id,
+    });
+  }
+
   return {
     success: true,
     subscription,
     productName: product.name,
     variationName,
+    telegramBotUsername: tgBotUsername,
   };
 }
 
@@ -141,48 +168,22 @@ export async function notifyWaitingCustomersForProduct(
     ? product.image
     : `${SITE_URL}${product.image?.startsWith("/") ? "" : "/"}${product.image}`;
 
-  const priceBDT = selectedVariation
-    ? selectedVariation.priceBDT
-    : product.minPriceBDT;
+  const channelStats = await dispatchWaitlistChannels({
+    product,
+    selectedVariation: selectedVariation ?? null,
+    subscribers,
+    productUrl,
+    productImageUrl,
+  });
 
-  let sentCount = 0;
-  let failedCount = 0;
-  const notifiedIds: string[] = [];
-
-  // 3. Dispatch emails
-  for (const sub of subscribers) {
-    try {
-      const targetVarName = sub.variationId
-        ? product.variations.find((v) => v.id === sub.variationId)?.name || selectedVariation?.name
-        : selectedVariation?.name;
-
-      const result = await sendBackInStockEmail({
-        customerEmail: sub.email,
-        customerName: sub.user?.name || undefined,
-        productName: product.name,
-        variationName: targetVarName,
-        productPriceBDT: priceBDT,
-        productImageUrl,
-        productUrl,
-      });
-
-      if (result.success) {
-        sentCount++;
-        notifiedIds.push(sub.id);
-      } else {
-        failedCount++;
-      }
-    } catch (err) {
-      console.error(`[StockWaitlist] Failed to send email to ${sub.email}:`, err);
-      failedCount++;
-    }
-  }
+  const sentCount = channelStats.emailSent;
+  const failedCount = channelStats.emailFailed;
 
   // 4. Mark notified subscribers as NOTIFIED
-  if (notifiedIds.length > 0) {
+  if (channelStats.notifiedIds.length > 0) {
     await prisma.stockWaitlist.updateMany({
       where: {
-        id: { in: notifiedIds },
+        id: { in: channelStats.notifiedIds },
       },
       data: {
         status: "NOTIFIED",
@@ -195,8 +196,8 @@ export async function notifyWaitingCustomersForProduct(
   const telegramText = `🔔 <b>স্টক এলার্ট নোটিফিকেশন পাঠানো হয়েছে</b>\n\n` +
     `📦 <b>প্রোডাক্ট:</b> ${product.name}\n` +
     (selectedVariation ? `🏷️ <b>ভ্যারিয়েন্ট:</b> ${selectedVariation.name}\n` : "") +
-    `👥 <b>সফলভাবে প্রেরিত:</b> ${sentCount} জন গ্রাহক\n` +
-    (failedCount > 0 ? `⚠️ <b>ব্যর্থ:</b> ${failedCount} জন\n` : "") +
+    `📧 <b>ইমেইল:</b> ${channelStats.emailSent} | 🔔 <b>Push:</b> ${channelStats.pushSent} | 📱 <b>WhatsApp:</b> ${channelStats.whatsappQueued} | ✈️ <b>Telegram DM:</b> ${channelStats.telegramSent}\n` +
+    (failedCount > 0 ? `⚠️ <b>ইমেইল ব্যর্থ:</b> ${failedCount} জন\n` : "") +
     `🕒 <b>সময়:</b> ${new Date().toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}`;
 
   sendTelegramMessage(telegramText).catch(() => {});
@@ -212,17 +213,21 @@ export async function notifyWaitingCustomersForProduct(
       details: {
         productName: product.name,
         variationId,
-        sentCount,
-        failedCount,
+        ...channelStats,
       },
     }).catch(() => {});
   }
 
   return {
     success: true,
-    count: sentCount,
+    count: channelStats.notifiedIds.length,
+    emailSent: channelStats.emailSent,
+    pushSent: channelStats.pushSent,
+    inAppSent: channelStats.inAppSent,
+    whatsappQueued: channelStats.whatsappQueued,
+    telegramSent: channelStats.telegramSent,
     failed: failedCount,
-    message: `${sentCount} জন অপেক্ষমান গ্রাহককে রিস্টক ইমেইল পাঠানো হয়েছে।`,
+    message: `${channelStats.notifiedIds.length} জন গ্রাহককে (Email: ${channelStats.emailSent}, Push: ${channelStats.pushSent}, WA: ${channelStats.whatsappQueued}, TG: ${channelStats.telegramSent}) রিস্টক এলার্ট পাঠানো হয়েছে।`,
   };
 }
 

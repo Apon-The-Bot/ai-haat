@@ -68,3 +68,37 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+  let data = {};
+  try {
+    data = event.data.json();
+  } catch {
+    data = { title: "AI Haat Update", body: event.data.text() };
+  }
+  const title = data.title || "AI Haat — স্টক এলার্ট";
+  const options = {
+    body: data.body || "আপনার পছন্দের প্রোডাক্টটি স্টকে ফিরে এসেছে।",
+    icon: data.icon || "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: data.tag || "aihaat-restock",
+    data: { url: data.url || "/shop" },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/shop";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client && client.url.includes(self.location.origin)) {
+          return client.navigate(targetUrl).then((nav) => (nav ? nav.focus() : client.focus()));
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
+  );
+});
