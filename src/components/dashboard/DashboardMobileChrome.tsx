@@ -51,10 +51,6 @@ export function DashboardMobileChrome({
   pathname, user, isAdmin, isBn, language, setLanguage, formatPrice,
   bottomTabs, allItems, isMoreOpen, setIsMoreOpen, logout,
 }: Props) {
-  const activeItem =
-    allItems.find((it) => it.href === pathname) ||
-    allItems.find((it) => it.href !== "/dashboard" && pathname?.startsWith(`${it.href}/`)) ||
-    allItems[0];
 
   return (
     <>
@@ -65,7 +61,7 @@ export function DashboardMobileChrome({
           <div className="min-w-0">
             <div className="flex items-center gap-1">
               <p className="text-xs font-black text-[#1A1D26] truncate">
-                {activeItem ? (isBn ? activeItem.nameBn : activeItem.name) : isBn ? "কাস্টমার প্যানেল" : "Customer Panel"}
+                {user.name || (isBn ? "কাস্টমার" : "Customer")}
               </p>
               <UserVerificationBadge isVerified={Boolean(user.isProfileVerified)} isCurrentUser={true} size="sm" />
             </div>
