@@ -397,9 +397,11 @@ export function ProductDetailClient({ product: renderedProduct, aeoFaqs, imageAl
                 ) : (
                   <span className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full border border-emerald-200">
                     <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                    {(selectedVariation.stockCount ?? product.digitalStock ?? product.stockCount) !== undefined
-                      ? `স্টক: ${selectedVariation.stockCount ?? product.digitalStock ?? product.stockCount} টি`
-                      : "স্টকে আছে"}
+                    {/* Suppliers that only say "in stock" (or unlimited) are stored as 999: show availability, not a fake count. */}
+                    {(() => {
+                      const count = selectedVariation.stockCount ?? product.digitalStock ?? product.stockCount;
+                      return count !== undefined && count > 0 && count < 999 ? `স্টক: ${count} টি` : "স্টকে আছে";
+                    })()}
                   </span>
                 )}
               </div>
