@@ -6,7 +6,7 @@ import {
   Globe,
   LayoutDashboard,
   LogOut,
-  Menu,
+  Settings,
   MoreHorizontal,
   ShieldCheck,
   ShoppingBag,
@@ -56,22 +56,6 @@ export function DashboardMobileChrome({
     allItems.find((it) => it.href !== "/dashboard" && pathname?.startsWith(`${it.href}/`)) ||
     allItems[0];
 
-  const isTabActive = (tab: NavEntry) => {
-    if (!pathname) return false;
-    if (tab.href === "#more") {
-      return !bottomTabs.some(
-        (t) =>
-          t.href !== "#more" &&
-          (t.href === "/dashboard"
-            ? pathname === "/dashboard"
-            : pathname === t.href || pathname.startsWith(`${t.href}/`))
-      );
-    }
-    if (tab.href === "/dashboard") return pathname === "/dashboard";
-    if (pathname === tab.href || pathname.startsWith(`${tab.href}/`)) return true;
-    return tab.matchPaths?.some((p) => pathname.startsWith(p)) || false;
-  };
-
   return (
     <>
       {/* Mobile Sticky Quick Portal Bar (< lg) */}
@@ -107,50 +91,13 @@ export function DashboardMobileChrome({
             type="button"
             onClick={() => setIsMoreOpen(true)}
             className="min-h-[44px] px-3 rounded-xl bg-[#FFF2E8] hover:bg-[#FFE6D3] text-[#FC5C03] border border-[#FC5C03]/25 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
-            aria-label={isBn ? "সব মেনু খুলুন" : "Open all customer menus"}
+            aria-label={isBn ? "সব সেটিংস খুলুন" : "Open all settings"}
           >
-            <Menu className="w-4 h-4" />
-            <span>{isBn ? "মেনু" : "Menu"}</span>
+            <Settings className="w-4 h-4" />
+            <span>{isBn ? "সব সেটিংস" : "All settings"}</span>
           </button>
         </div>
       </div>
-
-      {/* Section chips (< lg). The site-wide StoreBottomNav stays at the bottom on every
-          customer page, so dashboard sections live up here, one tap away. */}
-      <nav
-        className="lg:hidden -mx-3 mb-4 flex items-center gap-1.5 overflow-x-auto scroll-px-3 px-3 scrollbar-none"
-        aria-label={isBn ? "ড্যাশবোর্ড সেকশন" : "Dashboard sections"}
-      >
-        {bottomTabs
-          .filter((tab) => tab.href !== "#more")
-          .map((tab) => {
-            const Icon = tab.icon;
-            const active = isTabActive(tab);
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className={`flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold transition-colors active:scale-[0.97] ${
-                  active
-                    ? "bg-[#FC5C03] text-white shadow-2xs"
-                    : "bg-white text-slate-700 border border-[#E8E8EE]"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span>{isBn ? tab.nameBn : tab.name}</span>
-              </Link>
-            );
-          })}
-        <button
-          type="button"
-          onClick={() => setIsMoreOpen(true)}
-          className="flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-3.5 text-xs font-bold text-white active:scale-[0.97] cursor-pointer"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-          <span>{isBn ? "আরও" : "More"}</span>
-        </button>
-      </nav>
 
       {/* Scrollable All-Features Bottom Sheet (< lg) */}
       {isMoreOpen && (
