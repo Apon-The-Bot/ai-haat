@@ -5,16 +5,13 @@ import { ShopClient } from "@/components/shop/ShopClient";
 import { SITE_URL, safeJsonLd, buildProductListJsonLd } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
 import { filterProductsByCategory } from "@/lib/commerce/category-filter";
-import { CATEGORY_LANDINGS, getCategoryLandingBySlug } from "@/lib/seo/categories";
+import { getCategoryLandingBySlug } from "@/lib/seo/categories";
 
-export const revalidate = 1800;
+// Price and stock must always be live from the server: no ISR/page caching here.
+export const dynamic = "force-dynamic";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export function generateStaticParams() {
-  return CATEGORY_LANDINGS.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {

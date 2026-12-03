@@ -24,9 +24,8 @@ import {
   resolveBlogIsoTimestamp,
 } from "@/lib/blog/posts";
 
-// ISR: posts are cached and refreshed hourly; unknown slugs render on demand.
-export const revalidate = 3600;
-export const dynamicParams = true;
+// Mentioned-product cards show price and stock, which must stay live: no ISR here.
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;

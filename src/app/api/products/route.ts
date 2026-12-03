@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       },
       {
         headers: isPublicRequest
-          ? { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
+          ? { "Cache-Control": "no-store, max-age=0" } // live price and stock, never cached
           : { "Cache-Control": "private, no-store" },
       }
     );

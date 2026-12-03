@@ -12,8 +12,8 @@ import {
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
 import { toCardProducts } from "@/lib/commerce/card-product";
 
-// ISR: served from cache, catalog snapshot refreshed every 5 minutes.
-export const revalidate = 300;
+// Price and stock must always be live from the server: no ISR/page caching here.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "AI Haat (এআই হাট) — AI Tools, Software & Digital Products in Bangladesh",
