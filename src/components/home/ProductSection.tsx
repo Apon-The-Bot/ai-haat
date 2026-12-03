@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ChevronRight, ArrowRight } from "@/components/animated-icons/lucide";
 import { trackViewItemList } from "@/lib/analytics/client";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
+import { categoryPath } from "@/lib/seo/categories";
 import { useLanguage } from "@/context/LanguageContext";
 
 const HOME_SECTION_CARD_LIMIT = 12;
@@ -63,7 +64,7 @@ export function ProductSection({
   }, [products, orderedProducts, categoryKey, title]);
 
   if (!products || products.length === 0) return null;
-  const seeAllHref = viewAllLink || `/shop?category=${encodeURIComponent(categoryKey)}`;
+  const seeAllHref = viewAllLink || categoryPath(categoryKey);
 
   return (
     <section ref={sectionRef} id={id} className="py-3.5 sm:py-5">

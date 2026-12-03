@@ -19,10 +19,10 @@ export default function NotFound() {
   };
 
   const popularLinks = [
-    { name: "ChatGPT Plus", href: "/product/chatgpt-plus" },
-    { name: "Canva Pro", href: "/product/canva-pro" },
-    { name: "CapCut Pro", href: "/product/capcut-pro" },
-    { name: "NordVPN", href: "/product/nordvpn-complete-security" },
+    { name: "ChatGPT Plus", href: "/product/chatgpt-plus-subscription" },
+    { name: "Canva Pro", href: "/product/canva-pro-education" },
+    { name: "AI Tools", href: "/category/ai-tools" },
+    { name: "VPN", href: "/category/vpn-and-security" },
     { name: "অর্ডার ট্র্যাকিং", href: "/order-tracking" },
   ];
 

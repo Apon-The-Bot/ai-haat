@@ -614,7 +614,7 @@ export function CartPageClient() {
                 <span>প্রোডাক্ট শপ দেখুন</span>
               </Link>
               <Link
-                href="/shop?category=AI%20Tools"
+                href="/category/ai-tools"
                 className="w-full sm:w-auto px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-[#1A1D26] text-xs sm:text-sm font-bold rounded-xl transition-all"
               >
                 <span>পপুলার AI Tools</span>
