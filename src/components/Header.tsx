@@ -277,7 +277,7 @@ export function Header() {
 
             {/* Mobile Quick Account / Panel Actions (< 640px) */}
             {user ? (
-              <div className="flex sm:hidden items-center gap-1">
+              <div className="hidden items-center gap-1">
                 {user.role === "ADMIN" && (
                   <Link
                     href="/admin"
@@ -304,7 +304,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="flex sm:hidden min-h-[40px] px-3 bg-gradient-to-r from-[#FE7113] to-[#FC5C03] text-white text-xs font-bold rounded-full shadow-xs items-center justify-center cursor-pointer active:scale-95 transition-all"
+                className="hidden min-h-[40px] px-3 bg-gradient-to-r from-[#FE7113] to-[#FC5C03] text-white text-xs font-bold rounded-full shadow-xs items-center justify-center cursor-pointer active:scale-95 transition-all"
               >
                 {isBn ? "লগইন" : "Login"}
               </button>
