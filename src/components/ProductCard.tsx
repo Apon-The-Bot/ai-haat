@@ -13,6 +13,7 @@ import { SafeImage } from "@/components/SafeImage";
 import { tapHaptic } from "@/utils/haptics";
 import {
   getAccessLabel,
+  getPrimaryCategoryLabel,
   getVariationLabels,
   resolveCardPricing,
   splitProductTitle,
@@ -134,7 +135,7 @@ export function ProductCard({ product }: ProductCardProps) {
           ) : (
             <span className="inline-flex items-center gap-1 rounded-r-full bg-[#F05123] pl-2.5 pr-3 py-1 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-white shadow-[0_4px_12px_rgba(240,81,35,0.38)]">
               <Flame className="h-3 w-3 shrink-0 fill-white text-white" />
-              <span>{product.badge || "OFFER"}</span>
+              <span className="max-w-[92px] truncate">{getPrimaryCategoryLabel(product)}</span>
             </span>
           )}
         </div>

@@ -142,6 +142,11 @@ export function getVariationLabels(variations: Variation[], lang: "en" | "bn" = 
   });
 }
 
+/** Badge text on a card: the product's first category (the primary one), falling back to its badge. */
+export function getPrimaryCategoryLabel(product: Product): string {
+  return product.categories?.[0] || product.category || product.badge || "OFFER";
+}
+
 export function getAccessLabel(product: Product, variation?: Variation, lang: "en" | "bn" = "bn"): string {
   const haystack = `${variation?.name || ""} ${product.info?.deliveryType || ""}`.toLowerCase();
   if (/personal|private\s*mail|own\s*mail|own\s*gmail/.test(haystack)) return lang === "en" ? "Personal Mail" : "ব্যক্তিগত মেইল";
