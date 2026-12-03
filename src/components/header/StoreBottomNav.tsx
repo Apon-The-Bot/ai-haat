@@ -18,17 +18,9 @@ export const OPEN_MOBILE_SEARCH_EVENT = "aihaat:open-mobile-search";
 const HIDDEN_PREFIXES = ["/admin", "/staff"];
 
 const tabClass = (active: boolean) =>
-  `relative flex flex-1 flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl transition-colors duration-150 active:scale-[0.96] touch-action-manipulation ${
+  `relative flex flex-1 flex-col items-center justify-center gap-1 min-h-[60px] rounded-2xl transition-colors duration-150 active:scale-[0.96] touch-action-manipulation ${
     active ? "text-[#FC5C03]" : "text-[#7A8190] active:text-[#1A1D26]"
   }`;
-
-function TabLabel({ children, active }: { children: React.ReactNode; active: boolean }) {
-  return (
-    <span className={`text-[11px] leading-none ${active ? "font-extrabold" : "font-semibold"}`}>
-      {children}
-    </span>
-  );
-}
 
 function ActivePill({ active }: { active: boolean }) {
   return (
@@ -66,15 +58,13 @@ export function StoreBottomNav() {
         style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom, 0px))" }}
       >
         <div className="mx-auto flex max-w-md items-stretch justify-between gap-1 px-2 pt-1.5">
-          <Link href="/" className={tabClass(isHome)} aria-current={isHome ? "page" : undefined}>
-            <Home className="h-[22px] w-[22px]" />
-            <TabLabel active={isHome}>{isBn ? "হোম" : "Home"}</TabLabel>
+          <Link href="/" aria-label={isBn ? "হোম" : "Home"} className={tabClass(isHome)} aria-current={isHome ? "page" : undefined}>
+            <Home className="h-7 w-7" />
             <ActivePill active={isHome} />
           </Link>
 
-          <Link href="/deals" className={tabClass(isDeals)} aria-current={isDeals ? "page" : undefined}>
-            <Tag className="h-[22px] w-[22px]" />
-            <TabLabel active={isDeals}>{isBn ? "অফার" : "Deals"}</TabLabel>
+          <Link href="/deals" aria-label={isBn ? "অফার" : "Deals"} className={tabClass(isDeals)} aria-current={isDeals ? "page" : undefined}>
+            <Tag className="h-7 w-7" />
             <ActivePill active={isDeals} />
           </Link>
 
@@ -82,38 +72,36 @@ export function StoreBottomNav() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event(OPEN_MOBILE_SEARCH_EVENT))}
-            className="relative flex flex-1 flex-col items-center justify-end gap-1 min-h-[52px] text-[#1A1D26] touch-action-manipulation group"
+            className="relative flex flex-1 flex-col items-center justify-end gap-1 min-h-[60px] text-[#1A1D26] touch-action-manipulation group"
             aria-label={isBn ? "প্রোডাক্ট খুঁজুন" : "Search products"}
           >
-            <span className="absolute -top-5 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-br from-[#FE7113] to-[#EC4001] text-white shadow-[0_8px_20px_-4px_rgba(252,92,3,0.55)] ring-4 ring-white transition-transform duration-150 group-active:scale-95">
-              <Search className="h-[22px] w-[22px]" />
+            <span className="absolute -top-6 flex h-[60px] w-[60px] items-center justify-center rounded-full bg-gradient-to-br from-[#FE7113] to-[#EC4001] text-white shadow-[0_8px_20px_-4px_rgba(252,92,3,0.55)] ring-4 ring-white transition-transform duration-150 group-active:scale-95">
+              <Search className="h-7 w-7" />
             </span>
-            <span className="text-[11px] font-semibold leading-none text-[#7A8190]">{isBn ? "খুঁজুন" : "Search"}</span>
+            <span className="sr-only">{isBn ? "খুঁজুন" : "Search"}</span>
           </button>
 
           {user ? (
-            <Link href="/dashboard/wishlist" className={tabClass(isWishlist)} aria-current={isWishlist ? "page" : undefined}>
-              <Heart className="h-[22px] w-[22px]" />
-              <TabLabel active={isWishlist}>{isBn ? "উইশলিস্ট" : "Wishlist"}</TabLabel>
+            <Link href="/dashboard/wishlist" aria-label={isBn ? "উইশলিস্ট" : "Wishlist"} className={tabClass(isWishlist)} aria-current={isWishlist ? "page" : undefined}>
+              <Heart className="h-7 w-7" />
               <ActivePill active={isWishlist} />
             </Link>
           ) : (
-            <button type="button" onClick={() => openLoginModal()} className={tabClass(false)}>
-              <Heart className="h-[22px] w-[22px]" />
-              <TabLabel active={false}>{isBn ? "উইশলিস্ট" : "Wishlist"}</TabLabel>
-            </button>
+            <button type="button" aria-label={isBn ? "উইশলিস্ট" : "Wishlist"} onClick={() => openLoginModal()} className={tabClass(false)}>
+              <Heart className="h-7 w-7" />
+              </button>
           )}
 
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
+            aria-label={isBn ? "আরো" : "More"}
             className={tabClass(isMore)}
             aria-haspopup="dialog"
             aria-expanded={isMore}
           >
-            <MoreHorizontal className="h-[22px] w-[22px]" />
-            <TabLabel active={isMore}>{isBn ? "আরো" : "More"}</TabLabel>
-          </button>
+            <MoreHorizontal className="h-7 w-7" />
+            </button>
         </div>
       </nav>
       <MoreSheet isOpen={moreOpen} onClose={() => setMoreOpen(false)} />
