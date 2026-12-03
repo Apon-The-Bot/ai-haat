@@ -399,6 +399,7 @@ button,
    ═══════════════════════════════════════════════════════ */
 :root {
   --store-nav-offset: 0px;
+  --sticky-cta-offset: 0px;
 }
 
 @media (max-width: 767px) {

@@ -168,7 +168,7 @@ export function RecentPurchasePopup() {
   if (!mounted || !currentNotification) return null;
 
   return (
-    <div className="fixed bottom-[calc(var(--store-nav-offset,0px)+1rem)] left-3 md:bottom-6 sm:left-6 z-40 pointer-events-none max-w-[calc(100vw-96px)] sm:max-w-[360px]">
+    <div className="fixed bottom-[calc(var(--store-nav-offset,0px)+var(--sticky-cta-offset,0px)+0.75rem)] left-3 md:bottom-6 sm:left-6 z-40 pointer-events-none max-w-[calc(100vw-96px)] sm:max-w-[360px]">
       <AnimatePresence mode="wait">
         {isVisible && (
           <motion.div

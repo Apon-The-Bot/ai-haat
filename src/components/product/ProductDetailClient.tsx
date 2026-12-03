@@ -34,6 +34,7 @@ import { WaitlistMultiChannelForm } from "@/components/product/WaitlistMultiChan
 import { OutOfStockAlternatives } from "@/components/product/OutOfStockAlternatives";
 import { VariationPicker } from "@/components/product/VariationPicker";
 import { tapHaptic } from "@/utils/haptics";
+import { useStickyBottomHeight } from "@/hooks/useStickyBottomHeight";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -149,6 +150,7 @@ export function ProductDetailClient({ product: renderedProduct, aeoFaqs, imageAl
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const notifyRef = useRef<HTMLDivElement>(null);
+  const stickyBuyRef = useStickyBottomHeight();
 
   // Handle URL hash #stock-alert auto scroll
   useEffect(() => {
@@ -822,6 +824,7 @@ export function ProductDetailClient({ product: renderedProduct, aeoFaqs, imageAl
 
       {/* 7. MOBILE STICKY PURCHASE BAR WITH ACTIVE VARIATION CONTEXT */}
       <div
+        ref={stickyBuyRef}
         className="lg:hidden fixed bottom-[var(--store-nav-offset,0px)] left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8E8EE] px-4 pt-3 shadow-up-md flex items-center justify-between gap-3"
         style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 12px))" }}
       >
