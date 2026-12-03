@@ -1,5 +1,9 @@
-import { createHmac, randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
+import {
+  fetchSilentStoreFeed,
+  resolveAiDigitalSecret,
+  resolveProviderToken,
+} from "@/lib/provider-catalog-helpers";
 
 export const providers = {
   QAMIFY: "Qamify_bot",
@@ -54,18 +58,18 @@ const additionalEndpoints: Partial<Record<Provider, { url: string; header?: stri
   PRODSELLER: { url: "https://prodseller.com/v1/products", header: "X-API-Key" },
   DANTEHUB: { url: "https://dantehub.shop/api/public/v1/products" },
   EKLASSTORE: { url: "https://api.eklas.dev/v1/products", paginated: true },
-  GEMINIPROSUB: { url: "https://api-geminipro.ignorelist.com/api/reseller/v1/products", header: "X-API-Key" },
+  GEMINIPROSUB: { url: "https://api.renqis.online/api/reseller/v1/products", header: "X-API-Key" },
   SHOPCLAUDE: { url: "https://api.shop-tg.ru/api/v1/user/catalog", paginated: true },
   LOJA_GPT_PLUS: { url: "https://api.storegptplus.com/v1/products", header: "X-API-Key" },
-  STOREBATMAN: { url: "https://web-production-1c7b1.up.railway.app/api/reseller/products", header: "X-Reseller-Key" },
-  VEXORIX_STORE: { url: "https://207-148-64-141.sslip.io/api/reseller/products", header: "X-Reseller-Key" },
+  STOREBATMAN: { url: "https://batman.sarl/api/reseller/products", header: "X-API-Key" },
+  VEXORIX_STORE: { url: "https://vexorixstore.shop/api/reseller/products", header: "X-API-Key" },
   ACCZONE_STORE: { url: "https://api.acczone.xyz/getServices", public: true },
   ZFOURSTORE: { url: "https://zfourstore.up.railway.app/api/v1/products", header: "X-API-Key" },
   POWELL_DIGITAL_BLUEPRINTS: { url: "https://powell-digital-blueprints-bot-api.onrender.com/api/reseller/catalogue" },
   AIDIGITALTOOLS: { url: "https://www.mediacraftshop.com/api/public/v2/products", header: "X-API-Key" },
   INSTM00N: { url: "https://instant.m00nshots.store/api/v1/products" },
   GGSOMA: { url: "https://ggsoma.store/api/partner/v1/catalog/products" },
-  SILENT_STORE: { url: "https://api.cssx.store/api/v1/products", header: "X-API-Key" },
+  SILENT_STORE: { url: "https://api.cssx.store/api/v1/products", header: "X-API-Key", public: true },
   SHOPEELABS: { url: "https://pirmelabs.mylabsstore.com/api/v1/products" },
   TRIALSPACEHUB: { url: "https://message-manager-bot.lovable.app/api/public/reseller/v1/products", header: "X-API-Key" },
   BITE_STORE: { url: "https://reseller.bite-store.com/v1/products?per_page=500", header: "X-API-Key" },
@@ -88,10 +92,10 @@ function money(value: unknown, currency: unknown) {
   return { original: original.toFixed(), currency: code, bdt: bdt?.toFixed(2) ?? null };
 }
 
-async function fetchPage(url: URL, headers: Record<string, string>) {
+async function fetchPage(url: URL, headers: Record<string, string>, timeoutMs = 15000) {
   let response: Response;
   try {
-    response = await fetch(url, { headers, signal: AbortSignal.timeout(15000), redirect: "error", cache: "no-store" });
+    response = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs), redirect: "error", cache: "no-store" });
   } catch {
     throw new Error("Provider connection failed or timed out.");
   }
@@ -108,9 +112,7 @@ async function fetchPage(url: URL, headers: Record<string, string>) {
 
 export async function fetchProviderCatalog(provider: Provider) {
   const additional = additionalEndpoints[provider];
-  const token =
-    (provider === "AIDIGITALTOOLS" ? process.env.AIDIGITALTOOLS_API_KEY : process.env[provider + "_API_TOKEN"]) ||
-    process.env[provider + "_API_KEY"];
+  const token = resolveProviderToken(provider);
   if (!token && !additional?.public) throw new Error("Server credential is missing.");
   const qamify = provider === "QAMIFY";
   const subexpress = provider === "SUBEXPRESS";
@@ -120,53 +122,69 @@ export async function fetchProviderCatalog(provider: Provider) {
       : "https://canboso.com/api/v2/telegram-buyer/products"));
   const header = additional?.header ?? (additional || qamify || subexpress ? "Authorization" : "x-buyer-key");
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (!additional?.public && token) {
-    headers[header] = header === "Authorization" ? "Bearer " + token : token;
-    if (header === "X-API-Key") {
-      headers["Authorization"] = "Bearer " + token;
-    } else if (header === "Authorization") {
+  if (token && (!additional?.public || provider === "SILENT_STORE")) {
+    if (provider === "GEMINIPROSUB" || provider === "AIDIGITALTOOLS") {
       headers["X-API-Key"] = token;
+    } else {
+      headers[header] = header === "Authorization" ? "Bearer " + token : token;
+      if (header === "X-API-Key") {
+        headers["Authorization"] = "Bearer " + token;
+      } else if (header === "Authorization") {
+        headers["X-API-Key"] = token;
+      }
     }
   }
   if (provider === "AIDIGITALTOOLS") {
-    const secret = process.env.AIDIGITALTOOLS_API_SECRET;
-    if (!secret) throw new Error("Server credential is missing.");
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const nonce = randomUUID();
-    headers["X-API-Secret"] = secret;
-    headers["X-Timestamp"] = timestamp;
-    headers["X-Nonce"] = nonce;
-    headers["X-Signature"] = createHmac("sha256", secret).update(timestamp + "." + nonce + ".").digest("hex");
+    const secret = resolveAiDigitalSecret();
+    if (secret) headers["X-API-Secret"] = secret;
   }
   const rows: unknown[] = [];
-  for (let page = 1; ; page++) {
-    if (additional?.paginated && provider !== "SHOPCLAUDE") url.searchParams.set("page", String(page));
-    const result = await fetchPage(url, headers);
-    rows.push(...result.rows);
-    if (!additional?.paginated) break;
-    if (provider === "SHOPCLAUDE") {
-      if (result.cursor === null) break;
-      if (typeof result.cursor !== "string" || !/^\d+$/.test(result.cursor) || result.cursor === url.searchParams.get("cursor")) {
-        throw new Error("Provider returned invalid pagination.");
-      }
-      url.searchParams.set("cursor", result.cursor);
-    } else if (provider === "EKLASSTORE") {
-      const { total, limit } = result.meta;
-      if (typeof total !== "number" || typeof limit !== "number" || limit < 1 || result.meta.page !== page) {
-        throw new Error("Provider returned invalid pagination.");
-      }
-      if (page * limit >= total) break;
-    } else {
-      if (result.pagination.page !== page || typeof result.pagination.has_more !== "boolean") {
-        throw new Error("Provider returned invalid pagination.");
-      }
-      if (!result.pagination.has_more) break;
+  const timeoutMs = provider === "AIDIGITALTOOLS" ? 25000 : 15000;
+  try {
+    if (provider === "SILENT_STORE" && !token) {
+      throw new Error("Missing Silent Store token");
     }
-    if (page === 10) throw new Error("Catalog exceeded the per-request page limit.");
+    for (let page = 1; ; page++) {
+      if (additional?.paginated && provider !== "SHOPCLAUDE") url.searchParams.set("page", String(page));
+      const result = await fetchPage(url, headers, timeoutMs);
+      rows.push(...result.rows);
+      if (!additional?.paginated) break;
+      if (provider === "SHOPCLAUDE") {
+        if (result.cursor === null) break;
+        if (typeof result.cursor !== "string" || !/^\d+$/.test(result.cursor) || result.cursor === url.searchParams.get("cursor")) {
+          throw new Error("Provider returned invalid pagination.");
+        }
+        url.searchParams.set("cursor", result.cursor);
+      } else if (provider === "EKLASSTORE") {
+        const { total, limit } = result.meta;
+        if (typeof total !== "number" || typeof limit !== "number" || limit < 1 || result.meta.page !== page) {
+          throw new Error("Provider returned invalid pagination.");
+        }
+        if (page * limit >= total) break;
+      } else {
+        if (result.pagination.page !== page || typeof result.pagination.has_more !== "boolean") {
+          throw new Error("Provider returned invalid pagination.");
+        }
+        if (!result.pagination.has_more) break;
+      }
+      if (page === 10) throw new Error("Catalog exceeded the per-request page limit.");
+    }
+    if (provider === "SILENT_STORE" && rows.length === 0) {
+      throw new Error("Silent Store returned an empty catalog.");
+    }
+  } catch (err) {
+    if (provider === "SILENT_STORE") {
+      rows.push(...(await fetchSilentStoreFeed()));
+    } else {
+      throw err;
+    }
   }
   return rows.map((item: unknown) => {
     const row = record(item);
     const id = provider === "CUPPON" ? row.key ?? row.id : provider === "WARZONE_SHOP" ? row.service_id ?? row.id
+      : provider === "BUNNYTOOLS" ? row.product_id ?? row.id
+      : provider === "GEMINIPROSUB" ? row.productId ?? row.id
+      : provider === "SILENT_STORE" ? row.service_id ?? row.id ?? row.productId
       : provider === "POWELL_DIGITAL_BLUEPRINTS" ? row.product_code
       : provider === "ACCZONE_STORE" ? row.key : provider === "LOJA_GPT_PLUS"
       ? row.product_key : qamify || subexpress || additional ? row.id : row.productId;
@@ -175,19 +193,24 @@ export async function fetchProviderCatalog(provider: Provider) {
     const amount = provider === "GGSOMA" ? row.yourPrice : provider === "AITOOLIFY" ? row.price_usdt ?? row.price
       : provider === "CUPPON" ? row.price_usdt_from ?? row.price_usdt ?? row.price
       : provider === "BUNNYTOOLS" ? row.base_price ?? row.price
-      : qamify ? row.unit_price : subexpress || provider === "STOREBATMAN" ? row.price_usd
+      : qamify ? row.unit_price : subexpress ? row.price_usd
+      : provider === "STOREBATMAN" ? row.price_usd ?? row.price
       : provider === "SHOPCLAUDE" ? row.price_rub
       : provider === "POWELL_DIGITAL_BLUEPRINTS" ? row.reseller_price_ghs
-        : provider === "AIDIGITALTOOLS" ? row.your_price
+      : provider === "AIDIGITALTOOLS" ? row.your_price ?? row.list_price
       : provider === "ZFOURSTORE" ? row.api_price
       : provider === "PA_STORE" ? row.price_usdt : provider === "PRODSELLER" ? row.finalPrice
-        : additional ? row.price : price.amount;
+      : provider === "SILENT_STORE" ? row.price ?? row.amount
+      : additional ? row.price : price.amount;
     const currency = subexpress || provider === "WARZONE_SHOP" || provider === "STOREBATMAN" || provider === "FLOW_SELLER" || provider === "DIGITAL_ASSET" ? "USD"
+      : (provider === "AIDIGITALTOOLS" || provider === "BUNNYTOOLS" || provider === "VEXORIX_STORE" || provider === "SILENT_STORE") ? row.currency ?? "USD"
       : (provider === "AITOOLIFY" && row.price_usdt != null) || (provider === "CUPPON" && (row.price_usdt_from != null || row.price_usdt != null)) ? "USDT"
       : provider === "POWELL_DIGITAL_BLUEPRINTS" ? "GHS" : provider === "SHOPCLAUDE" ? "RUB" : provider === "PA_STORE" ? "USDT"
       : qamify || additional ? row.currency : price.currency;
-    const stock = additional || qamify ? row.stock ?? row.available_stock : record(row.availability).available;
-    const stockFlag = subexpress || additional ? row.in_stock ?? row.inStock ?? record(row.stock).inStock : null;
+    const stock = additional || qamify ? row.stock ?? row.available_stock ?? row.stock_count ?? record(row.stock).available : record(row.availability).available;
+    const stockFlag = subexpress || additional
+      ? row.in_stock ?? row.inStock ?? record(row.stock).inStock ?? record(row.stock).in_stock ?? row.available ?? (row.availability === "in_stock" ? true : null)
+      : null;
     let availability = "Unknown";
     if (typeof stockFlag === "boolean") availability = stockFlag ? "In stock" : "Out of stock";
     if (typeof stock === "number" && row.stock_known !== false && row.stock_is_stale !== true) availability = String(stock);
