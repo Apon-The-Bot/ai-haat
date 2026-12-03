@@ -823,7 +823,7 @@ export function ProductDetailClient({ product: renderedProduct, aeoFaqs, imageAl
 
       {/* 7. MOBILE STICKY PURCHASE BAR WITH ACTIVE VARIATION CONTEXT */}
       <div
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8E8EE] px-4 pt-3 shadow-up-md flex items-center justify-between gap-3"
+        className="lg:hidden fixed bottom-[var(--store-nav-offset,0px)] left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8E8EE] px-4 pt-3 shadow-up-md flex items-center justify-between gap-3"
         style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 12px))" }}
       >
         <div className="min-w-0 flex-1">

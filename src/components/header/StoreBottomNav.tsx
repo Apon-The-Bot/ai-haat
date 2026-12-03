@@ -16,18 +16,7 @@ export const OPEN_MOBILE_SEARCH_EVENT = "aihaat:open-mobile-search";
  * Routes that bring their own bottom chrome (product buy bar, dashboard tabs)
  * or are focused flows where a tab bar would distract from completing the task.
  */
-const HIDDEN_PREFIXES = [
-  "/product/",
-  "/admin",
-  "/staff",
-  "/checkout",
-  "/cart",
-  "/payment",
-  "/order-success",
-  "/login",
-  "/auth",
-  "/renew",
-];
+const HIDDEN_PREFIXES = ["/admin", "/staff"];
 
 const tabClass = (active: boolean) =>
   `relative flex flex-1 flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl transition-colors duration-150 active:scale-[0.96] touch-action-manipulation ${

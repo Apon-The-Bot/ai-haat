@@ -33,8 +33,7 @@ export function AdminMobileQuickRibbon({ activeHref, onOpenMenu }: Props) {
     <nav
       ref={scrollerRef}
       aria-label="Admin quick links"
-      // Sticks under the 64px admin topbar so quick links stay reachable on long pages.
-      className="lg:hidden sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain scroll-px-3 scrollbar-none"
+      className="lg:hidden bg-white border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain scroll-px-3 scrollbar-none"
     >
       {quickLinks.map((quick) => {
         const isActive = activeHref === quick.href;

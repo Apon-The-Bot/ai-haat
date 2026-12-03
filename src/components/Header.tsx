@@ -16,7 +16,6 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useProducts } from "@/context/ProductsContext";
 import { SafeImage } from "@/components/SafeImage";
-import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
 export function Header() {
   const pathname = usePathname();
@@ -34,8 +33,6 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const searchRef = useRef<HTMLDivElement>(null);
-  // Phones: tuck the header away while reading/scrolling down, bring it back on scroll up.
-  const isHeaderHidden = useHideOnScroll({ disabled: isMobileMenuOpen || isMobileSearchOpen || isSearchFocused });
 
   // Lock body scroll when mobile menu or mobile search is open, and handle Escape key
   useEffect(() => {
@@ -118,11 +115,7 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full bg-white border-b border-[#E8E8EE] shadow-2xs transition-[translate,transform] duration-300 ease-out motion-reduce:transition-none ${
-        // Only apply a transform while hidden: a transform on <header> would re-anchor the
-        // fixed-position mobile drawer inside it.
-        isHeaderHidden ? "max-md:-translate-y-full" : ""
-      }`}
+      className="sticky top-0 z-40 w-full bg-white border-b border-[#E8E8EE] shadow-2xs"
     >
       
       {/* ================= FIRST HEADER ROW (~68px) ================= */}
