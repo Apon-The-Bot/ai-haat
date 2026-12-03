@@ -27,12 +27,15 @@ import { FrequentlyBoughtTogether } from "@/components/cro/FrequentlyBoughtToget
 import { TieredPricingTable } from "@/components/cro/TieredPricingTable";
 import { FlashSaleBanner } from "@/components/cro/FlashSaleBanner";
 import { ShareToEarnBanner } from "@/components/viral/ShareToEarnBanner";
+import { ProductAeoSection, resolveProductFaqs } from "@/components/product/ProductAeoSection";
 
 interface ProductDetailClientProps {
   product: Product;
+  aeoFaqs?: Array<{ question: string; answer: string }>;
+  imageAlt?: string | null;
 }
 
-export function ProductDetailClient({ product }: ProductDetailClientProps) {
+export function ProductDetailClient({ product, aeoFaqs, imageAlt }: ProductDetailClientProps) {
   const router = useRouter();
   const { user, openLoginModal } = useAuth();
   const { formatPrice } = useCurrency();
@@ -253,28 +256,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     { name: "SSLCommerz", icon: "/images/payments/sslcommerz.svg" },
   ];
 
-  const productFaqs = [
-    {
-      q: "অর্ডার করার পর ডেলিভারি পেতে কতক্ষণ সময় লাগে?",
-      a: "পেমেন্ট ভেরিফিকেশনের পর মাত্র ৫ থেকে ১৫ মিনিটের মধ্যে আপনার ইমেইল এবং হোয়াটসঅ্যাপে অফিসিয়াল এক্টিভেশন ডিটেইলস বা ইনভাইটেশন স্বয়ংক্রিয়ভাবে পাঠিয়ে দেওয়া হয়।",
-    },
-    {
-      q: "এটি কি ১০০% আসল এবং অফিশিয়াল লাইসেন্স?",
-      a: "হ্যাঁ, AI Haat থেকে প্রদত্ত প্রতিটি টুলস, সফটওয়্যার কি এবং প্রিমিয়াম সাবস্ক্রিপশন সম্পূর্ণ জেনুইন ও অফিশিয়াল। কোনো ধরনের থার্ড-পার্টি পাইরেসি বা ক্র্যাক সফটওয়্যার নেই।",
-    },
-    {
-      q: "সাবস্ক্রিপশনের মেয়াদ চলাকালীন কোনো সমস্যা হলে কি ওয়ারেন্টি পাবো?",
-      a: "অবশ্যই! সম্পূর্ণ সাবস্ক্রিপশন মেয়াদ পর্যন্ত ১০০% রিপ্লেসমেন্ট ওয়ারেন্টি প্রযোজ্য। যেকোনো টেকনিক্যাল সমস্যায় আমাদের ডেডিকেটেড সাপোর্ট টিম দ্রুত সমাধান প্রদান করে।",
-    },
-    {
-      q: "কীভাবে পেমেন্ট সম্পন্ন করতে হবে?",
-      a: "আপনি বিকাশ, নগদ, রকেট, অথবা ওয়ালেট ব্যালেন্স ব্যবহার করে সরাসরি বাংলাদেশি টাকায় সম্পূর্ণ নিরাপদে পেমেন্ট করতে পারবেন।",
-    },
-    {
-      q: "এটি কি আমার পার্সোনাল ইমেইলে এক্টিভ হবে নাকি শেয়ার্ড একাউন্ট?",
-      a: "আপনার নির্বাচিত ভ্যারিয়েন্ট অনুযায়ী—যেমন 'Personal Email' সিলেক্ট করলে সরাসরি আপনার নিজস্ব ইমেইলে এক্টিভেশন লিংক যাবে, আর 'Shared Profile' নিলে ভেরিফাইড প্রাতিষ্ঠানিক প্রিমিয়াম এক্সেস পাবেন।",
-    },
-  ];
+  const productFaqs = useMemo(() => resolveProductFaqs(aeoFaqs), [aeoFaqs]);
 
   const realReviewCount = reviewsList.length > 0 ? reviewsList.length : (product.ratingCount ?? 0);
   const verifiedReviewCount = reviewsList.filter((r) => r.isVerifiedPurchase).length;
@@ -317,7 +299,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <div className="relative w-full h-full overflow-hidden bg-gray-50">
                 <SafeImage
                   src={product.image}
-                  alt={product.name}
+                  alt={imageAlt?.trim() || product.name}
                   containerClassName="w-full h-full"
                   aspectRatio="1/1"
                   objectFit="cover"
@@ -822,6 +804,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             )}
           </div>
         </div>
+
+        {/* CRAWLABLE AEO SPECS & VISIBLE FAQ ALIGNED WITH SCHEMA */}
+        <ProductAeoSection product={product} faqs={productFaqs} language={language} />
 
         {/* FREQUENTLY BOUGHT TOGETHER BUNDLE COMBO WIDGET */}
         {product.inStock && (

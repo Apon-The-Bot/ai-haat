@@ -1,22 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
+import { readProductAeoBySlug, writeProductAeoBySlug, type StoredProductAeoMeta } from "@/lib/seo/aeo-store";
 
-export interface ProductAeoMeta {
-  faqs?: Array<{ question: string; answer: string }>;
-  imageAlt?: string;
-}
-
-const AEO_META_KEY = "product_aeo_meta_v1";
-
-async function readAllAeoMeta(): Promise<Record<string, ProductAeoMeta>> {
-  try {
-    const row = await prisma.siteSetting.findUnique({ where: { key: AEO_META_KEY } });
-    return row?.value ? (JSON.parse(row.value) as Record<string, ProductAeoMeta>) : {};
-  } catch {
-    return {};
-  }
-}
+export type ProductAeoMeta = StoredProductAeoMeta;
 
 export async function GET(req: Request) {
   const auth = await requireAdmin();
@@ -24,8 +10,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
   const slug = new URL(req.url).searchParams.get("slug") || "";
-  const all = await readAllAeoMeta();
-  return NextResponse.json({ ok: true, meta: slug ? all[slug] || {} : {} });
+  const meta = slug ? await readProductAeoBySlug(slug) : {};
+  return NextResponse.json({ ok: true, meta });
 }
 
 export async function PUT(req: Request) {
@@ -37,12 +23,6 @@ export async function PUT(req: Request) {
   if (!body.slug?.trim()) {
     return NextResponse.json({ ok: false, message: "Slug is required." }, { status: 400 });
   }
-  const all = await readAllAeoMeta();
-  all[body.slug.trim()] = body.meta || {};
-  await prisma.siteSetting.upsert({
-    where: { key: AEO_META_KEY },
-    create: { key: AEO_META_KEY, value: JSON.stringify(all) },
-    update: { value: JSON.stringify(all) },
-  });
+  await writeProductAeoBySlug(body.slug, body.meta || {});
   return NextResponse.json({ ok: true });
 }

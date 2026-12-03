@@ -54,32 +54,45 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const ogVer = (await loadProductCardData(product.slug))?.version ?? "missing";
   const imageUrl = `${SITE_URL}/og/product/${encodeURIComponent(product.slug)}.png?v=${ogVer}`;
 
+  const cleanTitle =
+    product.seoTitle?.trim() || `${product.name} — Buy in Bangladesh (BDT) | AI Haat`;
   const cleanDescription =
+    product.seoDescription?.trim() ||
     product.shortDesc ||
     product.descriptionBangla?.slice(0, 160) ||
     `${product.name} — Instant digital delivery in Bangladesh with bKash and Nagad payment.`;
-
-  const canonicalUrl = `${SITE_URL}/product/${encodeURIComponent(product.slug)}`;
-
-  return {
-    title: `${product.name} — Buy in Bangladesh (BDT) | AI Haat`,
-    description: cleanDescription,
-    keywords: [
+  const customKeywords = (product.seoKeywords || "")
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean);
+  const mergedKeywords = Array.from(
+    new Set([
+      ...customKeywords,
       product.name,
-      `${product.name} Bangladesh`,
-      `${product.name} BD price`,
-      `${product.name} bKash`,
+      `${product.name} price in Bangladesh`,
+      `${product.name} BD bKash`,
       `${product.name} Nagad`,
       `${product.category} Bangladesh`,
       "AI Subscriptions Bangladesh",
       "Digital Products BD",
       "AI Haat",
-    ],
+    ])
+  );
+
+  const canonicalUrl = `${SITE_URL}/product/${encodeURIComponent(product.slug)}`;
+  const metadataTitle = /\bAI Haat\b/i.test(cleanTitle)
+    ? { absolute: cleanTitle }
+    : cleanTitle;
+
+  return {
+    title: metadataTitle,
+    description: cleanDescription,
+    keywords: mergedKeywords,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${product.name} — Buy Online in Bangladesh | AI Haat`,
+      title: cleanTitle,
       description: cleanDescription,
       url: canonicalUrl,
       siteName: "AI Haat",
@@ -245,7 +258,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       />
 
       {/* Interactive Client Component */}
-      <ProductDetailClient product={product} />
+      <ProductDetailClient
+        product={product}
+        aeoFaqs={aeoMeta.faqs}
+        imageAlt={aeoMeta.imageAlt}
+      />
     </>
   );
 }

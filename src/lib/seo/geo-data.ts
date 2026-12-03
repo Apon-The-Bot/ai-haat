@@ -98,6 +98,13 @@ export function buildLlmsFullTxtMarkdown(
       )
       .join("\n");
     const features = (p.features || []).slice(0, 6).map((f) => `  - ${f}`).join("\n");
+    const specs = p.specifications
+      ? Object.entries(p.specifications)
+          .filter(([, val]) => Boolean(val && val.trim()))
+          .map(([key, val]) => `  - ${key}: ${val}`)
+          .join("\n")
+      : "";
+
     return [
       `### ${p.name}`,
       `- URL: ${SITE_URL}/product/${encodeURIComponent(p.slug)}`,
@@ -108,6 +115,7 @@ export function buildLlmsFullTxtMarkdown(
       `- Warranty: ${p.info?.warranty || "Replacement guarantee during validity"}`,
       `- Summary: ${p.shortDesc}`,
       p.descriptionEnglish ? `- Details: ${p.descriptionEnglish}` : "",
+      specs ? `- Specifications:\n${specs}` : "",
       variations ? `- Plans & Pricing:\n${variations}` : "",
       features ? `- Highlights:\n${features}` : "",
     ]

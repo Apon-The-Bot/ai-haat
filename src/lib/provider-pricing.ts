@@ -160,21 +160,64 @@ export async function saveProviderPricingSettings(settings: ProviderPricingSetti
 
 export async function getProviderProductLinks(): Promise<Record<string, ProviderProductLink>> {
   try {
-    const row = await prisma.siteSetting.findUnique({ where: { key: PRODUCT_LINKS_KEY } });
-    if (!row?.value) return {};
-    const parsed = JSON.parse(row.value);
-    return parsed && typeof parsed === "object" ? parsed : {};
+    const rows = await prisma.siteSetting.findMany({
+      where: {
+        OR: [
+          { key: PRODUCT_LINKS_KEY },
+          { key: { startsWith: `${PRODUCT_LINKS_KEY}:` } },
+        ],
+      },
+    });
+    const merged: Record<string, ProviderProductLink> = {};
+    const legacyRow = rows.find((r) => r.key === PRODUCT_LINKS_KEY);
+    if (legacyRow?.value) {
+      try {
+        const parsed = JSON.parse(legacyRow.value);
+        if (parsed && typeof parsed === "object") Object.assign(merged, parsed);
+      } catch {
+        // Ignore truncated legacy blob once sharded rows are active
+      }
+    }
+    for (const row of rows) {
+      if (!row.key.startsWith(`${PRODUCT_LINKS_KEY}:`) || !row.value) continue;
+      try {
+        const parsed = JSON.parse(row.value);
+        if (parsed && typeof parsed === "object") Object.assign(merged, parsed);
+      } catch {
+        // Ignore malformed shard
+      }
+    }
+    return merged;
   } catch {
     return {};
   }
 }
 
 export async function saveProviderProductLinks(links: Record<string, ProviderProductLink>): Promise<void> {
-  await prisma.siteSetting.upsert({
-    where: { key: PRODUCT_LINKS_KEY },
-    create: { key: PRODUCT_LINKS_KEY, value: JSON.stringify(links) },
-    update: { value: JSON.stringify(links) },
-  });
+  // Shard per provider to stay well below MySQL TEXT 65,535-byte limit.
+  const shards = new Map<string, Record<string, ProviderProductLink>>();
+  for (const [key, value] of Object.entries(links)) {
+    const provider = (value?.providerId || key.split(":")[0] || "OTHER").trim().toUpperCase();
+    const bucket = shards.get(provider) || {};
+    bucket[key] = value;
+    shards.set(provider, bucket);
+  }
+  await Promise.all([
+    ...Array.from(shards.entries()).map(([provider, bucket]) => {
+      const shardKey = `${PRODUCT_LINKS_KEY}:${provider}`;
+      const json = JSON.stringify(bucket);
+      return prisma.siteSetting.upsert({
+        where: { key: shardKey },
+        create: { key: shardKey, value: json },
+        update: { value: json },
+      });
+    }),
+    prisma.siteSetting.upsert({
+      where: { key: PRODUCT_LINKS_KEY },
+      create: { key: PRODUCT_LINKS_KEY, value: "{}" },
+      update: { value: "{}" },
+    }),
+  ]);
 }
 
 export function makeProviderLinkKey(providerId: string, providerProductId: string): string {

@@ -1,19 +1,9 @@
-import { prisma } from "@/lib/prisma";
+import { readProductAeoBySlug, type StoredProductAeoMeta } from "@/lib/seo/aeo-store";
 
-export interface ProductAeoMeta {
-  faqs?: Array<{ question: string; answer: string }>;
-  imageAlt?: string;
-}
+export type ProductAeoMeta = StoredProductAeoMeta;
 
 export async function getProductAeoMeta(slug: string): Promise<ProductAeoMeta> {
-  try {
-    const row = await prisma.siteSetting.findUnique({ where: { key: "product_aeo_meta_v1" } });
-    if (!row?.value) return {};
-    const all = JSON.parse(row.value) as Record<string, ProductAeoMeta>;
-    return all[slug] || {};
-  } catch {
-    return {};
-  }
+  return readProductAeoBySlug(slug);
 }
 
 export function buildProductFaqJsonLd(params: {

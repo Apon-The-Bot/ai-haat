@@ -73,6 +73,10 @@ export interface Product {
   };
   reviews: Review[];
   deliveryMethod?: "EMAIL" | "WHATSAPP" | "MESSENGER";
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  seoKeywords?: string | null;
+  specifications?: Record<string, string> | null;
   isFeatured?: boolean;
   isBestProduct?: boolean;
   isBestSelling?: boolean;

@@ -18,6 +18,20 @@ function ensureDir() {
   }
 }
 
+function parseSpecificationsMap(raw?: string | null): Record<string, string> | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+    const cleaned = Object.fromEntries(
+      Object.entries(parsed).filter(([, v]) => typeof v === "string" && v.trim().length > 0)
+    ) as Record<string, string>;
+    return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function getLocalProducts(): Product[] {
   ensureDir();
   try {
@@ -126,6 +140,10 @@ export async function getAllProducts(includeHidden = false): Promise<Product[]> 
           shortDesc: p.shortDesc,
           descriptionBangla: p.descriptionBangla,
           descriptionEnglish: p.descriptionEnglish,
+          seoTitle: p.seoTitle,
+          seoDescription: p.seoDescription,
+          seoKeywords: p.seoKeywords,
+          specifications: parseSpecificationsMap(p.specifications),
           features,
           info: {
             deliveryTime: p.deliveryTime,
@@ -260,6 +278,10 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
         shortDesc: dbProduct.shortDesc,
         descriptionBangla: dbProduct.descriptionBangla,
         descriptionEnglish: dbProduct.descriptionEnglish,
+        seoTitle: dbProduct.seoTitle,
+        seoDescription: dbProduct.seoDescription,
+        seoKeywords: dbProduct.seoKeywords,
+        specifications: parseSpecificationsMap(dbProduct.specifications),
         features,
         info: {
           deliveryTime: dbProduct.deliveryTime,
