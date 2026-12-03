@@ -42,7 +42,8 @@ export function StoreBottomNav() {
   const [moreOpen, setMoreOpen] = React.useState(false);
   const isBn = language === "bn";
 
-  if (HIDDEN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix))) {
+  // Full admins run the console, not the shop: no customer tab bar for them.
+  if (user?.role === "ADMIN" || HIDDEN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix))) {
     return null;
   }
 

@@ -9,7 +9,7 @@ import { UserAvatar } from "@/components/admin/UserAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import { AdminMobileNavigation } from "./AdminMobileNavigation";
-import { AdminMobileQuickRibbon } from "./AdminMobileQuickRibbon";
+import { AdminBottomNav } from "./AdminBottomNav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { getActiveAdminHref } from "./admin-navigation";
 import { useAdminNavigationPreferences } from "@/hooks/useAdminNavigationPreferences";
@@ -191,7 +191,7 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Mobile Quick Admin Operations Ribbon (< lg) */}
-      <AdminMobileQuickRibbon activeHref={activeHref} onOpenMenu={() => setIsMobileMenuOpen(true)} />
+
 
       {/* BODY */}
       <div className="flex-1 w-full flex">
@@ -241,7 +241,7 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* MAIN CONTENT AREA */}
-        <main className="admin-content flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-[var(--dashboard-bg)]">
+        <main className="admin-content flex-1 min-w-0 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8 bg-[var(--dashboard-bg)]">
           {mfaStatus && !mfaStatus.totpEnabled && pathname !== "/admin/mfa-setup" && (
             <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3 text-amber-800">
@@ -262,6 +262,8 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
         </main>
 
       </div>
+
+      <AdminBottomNav activeHref={activeHref} onOpenMenu={() => setIsMobileMenuOpen(true)} />
 
       {isMobileMenuOpen && (
         <AdminMobileNavigation

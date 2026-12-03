@@ -44,3 +44,13 @@ export async function requireStaffAccess(role?: StaffRole) {
 }
 
 export const requireStaffAuditor = () => requireStaffAccess("AUDITOR");
+
+/** Staff tools this signed-in user may open: every tool for a full admin, otherwise only their grants. */
+export async function listStaffToolsForUser(userId: string, role: string | undefined): Promise<StaffRole[]> {
+  if (role === "ADMIN") return [...staffRoles];
+  const grants = await prisma.siteSetting.findMany({
+    where: { key: { in: staffRoles.map((scope) => staffGrantKey(userId, scope)) } },
+  });
+  return staffRoles.filter((scope) =>
+    grants.some((grant) => grant.key === staffGrantKey(userId, scope) && hasStaffGrant(grant.value, scope)));
+}

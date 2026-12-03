@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { LayoutDashboard, Store } from "lucide-react";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { listStaffToolsForUser } from "@/lib/staff-access";
+import { StaffBottomNav } from "@/components/staff/StaffBottomNav";
 
 export const metadata: Metadata = {
   title: "Staff Workspace",
@@ -15,7 +20,11 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function StaffLayout({ children }: { children: ReactNode }) {
+export default async function StaffLayout({ children }: { children: ReactNode }) {
+  const session = await getServerSession(authOptions);
+  const userId = (session?.user as { id?: string } | undefined)?.id;
+  const actor = userId ? await prisma.user.findUnique({ where: { id: userId }, select: { role: true } }) : null;
+  const tools = userId ? await listStaffToolsForUser(userId, actor?.role) : [];
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
@@ -52,9 +61,10 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-8">
         {children}
       </main>
+      <StaffBottomNav tools={tools} />
     </div>
   );
 }
