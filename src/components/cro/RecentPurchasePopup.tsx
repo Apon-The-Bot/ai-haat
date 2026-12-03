@@ -7,6 +7,7 @@ import { X, ShieldCheck } from "@/components/animated-icons/lucide";
 import { CartoonAvatar } from "@/components/ui/CartoonAvatar";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import { PRODUCTS } from "@/data/products";
 
 export interface PurchaseNotification {
   id: string;
@@ -22,7 +23,7 @@ export interface PurchaseNotification {
   priceBDT: number;
 }
 
-const PURCHASE_POOL: PurchaseNotification[] = [
+const PURCHASE_POOL_RAW: PurchaseNotification[] = [
   {
     id: "p1",
     customerName: "Tanvir H.",
@@ -232,6 +233,10 @@ const PURCHASE_POOL: PurchaseNotification[] = [
     priceBDT: 490,
   },
 ];
+
+// Only show purchases for products that still exist, so the popup never links to a 404.
+const LIVE_SLUGS = new Set(PRODUCTS.map((p) => p.slug));
+const PURCHASE_POOL = PURCHASE_POOL_RAW.filter((n) => LIVE_SLUGS.has(n.slug));
 
 const LOCAL_STORAGE_KEY = "aihaat_cro_popup_muted_until";
 const DISPLAY_DURATION_MS = 6000; // Toast visible for 6 seconds

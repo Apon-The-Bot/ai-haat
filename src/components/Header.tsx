@@ -72,6 +72,9 @@ export function Header() {
     { name: "GIVE ৳৫০, GET ৳৫০", href: "/dashboard/referrals", highlight: true },
     { name: "ORDER TRACKING", href: "/order-tracking" },
     { name: "PROOFS", href: "/proofs" },
+    { name: "GUIDES & BLOG", href: "/blog" },
+    { name: "COMPARE", href: "/compare" },
+    { name: "GIFT CARDS", href: "/gift-cards" },
   ];
 
   const filteredSearchResults = searchQuery.trim()

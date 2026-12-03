@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Product, Variation } from "@/types";
+import { PRODUCTS } from "@/data/products";
 
 interface BundleCompanion {
   id: string;
@@ -25,7 +26,7 @@ interface FrequentlyBoughtTogetherProps {
 }
 
 // Curated companion recommendations matching real catalog products
-const ALL_COMPANIONS: BundleCompanion[] = [
+const ALL_COMPANIONS_RAW: BundleCompanion[] = [
   {
     id: "p-canva-pro",
     name: "Canva Pro Subscription (Brand Kit & AI Tools)",
@@ -72,6 +73,10 @@ const ALL_COMPANIONS: BundleCompanion[] = [
     category: "PC Key & Software",
   },
 ];
+
+// Only offer companions that exist in the live catalog (avoids 404 / broken bundle links).
+const LIVE_SLUGS = new Set(PRODUCTS.map((p) => p.slug));
+const ALL_COMPANIONS = ALL_COMPANIONS_RAW.filter((c) => LIVE_SLUGS.has(c.slug));
 
 export function FrequentlyBoughtTogether({
   primaryProduct,

@@ -66,11 +66,24 @@ export function Footer() {
   const serviceLinks = isBn ? serviceLinksBn : serviceLinksEn;
   const companyLinks = isBn ? companyLinksBn : companyLinksEn;
 
-  const handleSubscribe = (event: React.FormEvent) => {
+  const handleSubscribe = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (email.trim()) {
-      showToast("নিউজলেটার সাবস্ক্রিপশন সম্পন্ন হয়েছে!", "success");
-      setEmail("");
+    if (!email.trim()) return;
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success) {
+        showToast("নিউজলেটার সাবস্ক্রিপশন সম্পন্ন হয়েছে!", "success");
+        setEmail("");
+      } else {
+        showToast(data?.error || "সাবস্ক্রাইব করা যায়নি। আবার চেষ্টা করুন।", "error");
+      }
+    } catch {
+      showToast("নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।", "error");
     }
   };
 

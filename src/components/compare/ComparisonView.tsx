@@ -8,6 +8,7 @@ import { SafeImage } from "@/components/SafeImage";
 import { useQuickCheckout } from "@/context/QuickCheckoutContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Product } from "@/types";
+import { PRODUCTS } from "@/data/products";
 
 interface ToolSpec {
   id: string;
@@ -33,7 +34,7 @@ interface ToolSpec {
   bestForEn: string;
 }
 
-const COMPARISON_TOOLS: ToolSpec[] = [
+const COMPARISON_TOOLS_RAW: ToolSpec[] = [
   {
     id: "chatgpt",
     name: "ChatGPT Plus (GPT-4o)",
@@ -173,6 +174,10 @@ const COMPARISON_TOOLS: ToolSpec[] = [
     bestForEn: "Massive 1M token context, Google Docs/Sheets integration & 2TB Drive storage.",
   },
 ];
+
+// Compare only tools whose product page exists in the live catalog.
+const LIVE_SLUGS = new Set(PRODUCTS.map((p) => p.slug));
+const COMPARISON_TOOLS = COMPARISON_TOOLS_RAW.filter((t) => LIVE_SLUGS.has(t.slug));
 
 export function ComparisonView() {
   const { openQuickCheckout } = useQuickCheckout();
