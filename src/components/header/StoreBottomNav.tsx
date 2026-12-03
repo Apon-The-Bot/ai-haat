@@ -47,7 +47,7 @@ function ActivePill({ active }: { active: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`absolute top-0 h-[3px] w-6 rounded-full bg-[#FC5C03] transition-opacity duration-200 ${
+      className={`absolute bottom-0.5 h-[3px] w-5 rounded-full bg-[#FC5C03] transition-opacity duration-200 ${
         active ? "opacity-100" : "opacity-0"
       }`}
     />
@@ -78,15 +78,15 @@ export function StoreBottomNav() {
     >
       <div className="mx-auto flex max-w-md items-stretch justify-between gap-1 px-2 pt-1.5">
         <Link href="/" className={tabClass(isHome)} aria-current={isHome ? "page" : undefined}>
-          <ActivePill active={isHome} />
           <Home className="h-[22px] w-[22px]" />
           <TabLabel active={isHome}>{isBn ? "হোম" : "Home"}</TabLabel>
+          <ActivePill active={isHome} />
         </Link>
 
         <Link href="/shop" className={tabClass(isShop)} aria-current={isShop ? "page" : undefined}>
-          <ActivePill active={isShop} />
           <Store className="h-[22px] w-[22px]" />
           <TabLabel active={isShop}>{isBn ? "শপ" : "Shop"}</TabLabel>
+          <ActivePill active={isShop} />
         </Link>
 
         {/* Raised centre search action: the most-used action on a catalogue store. */}
