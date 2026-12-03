@@ -9,6 +9,8 @@ import { UserVerificationBadge } from "@/components/UserVerificationBadge";
 import { Logo } from "@/components/Logo";
 import { MobileDrawerMenu } from "@/components/header/MobileDrawerMenu";
 import { MobileSearchSheet } from "@/components/header/MobileSearchSheet";
+import { LanguageToggle } from "@/components/header/LanguageToggle";
+import { NotificationBell } from "@/components/header/NotificationBell";
 import { OPEN_MOBILE_SEARCH_EVENT } from "@/components/header/StoreBottomNav";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -226,16 +228,6 @@ export function Header() {
           {/* Right: Currency Toggle, Search (Mobile), Cart Icon, Login / Account */}
           <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             
-            {/* Mobile Search Button */}
-            <button
-              type="button"
-              onClick={() => setIsMobileSearchOpen(true)}
-              className="md:hidden w-9 h-11 min-h-[44px] flex items-center justify-center text-[#1A1D26] hover:text-[#FC5C03] rounded-lg active:bg-gray-100 transition-colors cursor-pointer"
-              aria-label="Search"
-            >
-              <Search className="w-5 h-5" />
-            </button>
-
             {/* Desktop Currency Selector (BDT / USD) */}
             <div className="hidden sm:flex items-center bg-[#F3F4F6] p-0.5 rounded-full border border-[#E8E8EE]">
               <button
@@ -266,7 +258,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative w-9 sm:w-10 h-11 sm:h-10 min-h-[44px] sm:min-h-0 flex items-center justify-center rounded-full text-[#1A1D26] hover:bg-[#FFF2E8] hover:text-[#FC5C03] transition-colors cursor-pointer"
+              className="max-md:hidden relative w-9 sm:w-10 h-11 sm:h-10 min-h-[44px] sm:min-h-0 flex items-center justify-center rounded-full text-[#1A1D26] hover:bg-[#FFF2E8] hover:text-[#FC5C03] transition-colors cursor-pointer"
               aria-label="Shopping Cart"
             >
               <ShoppingBag className="w-5 h-5" />
@@ -276,6 +268,12 @@ export function Header() {
                 </span>
               )}
             </button>
+
+            {/* Language and notifications: live updates collect here for signed-in customers. */}
+            <div className="flex items-center gap-0.5">
+              <LanguageToggle />
+              <NotificationBell />
+            </div>
 
             {/* Mobile Quick Account / Panel Actions (< 640px) */}
             {user ? (
