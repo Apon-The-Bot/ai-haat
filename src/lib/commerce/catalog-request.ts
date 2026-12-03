@@ -4,7 +4,8 @@ let pendingCatalog: Promise<Product[] | undefined> | undefined;
 
 export function requestCatalog() {
   // Share simultaneous reads in this browser tab. Later reads fetch fresh data.
-  pendingCatalog ??= fetch("/api/products")
+  // The API pages at 100 by default; the storefront needs the whole active catalog.
+  pendingCatalog ??= fetch("/api/products?limit=1000")
     .then(async (response) => {
       if (!response.ok) return undefined;
       const data = await response.json();

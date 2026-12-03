@@ -12,6 +12,7 @@ import { requestCatalog } from "@/lib/commerce/catalog-request";
 import { filterProductsByCategory } from "@/lib/commerce/category-filter";
 import { expandSearchTerms } from "@/lib/commerce/search-aliases";
 import type { Product } from "@/types";
+import { useLiveProducts } from "@/hooks/useLivePriceStock";
 
 const PRICE_PRESETS = [
   { label: "All Prices", min: 0, max: Infinity },
@@ -52,9 +53,11 @@ function ShopContent({
 }: ShopClientProps) {
   const router = useRouter();
   const { formatPrice } = useCurrency();
-  const [products, setProducts] = useState<Product[]>(
+  const [baseProducts, setProducts] = useState<Product[]>(
     initialProducts && initialProducts.length > 0 ? initialProducts : PRODUCTS
   );
+  // Live server price and stock overlaid on the catalog (polled while the tab is visible).
+  const products = useLiveProducts(baseProducts);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || "All");
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery || "");
   const [sortBy, setSortBy] = useState<string>("popular");
@@ -82,13 +85,16 @@ function ShopContent({
     return products.reduce((max, p) => Math.max(max, p.maxPriceBDT, p.minPriceBDT), 3000);
   }, [products]);
 
+  // Only when the server sent no catalog: load it in the browser. Otherwise the server list is
+  // complete and useLiveProducts keeps its price and stock current.
   useEffect(() => {
+    if (initialProducts && initialProducts.length > 0) return;
     requestCatalog()
       .then((catalog) => {
         if (catalog) setProducts(catalog);
       })
       .catch(() => {});
-  }, []);
+  }, [initialProducts]);
 
   const handleUrlSync = useCallback((cat: string | null, q: string | null) => {
     if (cat) setSelectedCategory(cat);

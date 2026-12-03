@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 export const metadata = {
-  title: "অফলাইন | AI Haat",
+  title: "অফলাইন",
   robots: { index: false, follow: false },
 };
 

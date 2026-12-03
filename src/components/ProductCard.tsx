@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Zap, ShoppingCart, Bell, Heart, Lock, Flame } from "@/components/animated-icons/lucide";
 import { Product, Variation } from "@/types";
@@ -38,6 +38,12 @@ export function ProductCard({ product }: ProductCardProps) {
       inStock: true,
     }
   );
+  // Live price/stock updates replace product.variations; keep the chosen variation but take its fresh values.
+  useEffect(() => {
+    const variations = product.variations;
+    if (!variations?.[0]) return;
+    setSelectedVariation((prev) => variations.find((v) => v.id === prev.id) || variations[0]);
+  }, [product.variations]);
   const [wishlisted, setWishlisted] = useState(false);
   const [wishlistBusy, setWishlistBusy] = useState(false);
 

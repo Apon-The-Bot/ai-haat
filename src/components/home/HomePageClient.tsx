@@ -11,15 +11,18 @@ import { useProducts } from "@/context/ProductsContext";
 import { RecentPurchasePopup } from "@/components/cro/RecentPurchasePopup";
 import { filterProductsByCategory } from "@/lib/commerce/category-filter";
 import type { Product } from "@/types";
+import { useLiveProducts } from "@/hooks/useLivePriceStock";
 
 export function HomePageClient({ initialProducts }: { initialProducts?: Product[] }) {
   const { products, isLoading } = useProducts();
-  const activeProducts =
+  const baseActiveProducts =
     !isLoading && products.length > 0
       ? products
       : initialProducts && initialProducts.length > 0
       ? initialProducts
       : products;
+  // Live server price and stock overlaid on every home shelf (polled while the tab is visible).
+  const activeProducts = useLiveProducts(baseActiveProducts);
 
   return (
     <div className="w-full bg-white">

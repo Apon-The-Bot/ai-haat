@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useLiveProduct } from "@/hooks/useLivePriceStock";
 import { supportWhatsAppUrl } from "@/lib/contact";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -40,8 +41,26 @@ interface ProductDetailClientProps {
   imageAlt?: string | null;
 }
 
-export function ProductDetailClient({ product, aeoFaqs, imageAlt }: ProductDetailClientProps) {
+export function ProductDetailClient({ product: renderedProduct, aeoFaqs, imageAlt }: ProductDetailClientProps) {
+  // Live server price and stock overlaid on the rendered product (polled while the tab is visible).
+  const product = useLiveProduct(renderedProduct);
   const router = useRouter();
+
+  // When live price/stock differs from what the server rendered, re-render the server parts
+  // (price range, specs, JSON-LD) too. Once per distinct live state, so it can never loop.
+  const lastLiveRefreshRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (product === renderedProduct) return;
+    const signature = JSON.stringify([
+      product.minPriceBDT,
+      product.maxPriceBDT,
+      product.inStock,
+      product.variations?.map((v) => [v.id, v.priceBDT, v.inStock, v.stockCount]),
+    ]);
+    if (lastLiveRefreshRef.current === signature) return;
+    lastLiveRefreshRef.current = signature;
+    router.refresh();
+  }, [product, renderedProduct, router]);
   const { user, openLoginModal } = useAuth();
   const { formatPrice } = useCurrency();
   const { language } = useLanguage();
@@ -59,10 +78,12 @@ export function ProductDetailClient({ product, aeoFaqs, imageAlt }: ProductDetai
     }
   );
 
+  // Keep the customer's chosen variation across live updates; refresh only its price and stock.
+  // A different product (new id) falls back to its first variation.
   useEffect(() => {
-    if (product?.variations?.[0]) {
-      setSelectedVariation(product.variations[0]);
-    }
+    const variations = product?.variations;
+    if (!variations?.[0]) return;
+    setSelectedVariation((prev) => variations.find((v) => v.id === prev.id) || variations[0]);
   }, [product]);
 
   // Quantity state
