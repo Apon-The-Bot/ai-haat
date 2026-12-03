@@ -17,6 +17,7 @@ export const CATEGORIES = [
   "Education & Learning",
   "OTT & Streaming",
   "Music & Audio",
+  "Gift Cards & Gaming",
 ] as const;
 
 export const HOMEPAGE_SECTIONS = [
@@ -35,6 +36,7 @@ export const HOMEPAGE_SECTIONS = [
   { id: "education-learning", title: "Education & Learning", categoryKey: "Education & Learning" },
   { id: "ott-subscription", title: "OTT & Streaming", categoryKey: "OTT & Streaming" },
   { id: "music-audio", title: "Music & Audio", categoryKey: "Music & Audio" },
+  { id: "gift-cards-gaming", title: "Gift Cards & Gaming", categoryKey: "Gift Cards & Gaming" },
 ];
 
 export const PRODUCTS: Product[] = [

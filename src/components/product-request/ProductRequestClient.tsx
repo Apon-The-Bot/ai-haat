@@ -42,6 +42,7 @@ const CATEGORIES = [
   { id: "Education & Learning", label: "Education & Learning (লার্নিং)", icon: "🎓" },
   { id: "OTT & Streaming", label: "OTT & Streaming (ওটিটি)", icon: "🎬" },
   { id: "Music & Audio", label: "Music & Audio (অডিও ও মিউজিক)", icon: "🎵" },
+  { id: "Gift Cards & Gaming", label: "Gift Cards & Gaming (গিফট কার্ড ও গেমিং)", icon: "🎮" },
   { id: "Other", label: "Other / Custom (অন্যান্য)", icon: "✨" },
 ];
 

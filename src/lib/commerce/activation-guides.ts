@@ -455,6 +455,10 @@ export function resolveActivationGuide(product: {
 }): ActivationGuide {
   const combined = `${product.category || ""} ${product.name || ""} ${product.accountType || ""} ${product.productType || ""}`.toLowerCase();
 
+  if (combined.includes("gift card") || combined.includes("itunes") || combined.includes("playstation") || combined.includes("google play") || combined.includes("steam wallet")) {
+    return GENERAL_DIGITAL_GUIDE;
+  }
+
   // 1. AI Tools
   if (
     combined.includes("chatgpt") ||
@@ -467,6 +471,14 @@ export function resolveActivationGuide(product: {
     combined.includes("deepseek") ||
     combined.includes("elevenlabs") ||
     combined.includes("suno") ||
+    combined.includes("heygen") ||
+    combined.includes("dreamina") ||
+    combined.includes("minimax") ||
+    combined.includes("krea") ||
+    combined.includes("leonardo") ||
+    combined.includes("genspark") ||
+    combined.includes("openart") ||
+    combined.includes("pixverse") ||
     combined.includes("ai tool") ||
     combined.includes("api key")
   ) {
@@ -482,6 +494,11 @@ export function resolveActivationGuide(product: {
     combined.includes("disney") ||
     combined.includes("crunchyroll") ||
     combined.includes("hbo") ||
+    combined.includes("tidal") ||
+    combined.includes("viki") ||
+    combined.includes("iqiyi") ||
+    combined.includes("vieon") ||
+    combined.includes("fpt play") ||
     combined.includes("hoichoi") ||
     combined.includes("chorki") ||
     combined.includes("zee5") ||
@@ -501,6 +518,10 @@ export function resolveActivationGuide(product: {
     combined.includes("expressvpn") ||
     combined.includes("cyberghost") ||
     combined.includes("ipvanish") ||
+    combined.includes("kaspersky") ||
+    combined.includes("purevpn") ||
+    combined.includes("adguard") ||
+    combined.includes("norton") ||
     combined.includes("proton")
   ) {
     return VPN_GUIDE;
@@ -532,7 +553,11 @@ export function resolveActivationGuide(product: {
     combined.includes("photoshop") ||
     combined.includes("illustrator") ||
     combined.includes("envato") ||
-    combined.includes("freepik")
+    combined.includes("freepik") ||
+    combined.includes("bolt") ||
+    combined.includes("supabase") ||
+    combined.includes("descript") ||
+    combined.includes("coreldraw")
   ) {
     return DEVELOPER_TOOLS_GUIDE;
   }
