@@ -6,11 +6,17 @@ export const CATEGORIES = [
   "Best Selling",
   "AI Tools",
   "Developer & Coding AI",
+  "Virtual Cards & Finance",
   "Design & Creative",
+  "Cloud Hosting & DevOps",
+  "LLM APIs & AI Credits",
+  "Productivity & Business SaaS",
   "Software & PC Keys",
+  "Digital Accounts, Proxy & eSIM",
   "VPN & Security",
-  "Cloud Storage & Productivity",
-  "OTT Platform Subscription",
+  "Education & Learning",
+  "OTT & Streaming",
+  "Music & Audio",
 ] as const;
 
 export const HOMEPAGE_SECTIONS = [
@@ -18,10 +24,17 @@ export const HOMEPAGE_SECTIONS = [
   { id: "best-selling", title: "Best Selling", categoryKey: "Best Selling" },
   { id: "ai-tools", title: "AI Tools", categoryKey: "AI Tools" },
   { id: "developer-tools", title: "Developer & Coding AI", categoryKey: "Developer & Coding AI" },
+  { id: "virtual-cards-finance", title: "Virtual Cards & Finance", categoryKey: "Virtual Cards & Finance" },
   { id: "design-creative", title: "Design & Creative", categoryKey: "Design & Creative" },
+  { id: "cloud-hosting-devops", title: "Cloud Hosting & DevOps", categoryKey: "Cloud Hosting & DevOps" },
+  { id: "llm-apis-credits", title: "LLM APIs & AI Credits", categoryKey: "LLM APIs & AI Credits" },
+  { id: "productivity-saas", title: "Productivity & Business SaaS", categoryKey: "Productivity & Business SaaS" },
   { id: "software-pc-keys", title: "Software & PC Keys", categoryKey: "Software & PC Keys" },
+  { id: "digital-accounts-proxy-esim", title: "Digital Accounts, Proxy & eSIM", categoryKey: "Digital Accounts, Proxy & eSIM" },
   { id: "vpn", title: "VPN & Security", categoryKey: "VPN & Security" },
-  { id: "ott-subscription", title: "OTT Platform Subscription", categoryKey: "OTT Platform Subscription" },
+  { id: "education-learning", title: "Education & Learning", categoryKey: "Education & Learning" },
+  { id: "ott-subscription", title: "OTT & Streaming", categoryKey: "OTT & Streaming" },
+  { id: "music-audio", title: "Music & Audio", categoryKey: "Music & Audio" },
 ];
 
 export const PRODUCTS: Product[] = [

@@ -13,6 +13,7 @@ import {
 } from "@/lib/provider-pricing";
 import { escapeTelegramHtml, sendTelegramMessage } from "@/utils/telegram";
 import { dispatchInAppNotification } from "@/lib/notifications/channels/in-app";
+import { inferDraftCategory } from "@/lib/commerce/category-filter";
 
 const MAX_NEW_DRAFTS_PER_RUN = 20;
 const DEFAULT_SYNC_PROVIDERS: Provider[] = ["STOREBATMAN", "QAMIFY", "PRODSELLER", "ZFOURSTORE"];
@@ -131,12 +132,14 @@ async function importUnmappedItemsAsDraft(params: {
       ? cleanDesc.slice(0, 155)
       : `${row.name} (${params.providerId}) — Auto-imported Draft ready for review.`;
 
+    const rawCat = typeof (row as { category?: unknown }).category === "string" ? (row as { category?: string }).category : null;
+    const inferredCategory = inferDraftCategory(row.name, rawCat);
     const product = await prisma.product.create({
       data: {
         slug,
         name: row.name.slice(0, 180),
-        category: "AI Tools",
-        categories: JSON.stringify(["AI Tools"]),
+        category: inferredCategory,
+        categories: JSON.stringify([inferredCategory]),
         image: "/images/placeholders/aihaat-placeholder.svg",
         minPriceBDT: sellBdt,
         maxPriceBDT: sellBdt,

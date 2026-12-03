@@ -31,11 +31,17 @@ const POPULAR_SUGGESTIONS = [
 const CATEGORIES = [
   { id: "AI Tools", label: "AI Tools (এআই টুলস)", icon: "🤖" },
   { id: "Developer & Coding AI", label: "Developer & Coding (কোডিং)", icon: "💻" },
+  { id: "Virtual Cards & Finance", label: "Virtual Cards & Finance (কার্ড ও ফাইন্যান্স)", icon: "💳" },
   { id: "Design & Creative", label: "Design & Creative (ডিজাইন)", icon: "🎨" },
+  { id: "Cloud Hosting & DevOps", label: "Cloud Hosting & DevOps (ক্লাউড ও DevOps)", icon: "🚀" },
+  { id: "LLM APIs & AI Credits", label: "LLM APIs & AI Credits (এপিআই)", icon: "⚡" },
+  { id: "Productivity & Business SaaS", label: "Productivity & Business SaaS (প্রোডাক্টিভিটি)", icon: "📊" },
   { id: "Software & PC Keys", label: "Software & PC Keys (লাইসেন্স)", icon: "🔑" },
+  { id: "Digital Accounts, Proxy & eSIM", label: "Accounts, Proxy & eSIM (অ্যাকাউন্ট ও প্রক্সি)", icon: "🌐" },
   { id: "VPN & Security", label: "VPN & Security (ভিপিএন)", icon: "🛡️" },
-  { id: "Cloud Storage & Productivity", label: "Cloud & Productivity (ক্লাউড)", icon: "☁️" },
-  { id: "OTT Platform Subscription", label: "OTT Subscriptions (ওটিটি)", icon: "🎬" },
+  { id: "Education & Learning", label: "Education & Learning (লার্নিং)", icon: "🎓" },
+  { id: "OTT & Streaming", label: "OTT & Streaming (ওটিটি)", icon: "🎬" },
+  { id: "Music & Audio", label: "Music & Audio (অডিও ও মিউজিক)", icon: "🎵" },
   { id: "Other", label: "Other / Custom (অন্যান্য)", icon: "✨" },
 ];
 

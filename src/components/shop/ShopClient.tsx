@@ -9,6 +9,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { trackViewItemList, trackSearch } from "@/lib/analytics/client";
 import { sanitizeItem } from "@/lib/analytics/sanitize";
 import { requestCatalog } from "@/lib/commerce/catalog-request";
+import { filterProductsByCategory } from "@/lib/commerce/category-filter";
 import type { Product } from "@/types";
 
 const PRICE_PRESETS = [
@@ -81,9 +82,7 @@ function ShopContent({
     const counts: Record<string, number> = { All: products.length };
     for (const cat of CATEGORIES) {
       if (cat === "All") continue;
-      counts[cat] = products.filter(
-        (p) => p.category === cat || (p.categories && p.categories.includes(cat))
-      ).length;
+      counts[cat] = filterProductsByCategory(products, cat).length;
     }
     return counts;
   }, [products]);
@@ -94,11 +93,7 @@ function ShopContent({
 
     // Category Filter
     if (selectedCategory && selectedCategory !== "All") {
-      result = result.filter(
-        (p) =>
-          p.category === selectedCategory ||
-          (p.categories && p.categories.includes(selectedCategory))
-      );
+      result = filterProductsByCategory(result, selectedCategory);
     }
 
     // Instant Search Query Filter
