@@ -11,6 +11,13 @@ import {
   getDefaultProductMetaCatalogId,
 } from "@/lib/analytics/meta-catalog-id";
 import { buildProductFaqJsonLd, getProductAeoMeta } from "@/lib/aeo-faq";
+import { getPublishedBlogs } from "@/lib/blog/posts";
+import { findRelatedBlogsForProduct } from "@/lib/blog/blog-seo";
+import {
+  buildProductAdditionalProperties,
+  buildProductSubjectOfArticles,
+} from "@/lib/seo/product-jsonld-extra";
+import { ProductRelatedGuides } from "@/components/product/ProductRelatedGuides";
 
 const getProductForRender = cache(getProductBySlug);
 const getAeoMetaForRender = cache(getProductAeoMeta);
@@ -136,7 +143,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const aeoMeta = await getAeoMetaForRender(product.slug);
+  const [aeoMeta, allBlogs] = await Promise.all([
+    getAeoMetaForRender(product.slug),
+    getPublishedBlogs(),
+  ]);
+  const relatedBlogs = findRelatedBlogsForProduct(
+    { slug: product.slug, name: product.name, category: product.category },
+    allBlogs,
+    3
+  );
 
   const imageUrl = product.image?.startsWith("http")
     ? product.image
@@ -149,6 +164,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const hasRealRating = typeof product.rating === "number" && product.rating > 0 && typeof product.ratingCount === "number" && product.ratingCount > 0;
   const hasRealReviews = Array.isArray(product.reviews) && product.reviews.length > 0;
 
+  const additionalProperties = buildProductAdditionalProperties(product.specifications);
+  const subjectOfArticles = buildProductSubjectOfArticles(relatedBlogs);
   const defaultCatalogId = getDefaultProductMetaCatalogId(product);
   const productJsonLd: Record<string, any> = {
     "@context": "https://schema.org",
@@ -166,6 +183,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       name: "AI Haat",
     },
     category: product.category,
+    ...(additionalProperties.length > 0 ? { additionalProperty: additionalProperties } : {}),
+    ...(subjectOfArticles.length > 0 ? { subjectOf: subjectOfArticles } : {}),
     offers: buildProductJsonLdOffers({
       productId: product.id,
       productName: product.name,
@@ -262,6 +281,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         product={product}
         aeoFaqs={aeoMeta.faqs}
         imageAlt={aeoMeta.imageAlt}
+      />
+
+      {/* Bidirectional Internal Links to Buyer Guides & Comparisons */}
+      <ProductRelatedGuides
+        productName={product.name}
+        category={product.category}
+        blogs={relatedBlogs}
       />
     </>
   );

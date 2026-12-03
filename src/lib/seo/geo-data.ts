@@ -29,6 +29,24 @@ export function buildLlmsTxtMarkdown(
   products: Product[],
   blogs: PublishedBlogItem[]
 ): string {
+  const categoryStats = new Map<string, { count: number; minPrice: number }>();
+  for (const p of products) {
+    const cur = categoryStats.get(p.category) || {
+      count: 0,
+      minPrice: Number.POSITIVE_INFINITY,
+    };
+    cur.count += 1;
+    if (p.minPriceBDT > 0 && p.minPriceBDT < cur.minPrice) {
+      cur.minPrice = p.minPriceBDT;
+    }
+    categoryStats.set(p.category, cur);
+  }
+
+  const categoryLines = Array.from(categoryStats.entries()).map(([cat, info]) => {
+    const startNote = Number.isFinite(info.minPrice) ? `Starting ৳${info.minPrice} BDT` : "See catalog";
+    return `- [${cat}](${SITE_URL}/shop?category=${encodeURIComponent(cat)}): ${info.count} active products (${startNote})`;
+  });
+
   const productLines = products.map((p) => {
     const stockNote = p.inStock === false ? "Out of stock" : "In stock";
     const price = p.minPriceBDT ? `From ৳${p.minPriceBDT}` : "See page";
@@ -66,6 +84,9 @@ export function buildLlmsTxtMarkdown(
     `- [Custom Product Request](${SITE_URL}/product-request): Request software or AI tools not yet listed`,
     `- [About AI Haat](${SITE_URL}/about): Store mission, support, and contact details`,
     "",
+    "## Store Categories",
+    ...categoryLines,
+    "",
     "## Active Products",
     ...productLines,
     "",
@@ -100,7 +121,7 @@ export function buildLlmsFullTxtMarkdown(
     const features = (p.features || []).slice(0, 6).map((f) => `  - ${f}`).join("\n");
     const specs = p.specifications
       ? Object.entries(p.specifications)
-          .filter(([, val]) => Boolean(val && val.trim()))
+          .filter(([key, val]) => Boolean(key && !/^\d+$/.test(key.trim()) && val && val.trim()))
           .map(([key, val]) => `  - ${key}: ${val}`)
           .join("\n")
       : "";

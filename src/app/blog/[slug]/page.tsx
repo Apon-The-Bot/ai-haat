@@ -3,11 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { SafeImage } from "@/components/SafeImage";
-import { BookOpen, Clock, Calendar, ArrowLeft, Check, ShoppingBag, Sparkles, ChevronRight } from "@/components/animated-icons/lucide";
-import { Share2 } from "@/components/animated-icons/lucide";
+import { Clock, Calendar, ArrowLeft, ShoppingBag, Sparkles, ChevronRight } from "@/components/animated-icons/lucide";
 
 import { SITE_URL, safeJsonLd, resolveAbsoluteAssetUrl } from "@/lib/seo";
 import { BlogMarkdownContent } from "@/components/blog/safe-markdown";
+import { BlogTableOfContents, BlogMentionedProducts } from "@/components/blog/BlogConversionBlocks";
+import { getAllProducts } from "@/lib/products-db";
+import { PRODUCTS } from "@/data/products";
+import { resolveMentionedProducts } from "@/lib/seo/product-jsonld-extra";
+import {
+  buildBlogDetailSchemas,
+  extractBlogFaqsFromMarkdown,
+  extractMarkdownToc,
+  extractProductSlugsFromMarkdown,
+  pickRelatedBlogs,
+} from "@/lib/blog/blog-seo";
 import {
   getPublishedBlogBySlug,
   getPublishedBlogs,
@@ -90,73 +100,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
-  const [blog, allBlogs] = await Promise.all([
+  const [blog, allBlogs, dbProducts] = await Promise.all([
     getPublishedBlogBySlug(slug),
     getPublishedBlogs(),
+    getAllProducts().catch(() => PRODUCTS),
   ]);
 
   if (!blog) {
     notFound();
   }
 
-  const relatedBlogs = allBlogs.filter((b) => b.slug !== blog.slug).slice(0, 2);
+  const catalog = dbProducts && dbProducts.length > 0 ? dbProducts : PRODUCTS;
+  const relatedBlogs = pickRelatedBlogs(blog, allBlogs, 4);
+  const tocItems = extractMarkdownToc(blog.content);
+  const extractedFaqs = extractBlogFaqsFromMarkdown(blog.content);
+  const mentionedProducts = resolveMentionedProducts(
+    extractProductSlugsFromMarkdown(blog.content),
+    catalog,
+    6
+  );
   const canonicalUrl = `${SITE_URL}/blog/${encodeURIComponent(blog.slug)}`;
   const imageUrl = resolveAbsoluteAssetUrl(blog.image);
   const publishedIso = resolveBlogIsoTimestamp(blog.createdAt, blog.date);
   const modifiedIso = resolveBlogIsoTimestamp(blog.updatedAt || blog.createdAt, blog.date);
 
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: blog.title,
-    image: [imageUrl],
-    datePublished: publishedIso,
-    dateModified: modifiedIso,
-    inLanguage: "bn-BD",
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": canonicalUrl,
-    },
-    author: {
-      "@type": "Organization",
-      name: "AI Haat Editorial Team",
-      url: SITE_URL,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "AI Haat",
-      logo: {
-        "@type": "ImageObject",
-        url: `${SITE_URL}/images/logo.png`,
-      },
-    },
-    description: blog.excerpt,
-  };
-
-  const breadcrumbsJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Blog",
-        item: `${SITE_URL}/blog`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: blog.title,
-        item: canonicalUrl,
-      },
-    ],
-  };
+  const { articleJsonLd, faqJsonLd, breadcrumbsJsonLd } = buildBlogDetailSchemas({
+    blog,
+    canonicalUrl,
+    imageUrl,
+    publishedIso,
+    modifiedIso,
+    mentionedProducts,
+    faqs: extractedFaqs,
+  });
 
   return (
     <div className="w-full bg-white py-8 sm:py-14 min-h-screen">
@@ -169,6 +145,12 @@ export default async function BlogDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbsJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+        />
+      )}
 
       <div className="max-w-4xl w-[calc(100%-24px)] md:w-[calc(100%-40px)] mx-auto space-y-8">
         
@@ -219,8 +201,14 @@ export default async function BlogDetailPage({ params }: Props) {
           />
         </div>
 
+        {/* Table of Contents */}
+        <BlogTableOfContents items={tocItems} />
+
         {/* Article Body */}
         <BlogMarkdownContent content={blog.content} />
+
+        {/* Indirect Conversion Mentioned Product Cards */}
+        <BlogMentionedProducts products={mentionedProducts} />
 
         {/* Call to Action Card */}
         <div className="p-6 sm:p-8 bg-gradient-to-br from-[#1A1D26] to-[#0F172A] rounded-3xl text-white space-y-4 shadow-xl border border-slate-800">

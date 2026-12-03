@@ -69,12 +69,12 @@ export const BLOG_POSTS_2026: BlogItem[] = [
 
 | টুলের নাম | অফিশিয়াল USD দাম | AI Haat BDT দাম (শুরু) | পার্সোনাল / ফুল প্ল্যান দাম | প্রধান ফিচার ও ব্যবহার |
 | :--- | :--- | :--- | :--- | :--- |
-| [ChatGPT Plus](/product/chatgpt-plus) | $20 / মাস | ৳290 (1M Shared) | ৳2,450 (1M Personal) / ৳1,350 (Team Seat) | GPT-4o, Canvas Mode, Data Analysis, DALL-E |
-| [Canva Pro](/product/canva-pro) | $18 / মাস ($144/বছর) | ৳99 (1M Personal Mail) | ৳349 (6M) / ৳499 (1Y) / ৳799 (Lifetime) | Magic Studio AI, Background Remover, Brand Kit |
-| [Google Gemini Advanced](/product/google-gemini-advanced) | $19.99 / মাস | ৳350 (1M Shared) | ৳1,950 (1M Personal Mail) | Gemini 1.5 Pro, 2TB Google One ক্লাউড স্টোরেজ |
-| [Cursor AI Pro](/product/cursor-ai-pro-subscription) | $20–$30 / মাস | ৳450 (1M Shared) | ৳2,450 (1M Personal) / ৳1,250 (3M) | AI কোড এডিটর, Composer ও Claude/GPT ইন্টিগ্রেশন |
-| [CapCut Pro](/product/capcut-pro) | $9.99–$19.99 / মাস | ৳150 (1M 1 Device) | ৳390 (3M) / ৳1,250 (1Y) | VIP Auto Captions, 4K 60fps এক্সপোর্ট, নো-ওয়াটারমার্ক |
-| [Midjourney v6.1](/product/midjourney-v6-fast-gpu-credits) | $10–$60 / মাস | ৳450 (1M Shared Bot) | ৳1,450 (1M Standard) / ৳3,600 (Pro) | ফটোরিয়ালিস্টিক AI ইমেজ জেনারেশন ও Fast GPU Hours |
+| [ChatGPT Plus](/product/chatgpt-plus-subscription) | $20 / মাস | ৳419 (শুরু) | ৳419 – ৳1,499 (প্ল্যানভেদে) | GPT-4o, Codex, Canvas Mode, Data Analysis, DALL-E |
+| [Canva Pro](/product/canva-pro-education) | $18 / মাস ($144/বছর) | ৳49 (শুরু) | ৳49 – ৳679 (1M–Lifetime) | Magic Studio AI, Background Remover, Brand Kit |
+| [Google Gemini Plus](/product/google-gemini-plus) | $19.99 / মাস | ৳89 (শুরু) | ৳89 – ৳11,959 (প্ল্যানভেদে) | Gemini Advanced, 2TB পর্যন্ত Google One স্টোরেজ |
+| [Grok & Cursor Pro](/product/grok-cursor-premium-bundle) | $20–$30 / মাস | ৳639 (শুরু) | ৳639 – ৳19,439 (প্ল্যানভেদে) | AI কোড এডিটর, Composer ও রিয়েল-টাইম AI চ্যাট |
+| [CapCut Pro & Ultra](/product/capcut-pro-ultra) | $9.99–$19.99 / মাস | ৳39 (শুরু) | ৳39 – ৳3,369 (1M–1Y) | VIP Auto Captions, 4K 60fps এক্সপোর্ট, নো-ওয়াটারমার্ক |
+| [Perplexity Pro](/product/perplexity-pro) | $20 / মাস | ৳1,009 (শুরু) | ৳1,009 – ৳16,509 (প্ল্যানভেদে) | রিয়েল-টাইম রিসার্চ, সাইটেশন, GPT/Claude/Sonar প্রো মডেল |
 
 ---
 
@@ -99,7 +99,7 @@ export const BLOG_POSTS_2026: BlogItem[] = [
 
 লোকাল ভেরিফায়েড স্টোর থেকে bKash বা Nagad-এ পেমেন্ট করে সাবস্ক্রিপশন অ্যাক্টিভ করতে মাত্র ২–৩ মিনিট সময় লাগে। কোনো পাসপোর্ট, ডলার এনডোর্সমেন্ট বা ব্যাংক ফর্ম পূরণ করার প্রয়োজন হয় না।
 
-1. **সঠিক প্যাকেজ বাছাই করুন:** আপনার প্রয়োজন অনুযায়ী [AI Haat Shop](/shop)-এ গিয়ে নির্দিষ্ট টুল (যেমন [ChatGPT Plus](/product/chatgpt-plus) বা [Canva Pro](/product/canva-pro)) ও মেয়াদ (\`1M\`, \`3M\`, \`6M\`, \`1Y\`) সিলেক্ট করুন।
+1. **সঠিক প্যাকেজ বাছাই করুন:** আপনার প্রয়োজন অনুযায়ী [AI Haat Shop](/shop)-এ গিয়ে নির্দিষ্ট টুল (যেমন [ChatGPT Plus](/product/chatgpt-plus-subscription) বা [Canva Pro](/product/canva-pro-education)) ও মেয়াদ (\`1M\`, \`3M\`, \`6M\`, \`1Y\`) সিলেক্ট করুন।
 2. **নিজের ইমেইল ও যোগাযোগের তথ্য দিন:** Personal Invite বা Private Upgrade প্ল্যান হলে অবশ্যই আপনার চালু থাকা সঠিক Gmail ও WhatsApp নম্বর লিখুন।
 3. **bKash, Nagad বা Rocket-এ পেমেন্ট করুন:** চেকআউট পেজে আপনার সুবিধাজনক পেমেন্ট মেথড বেছে নিয়ে পেমেন্ট সম্পন্ন করুন।
 4. **ইনস্ট্যান্ট অ্যাক্সেস ও ওয়ারেন্টি সাপোর্ট:** সাধারণত ৫–১৫ মিনিটের মধ্যে ইমেইল ইনভাইট লিংক বা ভেরিফায়েড লগইন ডিটেইলস পৌঁছে যায় এবং ড্যাশবোর্ড থেকেও অর্ডার স্ট্যাটাস ট্র্যাক করা যায়।

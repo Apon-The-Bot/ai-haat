@@ -36,7 +36,7 @@ export const BLOGS: BlogItem[] = [
 
 ## ৩. প্রাইসিং ও বাংলাদেশে পেমেন্ট সুবিধা
 
-সাধারণত আন্তর্জাতিক ক্রেডিট কার্ড ছাড়া সরাসরি ডলারে পেমেন্ট করা অনেকের জন্যই কঠিন। **AI Haat** প্ল্যাটফর্ম থেকে আপনি bKash বা Nagad ব্যবহার করে বিকাশ মূল্যে অফিশিয়াল ChatGPT Plus ও Claude Pro সাবস্ক্রিপশন নিতে পারবেন মাত্র কয়েক মিনিটে।
+সাধারণত আন্তর্জাতিক ক্রেডিট কার্ড ছাড়া সরাসরি ডলারে পেমেন্ট করা অনেকের জন্যই কঠিন। **AI Haat** প্ল্যাটফর্ম থেকে আপনি bKash বা Nagad ব্যবহার করে বিকাশ মূল্যে অফিশিয়াল [ChatGPT Plus](/product/chatgpt-plus-subscription), [Claude API Credits](/product/claude-api-credits) ও [Perplexity Pro](/product/perplexity-pro) নিতে পারবেন মাত্র ৫–১৫ মিনিটে, অথবা সরাসরি [AI টুলস তুলনা](/compare) পেজে BDT দাম মিলিয়ে দেখতে পারবেন।
 
 ---
 
@@ -81,7 +81,7 @@ export const BLOGS: BlogItem[] = [
 
 ১. পিসির **Settings > System > Activation** মেনুতে যান।
 ২. **Change product key** অপশনে ক্লিক করুন।
-৩. আপনার ২৫ ডিজিটের কেনা **Windows 11 Pro Key** পেস্ট করে **Activate** বাটনে চাপুন।
+৩. আপনার ২৫ ডিজিটের কেনা [Windows 11 Pro License Key](/product/windows-11-pro-key) পেস্ট করে **Activate** বাটনে চাপুন। পাশাপাশি অফিস কাজের জন্য আসল [Microsoft Office 2024](/product/microsoft-office-2024) বা [Microsoft 365 Plus](/product/microsoft-365-plus) দেখে নিতে পারেন।
     `,
   },
   {
@@ -120,7 +120,7 @@ export const BLOGS: BlogItem[] = [
 ---
 
 ## সিদ্ধান্ত
-বাজেট ফ্রেন্ডলি ও অল-রাউন্ডার পারফরম্যান্স চাইলে **NordVPN** বা **Surfshark** নিন AI Haat-এর সরাসরি ওয়ালেট / বিকাশ পেমেন্টে।
+বাজেট ফ্রেন্ডলি ও অল-রাউন্ডার পারফরম্যান্স চাইলে [NordVPN Premium](/product/nordvpn-premium-account), [ExpressVPN Premium](/product/expressvpn-premium) বা [Surfshark VPN](/product/surfshark-vpn) নিন AI Haat-এর সরাসরি ওয়ালেট, bKash বা Nagad পেমেন্টে।
     `,
   },
 ];

@@ -51,7 +51,7 @@ export default async function BlogPage() {
       "Tech guides, software activation tutorials, and AI tool comparisons in Bangladesh.",
     inLanguage: "bn-BD",
     publisher: { "@id": `${SITE_URL}/#organization` },
-    blogPost: blogs.slice(0, 20).map((b) => ({
+    blogPost: blogs.slice(0, 60).map((b) => ({
       "@type": "BlogPosting",
       headline: b.title,
       url: `${SITE_URL}/blog/${encodeURIComponent(b.slug)}`,

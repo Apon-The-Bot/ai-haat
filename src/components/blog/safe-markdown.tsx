@@ -81,7 +81,11 @@ export function BlogMarkdownContent({ content }: { content: string }) {
 
         if (trimmed.startsWith("## ")) {
           return (
-            <h2 key={index} className="border-b border-slate-100 pb-2 pt-4 text-xl font-black text-slate-900 sm:text-2xl">
+            <h2
+              key={index}
+              id={`section-${index}`}
+              className="scroll-mt-24 border-b border-slate-100 pb-2 pt-4 text-xl font-black text-slate-900 sm:text-2xl"
+            >
               {trimmed.slice(3)}
             </h2>
           );
@@ -158,8 +162,8 @@ export function BlogMarkdownContent({ content }: { content: string }) {
           );
         }
 
-        if (/^\d+\.\s/.test(trimmed)) {
-          const items = trimmed.split("\n").map((l) => l.replace(/^\d+\.\s+/, ""));
+        if (/^[\d০-৯]+\.\s/.test(trimmed)) {
+          const items = trimmed.split("\n").map((l) => l.replace(/^[\d০-৯]+\.\s+/, ""));
           return (
             <ol key={index} className="list-decimal space-y-2 pl-5 text-sm sm:text-base text-slate-700">
               {items.map((li, idx) => (
