@@ -181,6 +181,9 @@ export default function AdminCategoriesPage() {
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <FolderTree className="w-6 h-6 text-[#FC5C03]" />
             Category Management (ক্যাটাগরি)
+            <span className="text-xs font-extrabold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full">
+              {categories.length}
+            </span>
           </h1>
           <p className="text-sm text-slate-500 mt-1 font-medium">
             Manage your store&apos;s product categories and display orders.
@@ -317,9 +320,12 @@ export default function AdminCategoriesPage() {
                   </div>
                   <div className="flex flex-col gap-1 items-end">
                     <span className="text-slate-400 uppercase text-[9px] tracking-wider">Products</span>
-                    <span className="bg-[#FFF2E8] text-[#FC5C03] px-2 py-0.5 rounded-md">
+                    <Link
+                      href={`/admin/products?category=${encodeURIComponent(cat.name)}`}
+                      className="bg-[#FFF2E8] hover:bg-[#FFE4D1] text-[#FC5C03] px-2 py-0.5 rounded-md transition-colors"
+                    >
                       {cat.productCount} Item{cat.productCount !== 1 && "s"}
-                    </span>
+                    </Link>
                   </div>
                 </div>
               </div>

@@ -17,6 +17,7 @@ import { AdminProductsMobileCards } from "@/components/admin/AdminProductsMobile
 export default function AdminProductsPage() {
   const { showToast } = useToast();
   const [productList, setProductList] = useState<Product[]>([]);
+  const [managedCategories, setManagedCategories] = useState<{ name: string; productCount?: number }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
   // Filters
@@ -53,23 +54,30 @@ export default function AdminProductsPage() {
   const fetchProducts = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch("/api/products?limit=100&status=ALL");
-      if (!res.ok) {
-        const data = await res.json();
+      const [prodRes, catRes] = await Promise.all([
+        fetch("/api/products?limit=500&status=ALL"),
+        fetch("/api/admin/categories"),
+      ]);
+      if (!prodRes.ok) {
+        const data = await prodRes.json();
         throw new Error(data.error || "Failed to fetch products");
       }
-      if (res.ok) {
-        const data = await res.json();
-        if (data.products) {
-          // Add default values for new fields if they don't exist
-          const enhanced = data.products.map((p: Product) => ({
-            ...p,
-            status: p.status || (p.inStock ? "ACTIVE" : "DRAFT"),
-            fulfillmentMode: p.fulfillmentMode || (p.fulfillmentType === "AUTO_STOCK" ? "AUTO" : "MANUAL"),
-            sku: p.sku || `SKU-${p.id.substring(0, 6).toUpperCase()}`,
-            digitalStock: p.digitalStock ?? p.availableStockCount ?? (p.inStock ? 5 : 0)
-          }));
-          setProductList(enhanced);
+      const data = await prodRes.json();
+      if (data.products) {
+        // Add default values for new fields if they don't exist
+        const enhanced = data.products.map((p: Product) => ({
+          ...p,
+          status: p.status || (p.inStock ? "ACTIVE" : "DRAFT"),
+          fulfillmentMode: p.fulfillmentMode || (p.fulfillmentType === "AUTO_STOCK" ? "AUTO" : "MANUAL"),
+          sku: p.sku || `SKU-${p.id.substring(0, 6).toUpperCase()}`,
+          digitalStock: p.digitalStock ?? p.availableStockCount ?? (p.inStock ? 5 : 0)
+        }));
+        setProductList(enhanced);
+      }
+      if (catRes.ok) {
+        const catData = await catRes.json();
+        if (catData.success && Array.isArray(catData.categories)) {
+          setManagedCategories(catData.categories);
         }
       }
     } catch (e) {
@@ -81,6 +89,8 @@ export default function AdminProductsPage() {
   };
 
   useEffect(() => {
+    const initialCategory = new URLSearchParams(window.location.search).get("category");
+    if (initialCategory) setCategoryFilter(initialCategory);
     fetchProducts();
   }, []);
 
@@ -90,16 +100,26 @@ export default function AdminProductsPage() {
     const active = productList.filter((p) => p.status === "ACTIVE").length;
     const drafts = productList.filter((p) => p.status === "DRAFT").length;
     const outOfStock = productList.filter((p) => !p.inStock || (p.digitalStock ?? 0) <= 0).length;
-    const categories = new Set(productList.map((p) => p.category)).size;
-    
+    const categories =
+      managedCategories.length > 0
+        ? managedCategories.length
+        : new Set(
+            productList
+              .filter((p) => !p.slug.startsWith("test-") && p.category !== "TEST_CATEGORY")
+              .map((p) => p.category)
+          ).size;
+
     return { total, active, drafts, outOfStock, categories };
-  }, [productList]);
+  }, [productList, managedCategories]);
 
   // Unique categories for dropdown
   const categories = useMemo(() => {
-    const cats = new Set(productList.map((p) => p.category));
+    const cats = new Set<string>(managedCategories.map((c) => c.name));
+    for (const p of productList) {
+      if (p.category) cats.add(p.category);
+    }
     return ["ALL", ...Array.from(cats)];
-  }, [productList]);
+  }, [productList, managedCategories]);
 
   // Unique suppliers for dropdown
   const supplierOptions = useMemo(() => {

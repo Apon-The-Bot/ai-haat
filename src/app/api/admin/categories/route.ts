@@ -5,16 +5,58 @@ import { logAdminAudit } from "@/lib/audit-logger";
 
 export const dynamic = "force-dynamic";
 
+function slugifyCategory(name: string) {
+  return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function isTestProductSlug(slug: string, category: string) {
+  return slug.startsWith("test-") || category === "TEST_CATEGORY";
+}
+
 export async function GET() {
   try {
-    const categories = await prisma.category.findMany({
-      orderBy: { displayOrder: "asc" },
-    });
+    let [categories, products] = await Promise.all([
+      prisma.category.findMany({
+        orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      }),
+      prisma.product.findMany({
+        select: { slug: true, status: true, category: true },
+      }),
+    ]);
 
-    // Also get product counts per category name
-    const products = await prisma.product.findMany({
-      select: { category: true },
-    });
+    // Ensure every non-test product category is represented in Category Management
+    const existingKeys = new Set(
+      categories.flatMap((c) => [c.name.trim().toLowerCase(), c.slug.trim().toLowerCase()])
+    );
+    const missingMap = new Map<string, boolean>();
+    for (const p of products) {
+      const cat = (p.category || "").trim();
+      if (!cat || isTestProductSlug(p.slug, cat)) continue;
+      const slugKey = slugifyCategory(cat);
+      if (existingKeys.has(cat.toLowerCase()) || existingKeys.has(slugKey)) continue;
+      const hasLiveProduct = p.status === "ACTIVE" || p.status === "DRAFT";
+      missingMap.set(cat, Boolean(missingMap.get(cat) || hasLiveProduct));
+    }
+
+    if (missingMap.size > 0) {
+      let nextOrder = categories.reduce((max, c) => Math.max(max, c.displayOrder || 0), 0) + 1;
+      for (const [catName, hasLive] of Array.from(missingMap.entries())) {
+        const cleanSlug = slugifyCategory(catName) || `category-${nextOrder}`;
+        await prisma.category
+          .create({
+            data: {
+              name: catName,
+              slug: cleanSlug,
+              displayOrder: nextOrder++,
+              isActive: hasLive,
+            },
+          })
+          .catch(() => null);
+      }
+      categories = await prisma.category.findMany({
+        orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      });
+    }
 
     const categoryCounts: Record<string, number> = {};
     for (const p of products) {
@@ -25,7 +67,7 @@ export async function GET() {
 
     const formatted = categories.map((c) => ({
       ...c,
-      productCount: categoryCounts[c.name] || 0,
+      productCount: categoryCounts[c.name] || categoryCounts[c.slug] || 0,
       createdAt: c.createdAt.toISOString(),
       updatedAt: c.updatedAt.toISOString(),
     }));
@@ -98,6 +140,11 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Category ID is required" }, { status: 400 });
     }
 
+    const existing = await prisma.category.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Category not found" }, { status: 404 });
+    }
+
     const updateData: any = {};
     if (name) updateData.name = name.trim();
     if (slug) updateData.slug = slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
@@ -106,9 +153,18 @@ export async function PATCH(req: NextRequest) {
     if (displayOrder !== undefined) updateData.displayOrder = Number(displayOrder);
     if (isActive !== undefined) updateData.isActive = Boolean(isActive);
 
-    const updated = await prisma.category.update({
-      where: { id },
-      data: updateData,
+    const updated = await prisma.$transaction(async (tx) => {
+      const cat = await tx.category.update({
+        where: { id },
+        data: updateData,
+      });
+      if (updateData.name && updateData.name !== existing.name) {
+        await tx.product.updateMany({
+          where: { category: existing.name },
+          data: { category: updateData.name },
+        });
+      }
+      return cat;
     });
 
     await logAdminAudit({
