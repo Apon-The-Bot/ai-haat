@@ -14,6 +14,28 @@ import { BulkActionBar, BulkActionItem } from "@/components/admin/BulkActionBar"
 import { ProductSuppliersCell } from "@/components/admin/ProductSuppliersCell";
 import { AdminProductsMobileCards } from "@/components/admin/AdminProductsMobileCards";
 
+// The list endpoint returns pages of 500. Load every page so status filters
+// (e.g. DRAFT) see the whole catalogue, not only the first 500 rows.
+async function loadAllProducts(): Promise<Product[]> {
+  const firstRes = await fetch("/api/products?limit=500&status=ALL&page=1");
+  if (!firstRes.ok) {
+    const err = await firstRes.json();
+    throw new Error(err.error || "Failed to fetch products");
+  }
+  const first = await firstRes.json();
+  const totalPages: number = first.pagination?.totalPages ?? 1;
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) =>
+      fetch(`/api/products?limit=500&status=ALL&page=${i + 2}`).then((r) => r.json())
+    )
+  );
+  const seen = new Map<string, Product>();
+  for (const d of [first, ...rest]) {
+    for (const p of (d.products || []) as Product[]) seen.set(p.id, p);
+  }
+  return Array.from(seen.values());
+}
+
 export default function AdminProductsPage() {
   const { showToast } = useToast();
   const [productList, setProductList] = useState<Product[]>([]);
@@ -55,8 +77,8 @@ export default function AdminProductsPage() {
   const fetchProducts = async () => {
     try {
       setIsLoading(true);
-      const [prodRes, catRes, statsRes] = await Promise.all([
-        fetch("/api/products?limit=500&status=ALL"),
+      const [allProducts, catRes, statsRes] = await Promise.all([
+        loadAllProducts(),
         fetch("/api/admin/categories"),
         fetch("/api/admin/products/stats"),
       ]);
@@ -64,11 +86,7 @@ export default function AdminProductsPage() {
         const statsData = await statsRes.json();
         if (statsData.success && statsData.stats) setServerStats(statsData.stats);
       }
-      if (!prodRes.ok) {
-        const data = await prodRes.json();
-        throw new Error(data.error || "Failed to fetch products");
-      }
-      const data = await prodRes.json();
+      const data = { products: allProducts };
       if (data.products) {
         // Add default values for new fields if they don't exist
         const enhanced = data.products.map((p: Product) => ({
