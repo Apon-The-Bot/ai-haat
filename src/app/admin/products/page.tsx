@@ -154,7 +154,7 @@ export default function AdminProductsPage() {
     const total = serverStats?.total ?? productList.length;
     const active = serverStats?.active ?? productList.filter((p) => p.status === "ACTIVE").length;
     const drafts = serverStats?.drafts ?? productList.filter((p) => p.status === "DRAFT").length;
-    const outOfStock = serverStats?.outOfStock ?? productList.filter((p) => !p.inStock || (p.digitalStock ?? 0) <= 0).length;
+    const outOfStock = serverStats?.outOfStock ?? productList.filter((p) => !p.inStock).length;
     const categories =
       managedCategories.length > 0
         ? managedCategories.length
@@ -218,7 +218,7 @@ export default function AdminProductsPage() {
       
       const matchStock = stockFilter === "ALL" ||
         (stockFilter === "IN_STOCK" && (p.digitalStock || 0) > 0) ||
-        (stockFilter === "LOW_OUT" && (!p.inStock || (p.digitalStock ?? 0) <= 0));
+        (stockFilter === "LOW_OUT" && !p.inStock);
 
       return matchSearch && matchCategory && matchSupplier && matchStatus && matchFulfillment && matchStock;
     });
@@ -637,7 +637,7 @@ export default function AdminProductsPage() {
             <span className="text-2xl font-black text-amber-900">{stats.drafts}</span>
         </MetricCard>
         <MetricCard label="Out of Stock / Low" onClick={() => showProductMetric("ALL", "LOW_OUT")} active={stockFilter === "LOW_OUT"} className="bg-rose-50 border border-rose-100 rounded-xl p-4 flex flex-col justify-center">
-            <span className="text-xs font-bold text-rose-600 uppercase">Out of Stock / Low</span>
+            <span className="text-xs font-bold text-rose-600 uppercase">Out of Stock (all statuses)</span>
             <span className="text-2xl font-black text-rose-900">{stats.outOfStock}</span>
         </MetricCard>
         <MetricCard label="Total Categories" href="/admin/categories" className="bg-purple-50 border border-purple-100 rounded-xl p-4 flex flex-col justify-center">
@@ -697,7 +697,7 @@ export default function AdminProductsPage() {
             >
                 <option value="ALL">All Stock Status</option>
                 <option value="IN_STOCK">In Stock</option>
-                <option value="LOW_OUT">Low / Out of Stock</option>
+                <option value="LOW_OUT">Out of Stock</option>
             </select>
         </div>
         

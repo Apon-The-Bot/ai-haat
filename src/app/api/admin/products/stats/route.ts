@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminMfa } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
+import { countLiveOutOfStock } from "@/lib/commerce/stock-counts";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export async function GET() {
 
     const [byStatus, outOfStock] = await Promise.all([
       prisma.product.groupBy({ by: ["status"], _count: { _all: true } }),
-      prisma.product.count({ where: { inStock: false } }),
+      countLiveOutOfStock(),
     ]);
 
     const counts: Record<string, number> = { DRAFT: 0, ACTIVE: 0, INACTIVE: 0, ARCHIVED: 0 };
