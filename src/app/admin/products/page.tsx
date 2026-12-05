@@ -5,7 +5,7 @@ import { MetricCard } from "@/components/admin/MetricCard";
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Plus, Search, Trash2, Edit2, Star, Trophy, CheckCircle2, XCircle, ExternalLink, Copy, FolderTree, KeyRound, RefreshCw, MoreVertical, ChevronDown, Zap, User, Check, Archive, Download, Eye, EyeOff, DollarSign } from "@/components/animated-icons/lucide";
-import { ArchiveRestore } from "lucide-react";
+import { ArchiveRestore, ArrowDown, ArrowUp, ArrowUpDown, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { SafeImage } from "@/components/SafeImage";
 import { Product } from "@/types";
 import { useToast } from "@/context/ToastContext";
@@ -72,11 +72,25 @@ export default function AdminProductsPage() {
     variant: "danger",
   });
   const [isBulkLoading, setIsBulkLoading] = useState(false);
+  const [sortKey, setSortKey] = useState<"name" | "price" | "stock" | "status" | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 50;
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [bulkReport, setBulkReport] = useState<{
+    tone: "success" | "error";
+    title: string;
+    requested: number;
+    updated: number;
+    failed: number;
+    reasons: string[];
+  } | null>(null);
   const [serverStats, setServerStats] = useState<{ total: number; active: number; drafts: number; outOfStock: number } | null>(null);
 
   const fetchProducts = async () => {
     try {
       setIsLoading(true);
+      setLoadError(null);
       const [allProducts, catRes, statsRes] = await Promise.all([
         loadAllProducts(),
         fetch("/api/admin/categories"),
@@ -106,7 +120,9 @@ export default function AdminProductsPage() {
       }
     } catch (e) {
       console.error(e);
-      showToast(e instanceof Error ? e.message : "Failed to fetch products", "error");
+      const msg = e instanceof Error ? e.message : "Failed to fetch products";
+      setLoadError(msg);
+      showToast(msg, "error");
     } finally {
       setIsLoading(false);
     }
@@ -194,6 +210,59 @@ export default function AdminProductsPage() {
     });
   }, [productList, search, categoryFilter, supplierFilter, statusFilter, fulfillmentFilter, stockFilter]);
 
+  // Sorting: click a column header to sort asc, click again for desc.
+  const sorted = useMemo(() => {
+    if (!sortKey) return filtered;
+    const valueOf = (p: Product): any =>
+      sortKey === "name" ? p.name.toLowerCase()
+      : sortKey === "price" ? (p.minPriceBDT ?? 0)
+      : sortKey === "stock" ? (p.digitalStock ?? 0)
+      : (p.status ?? "");
+    const dir = sortDir === "asc" ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      const x = valueOf(a);
+      const y = valueOf(b);
+      return x < y ? -dir : x > y ? dir : 0;
+    });
+  }, [filtered, sortKey, sortDir]);
+
+  // Pagination over the sorted, filtered list.
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = useMemo(
+    () => sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [sorted, safePage]
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, categoryFilter, supplierFilter, statusFilter, fulfillmentFilter, stockFilter, sortKey, sortDir]);
+
+  const toggleSort = (key: "name" | "price" | "stock" | "status") => {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+  };
+
+  const sortHead = (label: string, key: "name" | "price" | "stock" | "status", align = "") => (
+    <th className={`py-4 px-2 ${align}`}>
+      <button
+        type="button"
+        onClick={() => toggleSort(key)}
+        className="inline-flex items-center gap-1 uppercase hover:text-slate-800 cursor-pointer"
+      >
+        {label}
+        {sortKey === key ? (
+          sortDir === "asc" ? <ArrowUp className="w-3.5 h-3.5 text-orange-500" /> : <ArrowDown className="w-3.5 h-3.5 text-orange-500" />
+        ) : (
+          <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
+        )}
+      </button>
+    </th>
+  );
+
   const showProductMetric = (status: string, stock = "ALL") => {
     setSearch("");
     setCategoryFilter("ALL");
@@ -209,35 +278,51 @@ export default function AdminProductsPage() {
 
   const toggleStock = async (id: string, currentStock: boolean) => {
     const newStock = !currentStock;
+    const before = productList.find((p) => p.id === id);
     setProductList((prev) =>
       prev.map((p) => (p.id === id ? { ...p, inStock: newStock, digitalStock: newStock ? Math.max(1, p.digitalStock || 1) : 0 } : p))
     );
     try {
-      await fetch("/api/products", {
+      const res = await fetch("/api/products", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, inStock: newStock }),
       });
+      if (!res.ok) throw new Error("Stock update rejected");
       showToast(newStock ? "In Stock" : "Stock Out", "success");
     } catch (e) {
-      showToast("Error updating stock", "error");
+      // Roll back the optimistic change so the UI matches the server.
+      if (before) {
+        setProductList((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, inStock: before.inStock, digitalStock: before.digitalStock } : p))
+        );
+      }
+      showToast("Stock update failed. Change reverted.", "error");
     }
   };
 
   const toggleFeatured = async (id: string, currentFeatured: boolean) => {
     const newFeatured = !currentFeatured;
+    const before = productList.find((p) => p.id === id);
     setProductList((prev) =>
       prev.map((p) => (p.id === id ? { ...p, isFeatured: newFeatured } : p))
     );
     try {
-      await fetch("/api/products", {
+      const res = await fetch("/api/products", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, isFeatured: newFeatured }),
       });
+      if (!res.ok) throw new Error("Featured update rejected");
       showToast(newFeatured ? "Featured" : "Unfeatured", "success");
     } catch (e) {
-      showToast("Error updating featured status", "error");
+      // Roll back the optimistic change so the UI matches the server.
+      if (before) {
+        setProductList((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, isFeatured: before.isFeatured } : p))
+        );
+      }
+      showToast("Featured update failed. Change reverted.", "error");
     }
   };
 
@@ -340,14 +425,30 @@ export default function AdminProductsPage() {
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Failed to update status");
       }
-      showToast(
-        `Successfully ${targetStatus === "ACTIVE" ? "activated" : "deactivated"} ${ids.length} product(s)`,
-        "success"
-      );
+      const updated = Number(data.count ?? 0);
+      const failed = Math.max(0, ids.length - updated);
+      setBulkReport({
+        tone: failed > 0 ? "error" : "success",
+        title: `Status → ${targetStatus}`,
+        requested: ids.length,
+        updated,
+        failed,
+        reasons:
+          failed > 0
+            ? [`${failed}টি প্রোডাক্ট আপডেট হয়নি। সম্ভবত সেগুলো আগে থেকেই এই স্ট্যাটাসে আছে, বা আর পাওয়া যায়নি।`]
+            : [],
+      });
       clearSelection();
       fetchProducts();
     } catch (e: any) {
-      showToast(e.message || "Bulk action failed", "error");
+      setBulkReport({
+        tone: "error",
+        title: `Status → ${targetStatus}`,
+        requested: ids.length,
+        updated: 0,
+        failed: ids.length,
+        reasons: [e.message || "Bulk action failed"],
+      });
       fetchProducts();
     }
   };
@@ -693,10 +794,27 @@ export default function AdminProductsPage() {
         ]}
       />
 
+      {bulkReport && (
+        <div className={`mb-4 rounded-2xl border p-4 flex items-start gap-4 ${bulkReport.tone === "error" ? "border-red-200 bg-red-50" : "border-emerald-200 bg-emerald-50"}`}>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-black text-slate-900">Bulk action: {bulkReport.title}</p>
+            <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">Requested {bulkReport.requested}</span>
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700">Succeeded {bulkReport.updated}</span>
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600">Failed {bulkReport.failed}</span>
+            </div>
+            {bulkReport.reasons.map((r, i) => (
+              <p key={i} className="mt-2 text-xs text-red-700">• {r}</p>
+            ))}
+          </div>
+          <button onClick={() => setBulkReport(null)} className="text-xs font-bold text-slate-500 hover:text-slate-900 cursor-pointer">Dismiss</button>
+        </div>
+      )}
+
       {/* Product Data Table & Mobile Cards */}
       <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
         <AdminProductsMobileCards
-          products={filtered}
+          products={paged}
           selectedIds={selectedProductIds}
           onToggleSelect={toggleSelect}
           onCopySlug={copySlug}
@@ -720,17 +838,17 @@ export default function AdminProductsPage() {
                     />
                 </th>
                 <th className="py-4 px-2 w-16">Image</th>
-                <th className="py-4 px-2">Product Info</th>
-                <th className="py-4 px-2">Type & Stock</th>
-                <th className="py-4 px-2">Price</th>
+                {sortHead("Product Info", "name")}
+                {sortHead("Type & Stock", "stock")}
+                {sortHead("Price", "price")}
                 <th className="py-4 px-2">Suppliers</th>
-                <th className="py-4 px-2 text-center">Status</th>
+                {sortHead("Status", "status", "text-center")}
                 <th className="py-4 px-2 text-right">Actions</th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-slate-100 font-medium">
-              {filtered.map((prod) => {
+              {paged.map((prod) => {
                 const stockCount = prod.digitalStock || 0;
                 let stockColor = "bg-red-50 text-red-700 border-red-200";
                 if (stockCount > 3) stockColor = "bg-emerald-50 text-emerald-700 border-emerald-200";
@@ -846,12 +964,51 @@ export default function AdminProductsPage() {
               )})}
             </tbody>
           </table>
-          {filtered.length === 0 && !isLoading && (
+          {loadError && productList.length === 0 && !isLoading && (
+            <div className="py-12 flex flex-col items-center gap-3 text-center">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
+              <p className="text-sm font-bold text-slate-900">প্রোডাক্ট তালিকা আনা যায়নি</p>
+              <p className="text-xs text-slate-500 max-w-md">{loadError}</p>
+              <button
+                onClick={fetchProducts}
+                className="mt-1 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-white hover:bg-orange-600 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> আবার চেষ্টা করুন
+              </button>
+            </div>
+          )}
+          {!loadError && filtered.length === 0 && !isLoading && (
               <div className="py-12 text-center text-slate-500 text-sm">
                   No products found matching your filters.
               </div>
           )}
         </div>
+        {sorted.length > PAGE_SIZE && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-200/80 bg-slate-50/60 text-xs font-bold text-slate-600">
+            <span>
+              {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, sorted.length)} / {sorted.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage(safePage - 1)}
+                className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span>Page {safePage} / {totalPages}</span>
+              <button
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage(safePage + 1)}
+                className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                aria-label="Next page"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Individual Single-product Delete Modal */}
