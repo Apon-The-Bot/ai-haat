@@ -50,14 +50,20 @@ export default function AdminProductsPage() {
     variant: "danger",
   });
   const [isBulkLoading, setIsBulkLoading] = useState(false);
+  const [serverStats, setServerStats] = useState<{ total: number; active: number; drafts: number; outOfStock: number } | null>(null);
 
   const fetchProducts = async () => {
     try {
       setIsLoading(true);
-      const [prodRes, catRes] = await Promise.all([
+      const [prodRes, catRes, statsRes] = await Promise.all([
         fetch("/api/products?limit=500&status=ALL"),
         fetch("/api/admin/categories"),
+        fetch("/api/admin/products/stats"),
       ]);
+      if (statsRes.ok) {
+        const statsData = await statsRes.json();
+        if (statsData.success && statsData.stats) setServerStats(statsData.stats);
+      }
       if (!prodRes.ok) {
         const data = await prodRes.json();
         throw new Error(data.error || "Failed to fetch products");
@@ -96,10 +102,11 @@ export default function AdminProductsPage() {
 
   // Compute stats
   const stats = useMemo(() => {
-    const total = productList.length;
-    const active = productList.filter((p) => p.status === "ACTIVE").length;
-    const drafts = productList.filter((p) => p.status === "DRAFT").length;
-    const outOfStock = productList.filter((p) => !p.inStock || (p.digitalStock ?? 0) <= 0).length;
+    // Prefer whole-catalogue counts from the server; the list itself is capped at 500 rows.
+    const total = serverStats?.total ?? productList.length;
+    const active = serverStats?.active ?? productList.filter((p) => p.status === "ACTIVE").length;
+    const drafts = serverStats?.drafts ?? productList.filter((p) => p.status === "DRAFT").length;
+    const outOfStock = serverStats?.outOfStock ?? productList.filter((p) => !p.inStock || (p.digitalStock ?? 0) <= 0).length;
     const categories =
       managedCategories.length > 0
         ? managedCategories.length
@@ -110,7 +117,7 @@ export default function AdminProductsPage() {
           ).size;
 
     return { total, active, drafts, outOfStock, categories };
-  }, [productList, managedCategories]);
+  }, [productList, managedCategories, serverStats]);
 
   // Unique categories for dropdown
   const categories = useMemo(() => {
