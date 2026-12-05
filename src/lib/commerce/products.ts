@@ -196,6 +196,7 @@ export async function getPublicProducts(filters: {
           deliveryType: true,
           deliverySla: true,
           features: true,
+          updatedAt: true,
           variations: {
             orderBy: { sortOrder: "asc" },
             select: {
@@ -317,6 +318,7 @@ export async function getPublicProducts(filters: {
       deliveryType: p.deliveryType,
       deliverySla: p.deliverySla,
       features: featuresList,
+      updatedAt: p.updatedAt,
       variations,
     };
   });
@@ -481,6 +483,7 @@ export async function getPublicProductBySlug(slug: string, previewToken?: boolea
     isFeatured: product.isFeatured,
     isBestProduct: product.isBestProduct,
     isBestSelling: product.isBestSelling,
+    updatedAt: product.updatedAt,
     seoTitle: product.seoTitle,
     seoDescription: product.seoDescription,
     seoKeywords: product.seoKeywords,

@@ -14,6 +14,20 @@ import { BulkActionBar, BulkActionItem } from "@/components/admin/BulkActionBar"
 import { ProductSuppliersCell } from "@/components/admin/ProductSuppliersCell";
 import { AdminProductsMobileCards } from "@/components/admin/AdminProductsMobileCards";
 
+type SortKey = "name" | "price" | "stock" | "status" | "updated";
+
+const formatModified = (iso?: string) =>
+  iso
+    ? new Date(iso).toLocaleString("en-GB", {
+        timeZone: "Asia/Dhaka",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "—";
+
 // The list endpoint returns pages of 500. Load every page so status filters
 // (e.g. DRAFT) see the whole catalogue, not only the first 500 rows.
 async function loadAllProducts(): Promise<Product[]> {
@@ -72,7 +86,7 @@ export default function AdminProductsPage() {
     variant: "danger",
   });
   const [isBulkLoading, setIsBulkLoading] = useState(false);
-  const [sortKey, setSortKey] = useState<"name" | "price" | "stock" | "status" | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 50;
@@ -217,6 +231,7 @@ export default function AdminProductsPage() {
       sortKey === "name" ? p.name.toLowerCase()
       : sortKey === "price" ? (p.minPriceBDT ?? 0)
       : sortKey === "stock" ? (p.digitalStock ?? 0)
+      : sortKey === "updated" ? (p.updatedAt ? new Date(p.updatedAt).getTime() : 0)
       : (p.status ?? "");
     const dir = sortDir === "asc" ? 1 : -1;
     return [...filtered].sort((a, b) => {
@@ -238,7 +253,7 @@ export default function AdminProductsPage() {
     setCurrentPage(1);
   }, [search, categoryFilter, supplierFilter, statusFilter, fulfillmentFilter, stockFilter, sortKey, sortDir]);
 
-  const toggleSort = (key: "name" | "price" | "stock" | "status") => {
+  const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     else {
       setSortKey(key);
@@ -246,7 +261,7 @@ export default function AdminProductsPage() {
     }
   };
 
-  const sortHead = (label: string, key: "name" | "price" | "stock" | "status", align = "") => (
+  const sortHead = (label: string, key: SortKey, align = "") => (
     <th className={`py-4 px-2 ${align}`}>
       <button
         type="button"
@@ -843,6 +858,7 @@ export default function AdminProductsPage() {
                 {sortHead("Price", "price")}
                 <th className="py-4 px-2">Suppliers</th>
                 {sortHead("Status", "status", "text-center")}
+                {sortHead("Last Modified", "updated")}
                 <th className="py-4 px-2 text-right">Actions</th>
               </tr>
             </thead>
@@ -948,6 +964,11 @@ export default function AdminProductsPage() {
                     <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${statusColor}`}>
                         {prod.status}
                     </span>
+                  </td>
+
+                  {/* Last Modified */}
+                  <td className="py-4 px-2 text-xs text-slate-500 whitespace-nowrap" title={prod.updatedAt ?? ""}>
+                    {formatModified(prod.updatedAt)}
                   </td>
 
                   {/* Actions */}

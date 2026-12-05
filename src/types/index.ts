@@ -48,6 +48,7 @@ export interface Product {
   slug: string;
   name: string;
   category: string;
+  updatedAt?: string;
   categories: string[];
   image: string;
   rating: number;
