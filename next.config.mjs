@@ -46,8 +46,14 @@ const PRIVATE_NOINDEX_ROUTES = [
   "/payment/:path*",
 ];
 
+// Every API route is no-store, except a few public GET endpoints that set their own
+// short-lived Cache-Control in the route handler (categories, home agent data, public
+// order feed, Trustpilot summary). The admin stats endpoint sets a private 30s cache.
+const PUBLIC_CACHEABLE_API = "categories$|agent/home$|orders/recent-public$|settings/trustpilot$|admin/products/stats$";
+const API_NO_STORE_SOURCE = `/api/:path((?!${PUBLIC_CACHEABLE_API}).*)`;
+
 const PRIVATE_NO_STORE_ROUTES = [
-  "/api/:path*",
+  API_NO_STORE_SOURCE,
   "/admin",
   "/admin/:path*",
   "/dashboard/:path*",
@@ -228,6 +234,16 @@ const nextConfig = {
                   value: "public, max-age=31536000, immutable",
                 },
               ],
+            },
+            // Sitemap is rebuilt hourly; let the CDN hold it for the same period.
+            {
+              source: "/sitemap.xml",
+              headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" }],
+            },
+            // Blog index is ISR (revalidate = 600s); mirror that at the CDN.
+            {
+              source: "/blog",
+              headers: [{ key: "Cache-Control", value: "public, s-maxage=600, stale-while-revalidate=3600" }],
             },
           ]
         : []),
