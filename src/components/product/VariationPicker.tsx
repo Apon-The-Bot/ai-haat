@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Check, ChevronDown, ChevronUp } from "@/components/animated-icons/lucide";
 import type { Variation } from "@/types";
 import { tapHaptic } from "@/utils/haptics";
@@ -15,7 +15,18 @@ interface VariationPickerProps {
   formatPrice: (amountBDT: number) => string;
 }
 
-export function VariationPicker({ variations, selectedId, onSelect, formatPrice }: VariationPickerProps) {
+/** In-stock plans first, then by price (lowest first). Out-of-stock plans sink to the end. */
+function sortVariations(list: Variation[]): Variation[] {
+  return [...list].sort((a, b) => {
+    const outA = a.inStock === false ? 1 : 0;
+    const outB = b.inStock === false ? 1 : 0;
+    if (outA !== outB) return outA - outB;
+    return a.priceBDT - b.priceBDT;
+  });
+}
+
+export function VariationPicker({ variations: rawVariations, selectedId, onSelect, formatPrice }: VariationPickerProps) {
+  const variations = useMemo(() => sortVariations(rawVariations), [rawVariations]);
   const [expanded, setExpanded] = useState(false);
   const selectedIndex = variations.findIndex((v) => v.id === selectedId);
 
