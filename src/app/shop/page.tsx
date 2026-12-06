@@ -5,6 +5,7 @@ import { SITE_URL, safeJsonLd, buildProductListJsonLd } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
 import { permanentRedirect } from "next/navigation";
 import { getCategoryLandingByKey } from "@/lib/seo/categories";
+import { toShopProducts } from "@/lib/commerce/card-product";
 
 export const dynamic = "force-dynamic";
 
@@ -90,7 +91,8 @@ export default async function ShopPage({
         dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionSchema) }}
       />
       <ShopClient
-        initialProducts={products}
+        // Card fields only. Sending full records made this page ~3 MB of HTML (~720 KB gzipped).
+        initialProducts={toShopProducts(products)}
         initialCategory={initialCategory}
         initialQuery={initialQuery}
       />

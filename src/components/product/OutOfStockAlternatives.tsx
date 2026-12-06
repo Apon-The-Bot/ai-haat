@@ -9,7 +9,7 @@ import { Product } from "@/types";
 
 /** Shows up to 3 in-stock products from the same category when this product is sold out. */
 export function OutOfStockAlternatives({ product }: { product: Product }) {
-  const { products } = useProducts();
+  const { products } = useProducts({ load: true });
   const { language } = useLanguage();
   const isBn = language === "bn";
 

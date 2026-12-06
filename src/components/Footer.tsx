@@ -51,7 +51,7 @@ function FooterLinks({ title, links }: { title: string; links: readonly (readonl
     <nav aria-label={title} className="space-y-1.5 sm:space-y-2.5">
       <h2 className="border-l-2 border-[#FC5C03] pl-2 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-white">{title}</h2>
       <ul className="space-y-0.5 sm:space-y-1.5 text-[11px] sm:text-xs text-gray-400">
-        {links.map(([label, href]) => <li key={href}><Link href={href} className="inline-flex min-h-5 sm:min-h-6 items-center leading-tight transition-colors hover:text-[#FC5C03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15171E]">{label}</Link></li>)}
+        {links.map(([label, href]) => <li key={href}><Link href={href} prefetch={false} className="inline-flex min-h-5 sm:min-h-6 items-center leading-tight transition-colors hover:text-[#FC5C03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC5C03] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15171E]">{label}</Link></li>)}
       </ul>
     </nav>
   );
@@ -153,7 +153,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-2 border-t border-gray-800/80 py-2.5 sm:py-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10.5px] sm:text-[11px] text-gray-500 sm:justify-end"><span>© 2026 AI Haat. All Rights Reserved.</span><Link href="/privacy" className="hover:text-white">প্রাইভেসি</Link><span aria-hidden="true">•</span><Link href="/terms" className="hover:text-white">শর্তাবলী</Link><span aria-hidden="true">•</span><Link href="/order-tracking" className="hover:text-white">অর্ডার ট্র্যাকিং</Link></div>
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10.5px] sm:text-[11px] text-gray-500 sm:justify-end"><span>© 2026 AI Haat. All Rights Reserved.</span><Link href="/privacy" prefetch={false} className="hover:text-white">প্রাইভেসি</Link><span aria-hidden="true">•</span><Link href="/terms" prefetch={false} className="hover:text-white">শর্তাবলী</Link><span aria-hidden="true">•</span><Link href="/order-tracking" prefetch={false} className="hover:text-white">অর্ডার ট্র্যাকিং</Link></div>
         </div>
       </div>
     </footer>

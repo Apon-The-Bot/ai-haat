@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { ImageQualityProfile } from "@/lib/media/optimizer";
+import type { ImageQualityProfile } from "@/lib/media/optimizer";
 
 export interface NetworkConnectionInfo {
   readonly effectiveType?: "slow-2g" | "2g" | "3g" | "4g";

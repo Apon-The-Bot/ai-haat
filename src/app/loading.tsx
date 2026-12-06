@@ -3,7 +3,10 @@ import Image from "next/image";
 
 export default function GlobalLoading() {
   return (
-    <div className="min-h-[70vh] w-full flex flex-col items-center justify-center p-6 bg-white">
+    // Full viewport height: on a hard load this fallback is streamed before the page,
+    // and a shorter box left the footer on screen, which then jumped down when the
+    // page arrived (CLS ~0.22 on mobile). Keeping the footer below the fold avoids it.
+    <div className="min-h-[100svh] w-full flex flex-col items-center justify-center p-6 bg-white">
       <div className="flex flex-col items-center space-y-4 max-w-sm text-center">
         {/* Animated Brand Monogram */}
         <div className="relative flex h-20 w-20 items-center justify-center">

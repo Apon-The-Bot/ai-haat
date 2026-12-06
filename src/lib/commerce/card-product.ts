@@ -27,3 +27,8 @@ export function toCardProduct(product: Product): Product {
 export function toCardProducts(products: Product[]): Product[] {
   return products.map(toCardProduct);
 }
+
+/** Card fields plus `features`, which the shop's search matches on. */
+export function toShopProducts(products: Product[]): Product[] {
+  return products.map((p) => ({ ...toCardProduct(p), features: p.features }));
+}

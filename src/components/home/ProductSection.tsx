@@ -67,7 +67,9 @@ export function ProductSection({
   const seeAllHref = viewAllLink || categoryPath(categoryKey);
 
   return (
-    <section ref={sectionRef} id={id} className="py-3.5 sm:py-5">
+    // content-visibility lets the browser skip style/layout/paint for shelves that are
+    // still off screen; contain-intrinsic-size reserves their height so nothing shifts.
+    <section ref={sectionRef} id={id} className="py-3.5 sm:py-5 [content-visibility:auto] [contain-intrinsic-size:auto_560px]">
       {/* SECTION HEADING STYLE */}
       <div className="flex items-center gap-2.5 mb-3.5 sm:mb-4">
         {/* Thin vertical orange accent line */}

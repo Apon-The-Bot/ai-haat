@@ -27,7 +27,8 @@ export function Header() {
   const isBn = language === "bn";
   const { totalItems, setIsCartOpen } = useCart();
   const { user, openLoginModal, openRegisterModal, logout } = useAuth();
-  const { products } = useProducts();
+  // Search suggestions need the catalogue; load it on first search interaction only.
+  const { products, ensureProducts } = useProducts();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -150,10 +151,14 @@ export function Header() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => {
+                    ensureProducts();
                     setSearchQuery(e.target.value);
                     setIsSearchFocused(true);
                   }}
-                  onFocus={() => setIsSearchFocused(true)}
+                  onFocus={() => {
+                    ensureProducts();
+                    setIsSearchFocused(true);
+                  }}
                   placeholder="I’m shopping for..."
                   className="w-full py-2 pl-3 pr-4 bg-transparent text-sm text-[#1A1D26] placeholder-[#7A8190] focus:outline-none rounded-full"
                 />

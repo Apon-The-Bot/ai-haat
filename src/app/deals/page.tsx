@@ -4,6 +4,7 @@ import { ShopClient } from "@/components/shop/ShopClient";
 import { SITE_URL } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
 import { resolveCardPricing } from "@/components/product/cardFormatting";
+import { toShopProducts } from "@/lib/commerce/card-product";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function DealsPage() {
   const deals = products.filter((p) => p.inStock !== false && isOnDeal(p));
   return (
     <ShopClient
-      initialProducts={deals}
+      initialProducts={toShopProducts(deals)}
       heading="আজকের অফার"
       intro="সীমিত সময়ের ছাড়ের প্রোডাক্টগুলো এক জায়গায়। স্টক শেষ হওয়ার আগে কিনে নিন।"
     />

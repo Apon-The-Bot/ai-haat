@@ -1,36 +1,40 @@
 "use client";
 
 import React from "react";
-import { Hero } from "@/components/home/Hero";
 import { ProductSection } from "@/components/home/ProductSection";
 import { HowToOrder } from "@/components/home/HowToOrder";
 import { HomeFaq } from "@/components/home/HomeFaq";
 import { Partners } from "@/components/home/Partners";
-import { HOMEPAGE_SECTIONS } from "@/data/products";
-import { useProducts } from "@/context/ProductsContext";
+import { HOMEPAGE_SECTIONS } from "@/data/homepage-sections";
 import { RecentPurchasePopup } from "@/components/cro/RecentPurchasePopup";
-import { filterProductsByCategory, selectFeaturedProducts } from "@/lib/commerce/category-filter";
+import { filterProductsByCategory } from "@/lib/commerce/category-filter";
 import type { Product } from "@/types";
 import { useLiveProducts } from "@/hooks/useLivePriceStock";
 
 const HOME_SECTION_CARD_LIMIT = 12;
+const EMPTY_PRODUCTS: Product[] = [];
+const EMPTY_IDS: string[] = [];
 
 const isOutOfStock = (p: Product) => p.inStock === false || p.variations?.[0]?.inStock === false;
 
-export function HomePageClient({ initialProducts }: { initialProducts?: Product[] }) {
-  const { products, isLoading } = useProducts();
-  const baseActiveProducts =
-    !isLoading && products.length > 0
-      ? products
-      : initialProducts && initialProducts.length > 0
-      ? initialProducts
-      : products;
-  // Live server price and stock overlaid on every home shelf (polled while the tab is visible).
-  const activeProducts = useLiveProducts(baseActiveProducts);
+/**
+ * Everything on the homepage below the hero: product shelves, FAQ, how-to-order,
+ * partners and the recent-sales popup. Rendered from the server's live catalogue
+ * (no extra browser download) with live price/stock polled on top.
+ */
+export function HomePageClient({
+  initialProducts,
+  featuredIds,
+}: {
+  initialProducts?: Product[];
+  /** Products already shown in the hero strip; shelves skip them. */
+  featuredIds?: string[];
+}) {
+  const activeProducts = useLiveProducts(initialProducts ?? EMPTY_PRODUCTS);
 
   // Each product appears once on the home page: the hero strip first, then sections in order.
   // A product already shown above is skipped in later sections (it stays in All Products).
-  const shownIds = new Set<string>(selectFeaturedProducts(activeProducts).slice(0, 6).map((p) => p.id));
+  const shownIds = new Set<string>(featuredIds ?? EMPTY_IDS);
   const sectionLists = HOMEPAGE_SECTIONS.map((section) => {
     const list = filterProductsByCategory(activeProducts, section.categoryKey)
       .filter((p) => !shownIds.has(p.id))
@@ -42,10 +46,7 @@ export function HomePageClient({ initialProducts }: { initialProducts?: Product[
   });
 
   return (
-    <div className="w-full bg-white">
-      {/* 1. HOMEPAGE HERO */}
-      <Hero initialProducts={activeProducts} />
-
+    <>
       {/* 2. HOMEPAGE PRODUCT SECTIONS */}
       <div className="max-w-[1500px] w-[calc(100%-24px)] md:w-[calc(100%-40px)] lg:w-[calc(100%-48px)] mx-auto py-8 sm:py-10 space-y-6 sm:space-y-8">
         {sectionLists.map(({ section, list }) => {
@@ -73,6 +74,6 @@ export function HomePageClient({ initialProducts }: { initialProducts?: Product[
 
       {/* 5. HOMEPAGE-ONLY SOCIAL PROOF LIVE RECENT SALES POPUP */}
       <RecentPurchasePopup />
-    </div>
+    </>
   );
 }

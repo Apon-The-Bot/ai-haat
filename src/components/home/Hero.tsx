@@ -4,23 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Shield, Zap, Headphones } from "@/components/animated-icons/lucide";
 import { Logo } from "@/components/Logo";
-import { SafeImage } from "@/components/SafeImage";
-import { useProducts } from "@/context/ProductsContext";
-import { useCurrency } from "@/context/CurrencyContext";
-import { selectFeaturedProducts } from "@/lib/commerce/category-filter";
-import type { Product } from "@/types";
 
-export function Hero({ initialProducts }: { initialProducts?: Product[] }) {
-  const { products, isLoading } = useProducts();
-  const { formatPrice } = useCurrency();
-  const sourceProducts =
-    !isLoading && products.length > 0
-      ? products
-      : initialProducts && initialProducts.length > 0
-      ? initialProducts
-      : products;
-  const featuredProducts = selectFeaturedProducts(sourceProducts).slice(0, 6);
-
+/**
+ * Homepage hero. The text and buttons need no data, so they render immediately;
+ * the featured strip is passed in as a slot so it can stream in on its own and
+ * never holds back the hero's first paint (mobile LCP).
+ */
+export function Hero({ featured }: { featured: React.ReactNode }) {
   return (
     <section className="relative w-full bg-gradient-to-b from-white via-[#FFF9F5]/70 to-[#FFF2E8]/30 border-b border-[#E8E8EE] overflow-hidden">
       
@@ -93,31 +83,7 @@ export function Hero({ initialProducts }: { initialProducts?: Product[] }) {
 
           {/* RIGHT HERO AREA (5 Cols: Horizontal scroll on mobile, 3x2 grid on desktop) */}
           <div className="lg:col-span-5">
-            <div className="flex lg:grid lg:grid-cols-3 gap-2.5 sm:gap-3 p-3.5 bg-white/80 backdrop-blur-xs rounded-2xl border border-[#E8E8EE] shadow-sm overflow-x-auto no-scrollbar snap-x snap-mandatory lg:overflow-visible">
-              {featuredProducts.map((prod) => (
-                <Link
-                  key={prod.id}
-                  href={`/product/${prod.slug}`}
-                  className="group flex flex-col items-center justify-center p-3 sm:p-4 bg-white rounded-xl border border-[#E8E8EE] hover:border-[#FC5C03] hover:shadow-cardHover transition-all text-center min-w-[110px] sm:min-w-[120px] lg:min-w-0 shrink-0 lg:shrink snap-center"
-                >
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 relative rounded-xl overflow-hidden mb-2.5 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                    <SafeImage
-                      src={prod.image}
-                      alt={prod.name}
-                      aspectRatio="1/1"
-                      objectFit="contain"
-                      sizes="56px"
-                    />
-                  </div>
-                  <h4 className="text-[11.5px] sm:text-xs font-bold text-[#1A1D26] group-hover:text-[#FC5C03] transition-colors truncate w-full">
-                    {prod.name.split("(")[0].trim()}
-                  </h4>
-                  <span className="text-[9.5px] text-[#7A8190] truncate w-full mt-0.5">
-                    {formatPrice(prod.minPriceBDT)} থেকে
-                  </span>
-                </Link>
-              ))}
-            </div>
+            {featured}
           </div>
 
         </div>

@@ -2,7 +2,6 @@
 // Centralized sanitizer: whitelist-only field extraction, URL cleaning, PII prevention.
 // NEVER forward arbitrary component props or request bodies to analytics.
 
-import { createHash } from "crypto";
 import type { AnalyticsItem } from "./types";
 
 // ─── Sensitive URL Parameters to Strip ───────────────────────────
@@ -110,16 +109,6 @@ export function sanitizeSearchTerm(term: string): string {
   }
 
   return cleaned;
-}
-
-/**
- * SHA-256 hash for Meta CAPI user data fields.
- * Normalizes: lowercase, trim, then SHA-256 hex.
- */
-export function hashForCapi(value: string): string {
-  if (!value || typeof value !== "string") return "";
-  const normalized = value.toLowerCase().trim();
-  return createHash("sha256").update(normalized).digest("hex");
 }
 
 /**

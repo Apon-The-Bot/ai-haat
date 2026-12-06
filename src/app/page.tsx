@@ -1,6 +1,9 @@
-import React from "react";
+import React, { Suspense, cache } from "react";
 import type { Metadata } from "next";
 import { HomePageClient } from "@/components/home/HomePageClient";
+import { Hero } from "@/components/home/Hero";
+import { HeroFeatured, HeroFeaturedSkeleton } from "@/components/home/HeroFeatured";
+import { selectFeaturedProducts } from "@/lib/commerce/category-filter";
 import {
   SITE_URL,
   safeJsonLd,
@@ -51,14 +54,43 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HomePage() {
-  const { products } = await loadSeoCatalogSnapshot();
+// One live catalogue read per request, shared by the hero strip and the shelves.
+const getHomeCatalog = cache(async () => (await loadSeoCatalogSnapshot()).products);
+
+/** Hero featured strip: streams in on its own so the hero text paints first. */
+async function HomeFeatured() {
+  const products = await getHomeCatalog();
+  return <HeroFeatured products={toCardProducts(selectFeaturedProducts(products).slice(0, 6))} />;
+}
+
+/** Shelves, FAQ etc. plus the product-list JSON-LD; streams after the hero. */
+async function HomeBody() {
+  const products = await getHomeCatalog();
   const productListSchema = buildProductListJsonLd(
     products,
     "AI Haat Featured Digital Products",
     SITE_URL,
     24
   );
+  const featuredIds = selectFeaturedProducts(products).slice(0, 6).map((p) => p.id);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(productListSchema) }}
+      />
+      {/* Listing UI only needs card fields; full descriptions stay server-side. */}
+      <HomePageClient initialProducts={toCardProducts(products)} featuredIds={featuredIds} />
+    </>
+  );
+}
+
+// The page itself does not wait for data: the hero (the mobile LCP element) is sent
+// in the first bytes, and the product parts stream in behind it. Previously the
+// whole ~2 MB page was one streamed block, so the hero could not paint until all
+// shelves had been downloaded and parsed.
+export default function HomePage() {
   const howToSchema = buildHowToOrderJsonLd();
 
   return (
@@ -73,10 +105,6 @@ export default async function HomePage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(productListSchema) }}
-      />
-      <script
-        type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
       />
       <script
@@ -84,8 +112,20 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(buildFaqPageJsonLd(HOME_FAQS)) }}
       />
 
-      {/* Listing UI only needs card fields; full descriptions stay server-side. */}
-      <HomePageClient initialProducts={toCardProducts(products)} />
+      <div className="w-full bg-white">
+        {/* 1. HOMEPAGE HERO */}
+        <Hero
+          featured={
+            <Suspense fallback={<HeroFeaturedSkeleton />}>
+              <HomeFeatured />
+            </Suspense>
+          }
+        />
+        {/* Tall placeholder keeps the footer below the fold while shelves stream in. */}
+        <Suspense fallback={<div className="min-h-[100svh]" aria-hidden="true" />}>
+          <HomeBody />
+        </Suspense>
+      </div>
     </>
   );
 }

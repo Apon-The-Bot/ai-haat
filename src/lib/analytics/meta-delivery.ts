@@ -1,6 +1,7 @@
 import { Prisma, type AnalyticsEvent } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { hashForCapi, normalizePhone } from "./sanitize";
+import { normalizePhone } from "./sanitize";
+import { hashForCapi } from "./capi-hash";
 import { metaClickCookie, metaUserAgent } from "./meta-consent";
 import { getMetaSettings, metaActive } from "./meta-settings";
 import { sendCapiEvent } from "./meta-capi";

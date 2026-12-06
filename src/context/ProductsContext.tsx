@@ -1,14 +1,19 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { Product } from "@/types";
-import { PRODUCTS as fallbackProducts } from "@/data/products";
 import { requestCatalog } from "@/lib/commerce/catalog-request";
 import { filterProductsByCategory, selectFeaturedProducts } from "@/lib/commerce/category-filter";
+
+// The full catalogue is loaded on demand (search, out-of-stock alternatives), not on
+// every page load: pages render their own products on the server, and downloading the
+// whole catalogue up front cost ~500 KB and seconds of main-thread time on mobile.
 
 interface ProductsContextType {
   products: Product[];
   isLoading: boolean;
+  /** Load the catalogue once; later calls are no-ops. */
+  ensureProducts: () => void;
   refreshProducts: () => Promise<void>;
   getProductBySlug: (slug: string) => Product | undefined;
   getProductsByCategory: (category: string) => Product[];
@@ -17,8 +22,9 @@ interface ProductsContextType {
 }
 
 const ProductsContext = createContext<ProductsContextType>({
-  products: fallbackProducts,
+  products: [],
   isLoading: false,
+  ensureProducts: () => {},
   refreshProducts: async () => {},
   getProductBySlug: () => undefined,
   getProductsByCategory: () => [],
@@ -27,8 +33,9 @@ const ProductsContext = createContext<ProductsContextType>({
 });
 
 export function ProductsProvider({ children }: { children: React.ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(fallbackProducts);
-  const [isLoading, setIsLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const requested = useRef(false);
 
   const refreshProducts = useCallback(async () => {
     try {
@@ -42,8 +49,10 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  useEffect(() => {
-    refreshProducts();
+  const ensureProducts = useCallback(() => {
+    if (requested.current) return;
+    requested.current = true;
+    void refreshProducts();
   }, [refreshProducts]);
 
   const getProductBySlug = useCallback(
@@ -76,6 +85,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
       value={{
         products,
         isLoading,
+        ensureProducts,
         refreshProducts,
         getProductBySlug,
         getProductsByCategory,
@@ -88,6 +98,13 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useProducts() {
-  return useContext(ProductsContext);
+/** Pass `{ load: true }` when the component needs the catalogue as soon as it mounts. */
+export function useProducts(options?: { load?: boolean }) {
+  const ctx = useContext(ProductsContext);
+  const load = options?.load === true;
+  const { ensureProducts } = ctx;
+  useEffect(() => {
+    if (load) ensureProducts();
+  }, [load, ensureProducts]);
+  return ctx;
 }

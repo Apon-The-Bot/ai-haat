@@ -6,6 +6,7 @@ import { SITE_URL, safeJsonLd, buildProductListJsonLd } from "@/lib/seo";
 import { loadSeoCatalogSnapshot } from "@/lib/seo/geo-data";
 import { filterProductsByCategory } from "@/lib/commerce/category-filter";
 import { getCategoryLandingBySlug } from "@/lib/seo/categories";
+import { toShopProducts } from "@/lib/commerce/card-product";
 
 // Price and stock must always be live from the server: no ISR/page caching here.
 export const dynamic = "force-dynamic";
@@ -77,7 +78,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionSchema) }} />
       <ShopClient
-        initialProducts={products}
+        initialProducts={toShopProducts(products)}
         initialCategory={landing.key}
         heading={landing.headingBn}
         intro={landing.introBn}
