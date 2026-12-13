@@ -77,7 +77,5 @@ temp_interactive_push.bat
 config.bat
 
 # Secrets (restored after the Dec 2026 malware cleanup)
-.env
-.env.*
 !/.env.example
 !/.env.development.example
