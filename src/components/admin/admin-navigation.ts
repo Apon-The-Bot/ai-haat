@@ -135,6 +135,7 @@ export const adminNavigation: AdminNavigationGroup[] = [
     {
       group: "SYSTEM & AUDIT",
       items: [
+        { name: "Security Dashboard", href: "/admin/security", icon: ShieldCheck },
         { name: "Site Settings", href: "/admin/settings", icon: Settings },
         { name: "Settings Center", href: "/admin/settings-center", icon: Sliders },
         { name: "Meta Tracking", href: "/admin/integrations/meta", icon: Settings },

@@ -200,7 +200,8 @@ assert(
 assert(
   "Support navigation link is configured in DashboardLayoutClient and AdminLayoutClient",
   fileContains("src/components/dashboard/DashboardLayoutClient.tsx", "/dashboard/support") &&
-  fileContains("src/components/admin/AdminLayoutClient.tsx", "/admin/support")
+  (fileContains("src/components/admin/AdminLayoutClient.tsx", "/admin/support") ||
+    fileContains("src/components/admin/admin-navigation.ts", "/admin/support"))
 );
 
 // ─── TEST 25: Build & Type Safety ─────────────────────────────────
