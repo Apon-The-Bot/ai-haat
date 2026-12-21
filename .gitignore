@@ -74,8 +74,16 @@ scratch/
 branch_structure.json
 temp_auto_push.bat
 temp_interactive_push.bat
-config.bat
 
 # Secrets (restored after the Dec 2026 malware cleanup)
 !/.env.example
 !/.env.development.example
+.env
+.env.*
+
+# Local credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
