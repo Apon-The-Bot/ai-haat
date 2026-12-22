@@ -260,7 +260,7 @@ export async function getPublicProducts(filters: {
     const stockSummary = resolveProductStockSummary(p, providerAvailability);
     const totalAvailable = stockSummary.totalAvailableStock;
 
-    const variations = p.variations.map((v) => {
+    const allVariations = p.variations.map((v) => {
       const vStock = stockSummary.variationStockMap.get(v.id) ?? { inStock: v.inStock, stockCount: 0 };
 
       return {
@@ -276,6 +276,7 @@ export async function getPublicProducts(filters: {
         description: v.description,
       };
     });
+    const variations = status === "ALL" ? allVariations : allVariations.filter((v) => v.inStock);
 
     const isProdInStock = stockSummary.isProdInStock;
     const suppliers =
@@ -321,7 +322,7 @@ export async function getPublicProducts(filters: {
       updatedAt: p.updatedAt,
       variations,
     };
-  });
+  }).filter((item) => status === "ALL" || item.inStock);
 
     return {
       success: true,

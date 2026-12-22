@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { providers, type Provider } from "@/lib/provider-catalog";
 import { parseProviderAvailability } from "@/lib/commerce/provider-stock";
+import { sanitizeSupplierText } from "./text-sanitizer";
 import { readCatalog, syncCatalog } from "@/lib/provider-catalog-store";
 import {
   calculateSellingPrice,
@@ -123,21 +124,22 @@ async function importUnmappedItemsAsDraft(params: {
     const costBdt = calc.baseCostBdt ?? 0;
     const av = parseProviderAvailability(row.availability);
 
-    let slug = slugifyProductName(row.name, `${params.providerId}-${sku}`);
+    const cleanName = sanitizeSupplierText(row.name) || row.name;
+    let slug = slugifyProductName(cleanName, `${params.providerId}-${sku}`);
     const dupSlug = await prisma.product.findUnique({ where: { slug }, select: { id: true } });
     if (dupSlug) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
 
-    const cleanDesc = (row.description || "").replace(/\s+/g, " ").trim();
+    const cleanDesc = sanitizeSupplierText(row.description).replace(/\s+/g, " ").trim();
     const shortDesc = cleanDesc
       ? cleanDesc.slice(0, 155)
-      : `${row.name} (${params.providerId}) — Auto-imported Draft ready for review.`;
+      : `${cleanName} (${params.providerId}) — Auto-imported Draft ready for review.`;
 
     const rawCat = typeof (row as { category?: unknown }).category === "string" ? (row as { category?: string }).category : null;
-    const inferredCategory = inferDraftCategory(row.name, rawCat);
+    const inferredCategory = inferDraftCategory(cleanName, rawCat);
     const product = await prisma.product.create({
       data: {
         slug,
-        name: row.name.slice(0, 180),
+        name: cleanName.slice(0, 180),
         category: inferredCategory,
         categories: JSON.stringify([inferredCategory]),
         image: "/images/placeholders/aihaat-placeholder.svg",
