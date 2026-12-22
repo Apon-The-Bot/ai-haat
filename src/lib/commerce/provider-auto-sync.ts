@@ -120,7 +120,7 @@ async function importUnmappedItemsAsDraft(params: {
       rule,
       pricingMode: "auto",
     });
-    const sellBdt = calc.sellingPriceBdt ?? 299;
+    const sellBdt = Math.max(99, calc.sellingPriceBdt ?? 299);
     const costBdt = calc.baseCostBdt ?? 0;
     const av = parseProviderAvailability(row.availability);
 
